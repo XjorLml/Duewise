@@ -2,7 +2,43 @@
   'use strict';
   const M=typeof module==='object'&&module.exports?require('../mobile-review/model.js'):root.DuewiseModel;
   // Rent shows the PRD TM rule (2026-11-16): twice a month on two user-picked days.
-  const seed=()=>M.seed().map(d=>d.id==='rent'?{...d,repeat:'twicemonthly',repeatDay1:4,repeatDay2:19}:{...d,repeat:['internet','music'].includes(d.id)?'monthly':'none'});
+  const seed=()=>[...M.seed().map(d=>d.id==='rent'?{...d,repeat:'twicemonthly',repeatDay1:4,repeatDay2:19}:{...d,repeat:['internet','music'].includes(d.id)?'monthly':'none'}),
+    // Credit card payment history preview (proposed 2026-11-19): the amount is the minimum due.
+    {id:'card',seriesId:'card',title:'BPI Credit Card',category:'Bill',amount:'150000',date:'2026-12-03',paid:false,paidAmount:null,paidOn:null,
+      notes:'Minimum due from the November statement.',repeat:'monthly'}];
+  // Earlier paid months of the card, kept out of the lists like the native app's folded earlier paid dues.
+  const seedHistory=()=>[['07','150000','02'],['08','1120000','01'],['09','500000','02'],['10','1032000','03'],['11','600000','02']].map(([m,paid,day])=>
+    ({id:'card-2026-'+m,seriesId:'card',title:'BPI Credit Card',category:'Bill',categoryId:'ph.credit.card',amount:'150000',date:`2026-${m}-03`,paid:true,paidAmount:paid,paidOn:`2026-${m}-${day}`,repeat:'monthly'}));
+  // Only credit card dues ask how much was paid (the amount field holds the minimum due).
+  const isCreditCard=due=>due?.categoryId==='ph.credit.card';
+  // How a recorded payment compares with the minimum due.
+  function paymentKind(paid,minimum){
+    if(paid===null||paid===undefined||minimum===null||minimum===undefined)return null;
+    const p=BigInt(paid),m=BigInt(minimum);
+    return p===m?'Minimum':p>m?'Above minimum':'Below minimum';
+  }
+  // Paid occurrences of the same card series, newest due date first.
+  function seriesHistory(rows,due){
+    const series=due.seriesId||due.id;
+    return rows.filter(r=>(r.seriesId||r.id)===series&&r.paid&&!r.deleted)
+      .map(r=>({id:r.id,date:r.date,amount:r.amount??null,paidAmount:r.paidAmount??null,paidOn:r.paidOn??null}))
+      .sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  }
+  // Count, total and average of the recorded amounts, in exact centavos.
+  function historySummary(items){
+    const recorded=items.filter(i=>i.paidAmount!==null),total=recorded.reduce((n,i)=>n+BigInt(i.paidAmount),0n);
+    return {count:items.length,total:total.toString(),average:recorded.length?(total/BigInt(recorded.length)).toString():null};
+  }
+  // Paying a card records the amount; a repeating card adds next month's due once, so the history continues.
+  function payOccurrence(due,paidAmount,today){
+    const patch={paid:true,paidAmount:paidAmount??null,paidOn:today};
+    if(due.repeat==='none'||due.nextAdded)return {patch,next:null};
+    const date=nextOccurrence(due.date,due.repeat,Number(due.repeatEvery||1),due.repeatUnit||'months',[Number(due.repeatDay1),Number(due.repeatDay2)]);
+    if(!date)return {patch,next:null};
+    const {created,updated,createdOrder,nextAdded,...copy}=due;
+    return {patch:{...patch,nextAdded:true},next:{...copy,id:(due.seriesId||due.id)+'-'+date,seriesId:due.seriesId||due.id,date,paid:false,paidAmount:null,paidOn:null}};
+  }
+  const unpay=()=>({paid:false,paidAmount:null,paidOn:null});
   function addDays(date,count){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+count);return d.toISOString().slice(0,10);}
   const iso=(y,m,d)=>`${String(y).padStart(4,'0')}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
   function lastDay(year,month){const end=new Date(0);end.setUTCHours(12,0,0,0);end.setUTCFullYear(year,month,0);return end.getUTCDate();}
@@ -42,6 +78,6 @@
     const safe=date<'0001-01-07'||date>'9999-12-25';
     return Array.from({length:7},(_,i)=>{const result=addDays(date,i-offset);return safe&&!M.validDate(result)?null:result;});
   }
-  const api={seed,sum,overview,addDays,nextOccurrence,validTwiceDays,weekDates};
+  const api={seed,seedHistory,sum,overview,addDays,nextOccurrence,validTwiceDays,weekDates,isCreditCard,paymentKind,seriesHistory,historySummary,payOccurrence,unpay};
   if(typeof module==='object'&&module.exports)module.exports=api;else root.DuewiseExplore=api;
 })(globalThis);

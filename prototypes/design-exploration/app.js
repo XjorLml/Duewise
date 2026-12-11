@@ -28,7 +28,7 @@ const storageKey='duewise.design-exploration.v1';
 let storageAvailable=true,saved={};
 try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{storageAvailable=false;}
 const preferences={chosen:'a',refinement:'focus',notes:Object.fromEntries(D.concepts.map(c=>[c.id,typeof saved.notes?.[c.id]==='string'?saved.notes[c.id]:'']))};
-const state={view:'compare',concept:'a',modes:Object.fromEntries(D.concepts.map(c=>[c.id,c.defaultMode])),comparePage:'dashboard',compareMode:'signature',page:'dashboard',data:C.localizeSeed(E.seed()),selected:'rent',parent:'dashboard',form:null,formReturn:'dashboard',query:'',filter:'All',category:'All categories',calendarView:'month',year:2026,month:10,date:M.TODAY,sampleMode:'normal',scrolls:{},prefs:{appearance:'system',week:'monday'},settingsDraft:null,reminder:{enabled:false,before:true,time:'09:00',quietStart:'22:00',quietEnd:'08:00'},reminderDraft:null,reminderReturn:'settings'};
+const state={view:'compare',concept:'a',modes:Object.fromEntries(D.concepts.map(c=>[c.id,c.defaultMode])),comparePage:'dashboard',compareMode:'signature',page:'dashboard',data:C.localizeSeed(E.seed()),history:E.seedHistory(),selected:'rent',parent:'dashboard',form:null,formReturn:'dashboard',query:'',filter:'All',category:'All categories',calendarView:'month',year:2026,month:10,date:M.TODAY,sampleMode:'normal',scrolls:{},prefs:{appearance:'system',week:'monday'},settingsDraft:null,reminder:{enabled:false,before:true,time:'09:00',quietStart:'22:00',quietEnd:'08:00'},reminderDraft:null,reminderReturn:'settings'};
 const concept=()=>D.concepts.find(c=>c.id===state.concept);
 const dateText=value=>new Intl.DateTimeFormat('en-PH',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Manila'}).format(new Date(value+'T12:00:00Z'));
 const shortDate=value=>new Intl.DateTimeFormat('en-PH',{day:'2-digit',month:'short',timeZone:'Asia/Manila'}).format(new Date(value+'T12:00:00Z'));
@@ -94,7 +94,42 @@ function calendar(){
 function detail(){
   const d=state.sampleMode==='empty'?null:selected();
   if(!d)return empty('This due is unavailable.','It may have been deleted. Your other dues are still in the list.','back-to-parent','Back to list');
-  return `${phCategoryIcon(d)}<h1 class="detail-title">${esc(d.title)}</h1><div class="detail-amount">${M.money(d.amount)}</div><span class="badge ${statusClass(M.status(d))}">${M.status(d)}</span><dl class="detail-facts"><div><dt>Due date</dt><dd>${dateText(d.date)}</dd></div><div><dt>Category</dt><dd>${esc(phCategoryName(d))}</dd></div><div><dt>Provider / biller</dt><dd>${esc(phProviderName(d)||'Not set')}</dd></div><div><dt>Due type</dt><dd>${d.category}</dd></div><div><dt>Repeat <span class="concept-tag">Concept</span></dt><dd>${esc(repeatFact(d))}</dd></div><div><dt>Reminder offsets</dt><dd>${(d.reminderDays||[]).map(n=>n===0?'On due date':n+(n===1?' day before':' days before')).join(', ')||'None'}<small class="detail-simulation">Simulation only</small></dd></div><div><dt>Currency / timezone</dt><dd>PHP / Asia/Manila</dd></div></dl><div class="detail-quick"><button class="app-button primary" data-action="quick-paid">${icon('check')}${d.paid?'Mark unpaid':'Mark paid'}</button><button class="app-button" data-action="reschedule">${icon('calendar')}Reschedule</button></div><p class="tiny-copy">Quick status changes are a confirmed prototype shortcut. No payment is made.</p><section class="detail-note"><h2 class="section-title">Notes</h2><p>${esc(d.notes||'No notes added.')}</p></section><p class="tiny-copy">Created · ${d.created||'01 Nov 2026, 01:41 UTC'}<br>Updated · ${d.updated||'01 Nov 2026, 01:41 UTC'}</p>`;
+  return `${phCategoryIcon(d)}<h1 class="detail-title">${esc(d.title)}</h1><div class="detail-amount">${M.money(d.amount)}</div>${E.isCreditCard(d)?'<p class="detail-sub">Minimum due</p>':''}<span class="badge ${statusClass(M.status(d))}">${M.status(d)}</span>${cardPaidLine(d)}<dl class="detail-facts"><div><dt>Due date</dt><dd>${dateText(d.date)}</dd></div><div><dt>Category</dt><dd>${esc(phCategoryName(d))}</dd></div><div><dt>Provider / biller</dt><dd>${esc(phProviderName(d)||'Not set')}</dd></div><div><dt>Due type</dt><dd>${d.category}</dd></div><div><dt>Repeat <span class="concept-tag">Concept</span></dt><dd>${esc(repeatFact(d))}</dd></div><div><dt>Reminder offsets</dt><dd>${(d.reminderDays||[]).map(n=>n===0?'On due date':n+(n===1?' day before':' days before')).join(', ')||'None'}<small class="detail-simulation">Simulation only</small></dd></div><div><dt>Currency / timezone</dt><dd>PHP / Asia/Manila</dd></div></dl><div class="detail-quick"><button class="app-button primary" data-action="quick-paid">${icon('check')}${d.paid?'Mark unpaid':'Mark paid'}</button><button class="app-button" data-action="reschedule">${icon('calendar')}Reschedule</button></div><p class="tiny-copy">${E.isCreditCard(d)?'Mark paid asks how much you paid and keeps it in this card\u2019s history. No payment is made.':'Quick status changes are a confirmed prototype shortcut. No payment is made.'}</p>${cardHistory(d)}<section class="detail-note"><h2 class="section-title">Notes</h2><p>${esc(d.notes||'No notes added.')}</p></section><p class="tiny-copy">Created · ${d.created||'01 Nov 2026, 01:41 UTC'}<br>Updated · ${d.updated||'01 Nov 2026, 01:41 UTC'}</p>`;
+}
+// Credit card payment history preview (proposed 2026-11-19, specs/payment-history).
+function cardPaidLine(d){
+  if(!E.isCreditCard(d)||!d.paid)return '';
+  return `<p class="paid-line">${icon('check')}${d.paidAmount!=null?`Paid ${M.money(d.paidAmount)}`:'Paid · amount not recorded'}${d.paidOn?` on ${dateText(d.paidOn)}`:''}</p>`;
+}
+function cardHistory(d){
+  if(!E.isCreditCard(d)||d.repeat==='none')return '';
+  const items=E.seriesHistory([...state.history,...state.data],d),s=E.historySummary(items);
+  const summary=s.count?`${s.count} payment${s.count===1?'':'s'} · ${M.money(s.total)} paid${s.average!==null?` · average ${M.money(s.average)}`:''}`:'No payments yet. Mark this one paid to start the history.';
+  const rows=items.map(i=>{const kind=E.paymentKind(i.paidAmount,i.amount);
+    return `<li class="history-row"><span class="history-main"><strong>${dateText(i.date)}</strong><small>Minimum ${M.money(i.amount)}${i.paidOn?' · paid '+shortDate(i.paidOn):''}</small></span><span class="history-end"><strong>${i.paidAmount!==null?M.money(i.paidAmount):'Not recorded'}</strong>${kind?`<span class="badge history-kind ${kind==='Below minimum'?'overdue':kind==='Above minimum'?'paid':''}">${kind}</span>`:''}</span></li>`;}).join('');
+  return `<section class="detail-note payment-history" aria-labelledby="payment-history-title"><h2 class="section-title" id="payment-history-title">Payment history</h2><p class="history-summary">${summary}</p>${rows?`<ol class="history-rows">${rows}</ol>`:''}</section>`;
+}
+let paymentDone=null;
+// Resolves to centavos, null (amount not recorded) or undefined (cancelled).
+function cardPayment(d){
+  const el=$('#payment-dialog');phThemeDialog(el);
+  $('#payment-context').textContent=`${d.title} · minimum ${M.money(d.amount)} · due ${dateText(d.date)}`;
+  const input=$('#payment-amount');input.value=M.inputAmount(d.amount??null);input.setAttribute('aria-invalid','false');$('#payment-error').textContent='';
+  el.returnValue='';el.showModal();input.focus();input.select();
+  return new Promise(resolve=>{paymentDone=resolve;el.addEventListener('close',()=>{if(paymentDone===resolve){paymentDone=null;resolve(undefined);}},{once:true});});
+}
+function savePayment(event){
+  event.preventDefault();const raw=$('#payment-amount').value.trim();let value=null;
+  if(raw){const r=M.parseAmount(DuewiseEssential.normalizeAmount(raw),'Bill');
+    if(r.error){$('#payment-error').textContent='Enter a valid PHP amount, for example 1500.00, or leave it blank.';$('#payment-amount').setAttribute('aria-invalid','true');$('#payment-amount').focus();return;}
+    value=r.value;}
+  const done=paymentDone;paymentDone=null;$('#payment-dialog').close();done?.(value);
+}
+// Records a card payment and, for a repeating card, adds next month's due once.
+function payCard(d,paidAmount){
+  const r=E.payOccurrence(d,paidAmount,M.TODAY);Object.assign(d,r.patch);
+  if(r.next)state.data.push({...r.next,createdOrder:state.data.length,created:'04 Nov 2026, 01:41 UTC',updated:'04 Nov 2026, 01:41 UTC'});
+  return r.next;
 }
 function draft(editing){const d=editing?selected():null,days=d?.reminderDays||[0,1];return{title:d?.title||'',category:d?.category||'Bill',categoryId:d?.categoryId||'ph.other.general',providerLabel:d?phProviderName(d):'',amount:d?M.inputAmount(d.amount):'',date:d?.date||M.TODAY,notes:d?.notes||'',paid:d?.paid||false,repeat:d?.repeat||'none',repeatEvery:d?.repeatEvery||1,repeatUnit:d?.repeatUnit||'months',repeatDay1:d?.repeatDay1||15,repeatDay2:d?.repeatDay2||30,reminderDays:[...days],reminderExtra:days.filter(n=>![0,1,3,7].includes(n)).join(', ')};}
 
@@ -243,7 +278,8 @@ function saveDueNow(event){
   if(provider.error){app('#due-provider').setAttribute('aria-invalid','true');focusEditorError(app('#due-provider'));return;}
   const editing=state.page==='edit',d=editing?selected():null;if(editing&&!d)return;
   const patch={title:f.title.trim(),category:f.category,categoryId:f.categoryId,providerId:provider.value?.id||null,providerText:provider.value?.name||'',amount:M.parseAmount(DuewiseEssential.normalizeAmount(f.amount),f.category).value,date:f.date,notes:f.notes.trim()?f.notes:'',repeat:f.repeat,repeatEvery:Number(f.repeatEvery),repeatUnit:f.repeatUnit,...(f.repeat==='twicemonthly'?(([repeatDay1,repeatDay2])=>({repeatDay1,repeatDay2}))(twiceDays(f)):{}),reminderDays:offsets.value,paid:editing?f.paid:false,updated:'04 Nov 2026, 01:41 UTC'};
-  if(editing)Object.assign(d,patch);else state.data.push({id:'sample-'+Date.now(),...patch,createdOrder:state.data.length,created:'04 Nov 2026, 01:41 UTC'});
+  // A card ticked paid in the editor records its minimum; unticking clears the payment.
+  if(editing){const was=d.paid;Object.assign(d,patch);if(E.isCreditCard(d)&&!was&&d.paid){d.paid=false;payCard(d,d.amount);}else if(E.isCreditCard(d)&&was&&!d.paid)Object.assign(d,E.unpay());}else state.data.push({id:'sample-'+Date.now(),...patch,createdOrder:state.data.length,created:'04 Nov 2026, 01:41 UTC'});
   const target=state.formReturn;state.form=null;state.sampleMode='normal';navigate(target);toast('Sample due saved. Your custom categories and billers stay in this browser.');
 }
 
@@ -258,7 +294,12 @@ async function act(name){
   if(name==='reminders'){navigate('reminders');return;}
   if(name==='save-settings'){state.prefs={...state.settingsDraft};state.modes[state.concept]=state.prefs.appearance==='system'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):state.prefs.appearance;renderInspector();renderPhone();toast('Sample preferences saved for this session.');return;}
   if(name==='reschedule'){navigate('edit');app('#due-date').focus();return;}
-  if(name==='quick-paid'){const d=selected();if(d&&await confirm(d.paid?'Mark unpaid?':'Mark paid?',`Update the sample status of “${d.title}”? This records a status only and makes no payment.`,d.paid?'Mark unpaid':'Mark paid')){d.paid=!d.paid;d.updated='04 Nov 2026, 01:41 UTC';renderPhone();toast('Sample status updated.');}return;}
+  if(name==='quick-paid'){const d=selected();
+    // Credit cards ask how much was paid, defaulting to the minimum due; other dues keep the plain confirmation.
+    if(d&&E.isCreditCard(d)&&!d.paid){const paidAmount=await cardPayment(d);if(paidAmount===undefined)return;
+      const next=payCard(d,paidAmount);d.updated='04 Nov 2026, 01:41 UTC';renderPhone();
+      toast(`${paidAmount!==null?`Paid ${M.money(paidAmount)}.`:'Marked paid.'}${next?` Next one added for ${dateText(next.date)}.`:''}`);return;}
+    if(d&&await confirm(d.paid?'Mark unpaid?':'Mark paid?',`Update the sample status of “${d.title}”? This records a status only and makes no payment.`,d.paid?'Mark unpaid':'Mark paid')){d.paid=!d.paid;if(!d.paid&&E.isCreditCard(d))Object.assign(d,E.unpay());d.updated='04 Nov 2026, 01:41 UTC';renderPhone();toast('Sample status updated.');}return;}
   if(name==='delete'){const d=selected();if(d&&await confirm(`Delete “${d.title}”?`,'Remove this saved sample from the active list. There is no Undo or restore. Unsaved edits will be discarded.','Delete due',true)){d.deleted=true;state.form=null;navigate('details');toast('Sample due deleted.');}return;}
   if(name==='disable-reminders'){state.reminder.enabled=false;renderPhone();toast('Reminders disabled in the simulation.');return;}
   if(name==='test-notification'){await confirm('Test notification preview','Duewise\nYou have a due-date reminder.\n\nNo title, amount or notes are included. No OS notification is sent.','Close preview');return;}
@@ -266,6 +307,7 @@ async function act(name){
 }
 document.addEventListener('click',event=>{
   const b=event.target.closest('button');if(!b||b.closest('[inert]'))return;
+  if(b.dataset.pay==='cancel'){$('#payment-dialog').close();return;}
   if(b.dataset.view){state.view=b.dataset.view;render();}
   else if(b.dataset.explore){openConcept(b.dataset.explore);$('#explore-view').scrollIntoView({block:'start'});}
   else if(b.dataset.concept){openConcept(b.dataset.concept);}
@@ -306,6 +348,7 @@ document.addEventListener('change',event=>{
 document.addEventListener('focusout',event=>{if(event.target.closest('#phone #due-form')&&['title','amount','date'].includes(event.target.name))validate(event.target.name);});
 document.addEventListener('submit',async event=>{
   if(event.target.id==='due-form')saveDue(event);
+  if(event.target.id==='payment-form')savePayment(event);
   if(event.target.id==='reminder-form'){
     event.preventDefault();const enable=event.submitter?.dataset.enable==='true';
     if(enable&&!await confirm('Enable sample reminders?','This is a simulated opt-in. No OS permission is requested and nothing is scheduled. Save the draft schedule and enable this simulation?','Save & enable'))return;
@@ -319,7 +362,7 @@ $('#export-selection').addEventListener('click',()=>{
   const text=['# Duewise — personal design brief','',`Exported: ${new Intl.DateTimeFormat('en-PH',{dateStyle:'long',timeZone:'Asia/Taipei'}).format(new Date())}`,'',`Preferred direction: ${chosen?chosen.letter+' / '+chosen.name:'Not selected'}`,`Minimal Fintech refinement: ${D.minimalRefinements.find(r=>r.id===preferences.refinement).name}`,'','This records a prototype preference, not production implementation authorization.','',...D.concepts.flatMap(c=>[`## ${c.letter} / ${c.name}`,'',preferences.notes[c.id]||'No refinement notes.','']),'Next step: review the chosen direction and refinement notes before planning production design adoption.'].join('\n');
   const url=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='duewise-design-brief.md';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Your design brief is ready.');
 });
-$('#reset-sample').addEventListener('click',async()=>{if(await confirm('Reset the sample?','Reset sample dues, filters, dates, app preferences and reminder simulation. Keep your preferred direction and refinement notes.','Reset sample')){state.data=C.localizeSeed(E.seed());state.selected='rent';state.query='';state.filter='All';state.category='All categories';state.onlyRepeats=false;state.calendarView='month';state.year=2026;state.month=10;state.date=M.TODAY;state.prefs={appearance:'system',week:'monday'};state.settingsDraft=null;state.reminder={enabled:false,before:true,time:'09:00',quietStart:'22:00',quietEnd:'08:00'};state.reminderDraft=null;state.form=null;state.sampleMode='normal';state.scrolls={};navigate('dashboard');toast('Sample reset. Your design preference is kept.');}});
+$('#reset-sample').addEventListener('click',async()=>{if(await confirm('Reset the sample?','Reset sample dues, filters, dates, app preferences and reminder simulation. Keep your preferred direction and refinement notes.','Reset sample')){state.data=C.localizeSeed(E.seed());state.history=E.seedHistory();state.selected='rent';state.query='';state.filter='All';state.category='All categories';state.onlyRepeats=false;state.calendarView='month';state.year=2026;state.month=10;state.date=M.TODAY;state.prefs={appearance:'system',week:'monday'};state.settingsDraft=null;state.reminder={enabled:false,before:true,time:'09:00',quietStart:'22:00',quietEnd:'08:00'};state.reminderDraft=null;state.form=null;state.sampleMode='normal';state.scrolls={};navigate('dashboard');toast('Sample reset. Your design preference is kept.');}});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',event=>{if(state.prefs.appearance==='system'){state.modes[state.concept]=event.matches?'dark':'light';if(state.view==='explore'){renderInspector();setPalette($('#phone'),concept(),state.modes[state.concept]);}}});
 async function loadHash(){
   const parts=location.hash.slice(1).split('/');

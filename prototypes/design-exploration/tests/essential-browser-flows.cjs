@@ -79,5 +79,33 @@ module.exports=async({send,evaluate,waitFor,click,input,page,dims,shot,noOverflo
   for(const origin of ['dashboard','calendar','dues','settings']){
     await page(origin);await click('#app-nav .floating-add');await input('#due-title','Quick '+origin);await input('#due-amount','1');await click('#app-actions [type=submit]');assert.equal(await evaluate('state.page'),origin);assert.equal(await evaluate("document.querySelector('#app-nav [aria-current=page]').dataset.page"),origin);
   }
-  console.log('PASS: essential-first default Add/Edit, earlier core fields, collapsed controls, draft/disclosure retention, normal dirty exits, revealed errors, PHP paste, amount policies, schedules, twice-a-month days and origin returns. 30-second human acceptance remains unmeasured.');
+  // Credit card payment history preview (proposed 2026-11-19, specs/payment-history): amount paid defaults to the minimum.
+  const dialogOpen=id=>`document.querySelector('#${id}').open`;
+  await page('dues');await click('#phone [data-due="card"]');
+  assert.ok(await evaluate("document.querySelector('#phone .payment-history .history-summary').textContent.startsWith('5 payments')"));
+  assert.equal(await evaluate("document.querySelectorAll('#phone .history-row').length"),5);
+  await click('#phone [data-action=quick-paid]');await waitFor(dialogOpen('payment-dialog'));
+  assert.equal(await evaluate("document.querySelector('#payment-amount').value"),'1500.00','defaults to the minimum due');
+  await shot('payment-dialog');
+  await input('#payment-amount','12,48x');await click('#payment-save');
+  assert.ok(await evaluate(dialogOpen('payment-dialog')+"&&document.querySelector('#payment-amount').getAttribute('aria-invalid')==='true'&&document.querySelector('#payment-error').textContent.length>0"),'an invalid amount is refused');
+  await input('#payment-amount','1');await click('#payment-dialog [data-pay=cancel]');await waitFor('!'+dialogOpen('payment-dialog'));
+  assert.equal(await evaluate("state.data.find(d=>d.id==='card').paid"),false,'cancel changes nothing');
+  await click('#phone [data-action=quick-paid]');await waitFor(dialogOpen('payment-dialog'));
+  await input('#payment-amount','5,000');await click('#payment-save');await waitFor("state.data.find(d=>d.id==='card').paid");
+  assert.deepEqual(await evaluate("(({paid,paidAmount,paidOn})=>[paid,paidAmount,paidOn])(state.data.find(d=>d.id==='card'))"),[true,'500000','2026-11-04']);
+  assert.ok(await evaluate("state.data.some(d=>d.id==='card-2027-01-03'&&!d.paid&&d.amount==='150000')"),'next month added with the same minimum');
+  assert.ok(await evaluate("document.querySelector('#phone .paid-line').textContent.includes('Paid ₱5,000.00')"));
+  assert.equal(await evaluate("document.querySelectorAll('#phone .history-row').length"),6);
+  assert.ok(await evaluate("document.querySelector('#phone .history-row .history-end').textContent.includes('Above minimum')"));
+  assert.ok(await evaluate("document.querySelector('#app-toast').textContent.startsWith('Paid ₱5,000.00. Next one added')"));
+  await evaluate("document.querySelector('#phone .payment-history').scrollIntoView({block:'start'})");await shot('payment-history');
+  await click('#phone [data-action=quick-paid]');await waitFor(dialogOpen('confirmation'));await click('#confirmation-yes');await waitFor("!state.data.find(d=>d.id==='card').paid");
+  assert.deepEqual(await evaluate("(({paid,paidAmount,paidOn})=>[paid,paidAmount,paidOn])(state.data.find(d=>d.id==='card'))"),[false,null,null]);
+  assert.equal(await evaluate("state.data.filter(d=>d.seriesId==='card').length"),2,'unpaying keeps the next month already added');
+  await page('dues');await click('#phone [data-due="water"]');await click('#phone [data-action=quick-paid]');await waitFor(dialogOpen('confirmation'));
+  assert.equal(await evaluate(dialogOpen('payment-dialog')),false,'other dues keep the plain confirmation');
+  assert.equal(await evaluate("document.querySelectorAll('#phone .payment-history').length"),0,'no history outside credit cards');
+  await click('#confirmation button[value=cancel]');await waitFor('!'+dialogOpen('confirmation'));
+  console.log('PASS: essential-first default Add/Edit, earlier core fields, collapsed controls, draft/disclosure retention, normal dirty exits, revealed errors, PHP paste, amount policies, schedules, twice-a-month days, credit card payment amounts and history, and origin returns. 30-second human acceptance remains unmeasured.');
 };
