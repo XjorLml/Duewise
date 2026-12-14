@@ -16,8 +16,8 @@
                         <Label x:Name="Heading" Text="A date for everything." Style="{StaticResource Heading1}" />
                         <Label Text="Find your day. See what's on it." Style="{StaticResource CaptionLabel}" />
                     </VerticalStackLayout>
-                    <VerticalStackLayout Spacing="8" IsVisible="{Binding IsBusy}">
-                        <ActivityIndicator IsRunning="{Binding IsBusy}" SemanticProperties.Description="Loading saved calendar dues" />
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowLoading}">
+                        <ActivityIndicator IsRunning="{Binding ShowLoading}" SemanticProperties.Description="Loading saved calendar dues" />
                         <Label Text="Loading your calendar…" Style="{StaticResource SupportingLabel}" />
                     </VerticalStackLayout>
                     <Border Style="{StaticResource SurfaceCard}" IsVisible="{Binding HasError}">

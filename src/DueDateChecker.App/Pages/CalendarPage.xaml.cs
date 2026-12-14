@@ -5,8 +5,11 @@ namespace DueDateChecker.App.Pages;
 
 public partial class CalendarPage : ContentPage
 {
+    private const int CellCount = 42;
     private readonly CalendarViewModel _viewModel;
     private readonly IDispatcherTimer _dateTimer;
+    private readonly Label[] _weekdayLabels = new Label[7];
+    private readonly DayCell[] _cells = new DayCell[CellCount];
     private Task? _refreshTask;
     private bool _navigating;
 
@@ -22,10 +25,11 @@ public partial class CalendarPage : ContentPage
         Disappearing += (_, _) => _dateTimer.Stop();
         _viewModel.PropertyChanged += (_, args) =>
         {
-            if (args.PropertyName == nameof(CalendarViewModel.Days)) RenderMonth();
+            if (args.PropertyName is nameof(CalendarViewModel.Days) or nameof(CalendarViewModel.Weekdays)) UpdateMonth();
         };
         MonthGrid.SizeChanged += (_, _) => FitDayCells();
-        RenderMonth();
+        BuildMonthGrid();
+        UpdateMonth();
     }
 
     private double _dayCellMinimumWidth = LayoutRules.DayCellWidth;
@@ -36,7 +40,7 @@ public partial class CalendarPage : ContentPage
         var width = LayoutRules.DayCellMinimumWidth(MonthGrid.Width);
         if (width == _dayCellMinimumWidth) return;
         _dayCellMinimumWidth = width;
-        foreach (var cell in MonthGrid.Children.OfType<Grid>()) cell.MinimumWidthRequest = width;
+        foreach (var cell in _cells) cell.Root.MinimumWidthRequest = width;
     }
 
     public Task RefreshAsync()
@@ -46,53 +50,109 @@ public partial class CalendarPage : ContentPage
         return _refreshTask = _viewModel.LoadCommand.ExecuteAsync(null);
     }
 
-    private void RenderMonth()
+    // CP01 (specs/calendar-performance): the weekday row and all 42 day cells are created once.
+    // Rebuilding them on every visit, tap and month change was the cause of the Calendar lag.
+    private void BuildMonthGrid()
     {
-        MonthGrid.Children.Clear();
-        MonthGrid.RowDefinitions.Clear();
         for (var row = 0; row < 7; row++) MonthGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var caption = (Style)Application.Current!.Resources["CaptionLabel"];
+        for (var column = 0; column < 7; column++)
+            MonthGrid.Add(_weekdayLabels[column] = new Label { Style = caption, HorizontalTextAlignment = TextAlignment.Center }, column, 0);
+        for (var index = 0; index < CellCount; index++)
+            MonthGrid.Add((_cells[index] = new DayCell(_dayCellMinimumWidth)).Root, index % 7, index / 7 + 1);
+    }
+
+    // CP02–CP04: only cells whose day changed are touched; selecting a date updates two cells.
+    private void UpdateMonth()
+    {
         var weekdays = _viewModel.Weekdays;
-        for (var column = 0; column < weekdays.Count; column++)
-            MonthGrid.Add(new Label { Text = weekdays[column], Style = (Style)Application.Current!.Resources["CaptionLabel"], HorizontalTextAlignment = TextAlignment.Center }, column, 0);
+        for (var column = 0; column < _weekdayLabels.Length; column++)
+            if (_weekdayLabels[column].Text != weekdays[column]) _weekdayLabels[column].Text = weekdays[column];
         var days = _viewModel.Days;
-        for (var index = 0; index < days.Count; index++)
-        {
-            var day = days[index];
-            if (day.Date is not { } date) continue;
-            MonthGrid.Add(DayCell(day, date), index % 7, index / 7 + 1);
-        }
+        for (var index = 0; index < CellCount; index++)
+            _cells[index].Show(index < days.Count ? days[index] : null, _viewModel.SelectDate);
     }
 
     // Prototype day cell (DESIGN calendar grid, PA06): the number with "1 due" / "2 dues" beneath in
     // smaller type; selected is a primary fill, today a 2 dp primary outline. The drawing is decorative
     // and a transparent native Button on top carries the tap and the full spoken date.
-    private Grid DayCell(CalendarDay day, DateOnly date)
+    private sealed class DayCell
     {
-        var selected = day.IsSelected;
-        var frame = new Border
+        private readonly Border _frame;
+        private readonly Label _number;
+        private readonly Label _count;
+        private Button? _button;
+        private CalendarDay? _shown;
+
+        public Grid Root { get; }
+
+        public DayCell(double minimumWidth)
         {
-            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
-            StrokeThickness = day.IsToday && !selected ? 2 : 0,
-            InputTransparent = true,
-            Padding = new Thickness(0, 6),
-        };
-        AutomationProperties.SetExcludedWithChildren(frame, true);
-        if (selected) frame.SetAppThemeColor(BackgroundColorProperty, Theme.Color("PrimaryLight"), Theme.Color("PrimaryDark"));
-        else frame.BackgroundColor = Colors.Transparent;
-        frame.SetAppTheme<Brush>(Border.StrokeProperty, new SolidColorBrush(Theme.Color("PrimaryLight")), new SolidColorBrush(Theme.Color("PrimaryDark")));
+            _frame = new Border
+            {
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
+                StrokeThickness = 0,
+                InputTransparent = true,
+                Padding = new Thickness(0, 6),
+            };
+            AutomationProperties.SetExcludedWithChildren(_frame, true);
+            _frame.SetAppTheme<Brush>(Border.StrokeProperty, new SolidColorBrush(Theme.Color("PrimaryLight")), new SolidColorBrush(Theme.Color("PrimaryDark")));
+            _number = new Label { FontFamily = "JakartaMedium", FontSize = 16, HorizontalTextAlignment = TextAlignment.Center };
+            _count = new Label { FontFamily = "JakartaMedium", FontSize = 10, HorizontalTextAlignment = TextAlignment.Center, IsVisible = false, LineBreakMode = LineBreakMode.NoWrap };
+            _frame.Content = new VerticalStackLayout { Spacing = 0, VerticalOptions = LayoutOptions.Center, Children = { _number, _count } };
+            Root = new Grid { MinimumWidthRequest = minimumWidth, MinimumHeightRequest = 52, IsVisible = false, Children = { _frame } };
+        }
 
-        var number = new Label { Text = date.Day.ToString(System.Globalization.CultureInfo.InvariantCulture), FontFamily = selected ? "JakartaBold" : "JakartaMedium", FontSize = 16, HorizontalTextAlignment = TextAlignment.Center };
-        var count = new Label { Text = day.Indicator, FontFamily = "JakartaMedium", FontSize = 10, HorizontalTextAlignment = TextAlignment.Center, IsVisible = day.Count > 0, LineBreakMode = LineBreakMode.NoWrap };
-        var (light, dark) = selected ? ("OnPrimaryLight", "OnPrimaryDark") : ("TextLight", "TextDark");
-        number.SetAppThemeColor(Label.TextColorProperty, Theme.Color(light), Theme.Color(dark));
-        var (countLight, countDark) = selected ? ("OnPrimaryLight", "OnPrimaryDark") : ("TextSecondaryLight", "TextSecondaryDark");
-        count.SetAppThemeColor(Label.TextColorProperty, Theme.Color(countLight), Theme.Color(countDark));
-        frame.Content = new VerticalStackLayout { Spacing = 0, VerticalOptions = LayoutOptions.Center, Children = { number, count } };
+        public void Show(CalendarDay? day, Action<DateOnly> select)
+        {
+            if (day == _shown) return;
+            var previous = _shown;
+            _shown = day;
+            if (day?.Date is not { } date)
+            {
+                Root.IsVisible = false;
+                RemoveButton(); // a blank position must not expose a stale date
+                return;
+            }
 
-        var button = new Button { Style = (Style)Application.Current!.Resources["OverlayButton"], MinimumWidthRequest = 0, AutomationId = $"CalendarDay-{date:yyyy-MM-dd}" };
-        SemanticProperties.SetDescription(button, day.AccessibilityText);
-        button.Clicked += (_, _) => _viewModel.SelectDate(date);
-        return new Grid { MinimumWidthRequest = _dayCellMinimumWidth, MinimumHeightRequest = 52, Children = { frame, button } };
+            // CP04: an AutomationId can be set only once, and verification finds days by date,
+            // so a cell gets a fresh tap button only when its date changes.
+            if (_button is null || previous?.Date != date)
+            {
+                RemoveButton();
+                _button = new Button { Style = (Style)Application.Current!.Resources["OverlayButton"], MinimumWidthRequest = 0, AutomationId = $"CalendarDay-{date:yyyy-MM-dd}" };
+                _button.Clicked += (_, _) => select(date);
+                Root.Add(_button);
+            }
+            SemanticProperties.SetDescription(_button, day.AccessibilityText);
+
+            var text = date.Day.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (_number.Text != text) _number.Text = text;
+            _count.Text = day.Indicator;
+            _count.IsVisible = day.Count > 0;
+            if (previous?.Date is null || previous.IsSelected != day.IsSelected || previous.IsToday != day.IsToday) Paint(day.IsSelected, day.IsToday);
+            Root.IsVisible = true;
+        }
+
+        // Always app-theme values: switching between a theme binding and a local value could leave a stale colour.
+        private void Paint(bool selected, bool today)
+        {
+            _frame.StrokeThickness = today && !selected ? 2 : 0;
+            if (selected) _frame.SetAppThemeColor(VisualElement.BackgroundColorProperty, Theme.Color("PrimaryLight"), Theme.Color("PrimaryDark"));
+            else _frame.SetAppThemeColor(VisualElement.BackgroundColorProperty, Colors.Transparent, Colors.Transparent);
+            _number.FontFamily = selected ? "JakartaBold" : "JakartaMedium";
+            var (light, dark) = selected ? ("OnPrimaryLight", "OnPrimaryDark") : ("TextLight", "TextDark");
+            _number.SetAppThemeColor(Label.TextColorProperty, Theme.Color(light), Theme.Color(dark));
+            var (countLight, countDark) = selected ? ("OnPrimaryLight", "OnPrimaryDark") : ("TextSecondaryLight", "TextSecondaryDark");
+            _count.SetAppThemeColor(Label.TextColorProperty, Theme.Color(countLight), Theme.Color(countDark));
+        }
+
+        private void RemoveButton()
+        {
+            if (_button is null) return;
+            Root.Remove(_button);
+            _button = null;
+        }
     }
 
     private async void OnRemindersClicked(object? sender, EventArgs e) => await NavigateAsync(nameof(ReminderSettingsPage));

@@ -413,6 +413,80 @@ public sealed class CalendarTests : IDisposable
         Directory.Delete(_directory, recursive: true);
     }
 
+    // CP02/CP03 (specs/calendar-performance): the page redraws only the days that change.
+    [Fact]
+    public async Task Unchanged_reload_keeps_days_and_selection_or_new_due_change_only_the_affected_days()
+    {
+        await _repository.AddAsync(NewDue("Rent", offset: 3));
+        var vm = Calendar();
+        await vm.LoadCommand.ExecuteAsync(null);
+        var before = vm.Days;
+        var changes = new List<string?>();
+        vm.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+
+        await vm.LoadCommand.ExecuteAsync(null);
+        vm.RefreshPreferences();
+        vm.RefreshDate();
+        Assert.Same(before, vm.Days);
+        Assert.DoesNotContain(nameof(CalendarViewModel.Days), changes);
+
+        vm.SelectDate(Today.AddDays(3));
+        Assert.Single(changes, name => name == nameof(CalendarViewModel.Days));
+        var changed = Enumerable.Range(0, 42).Where(i => before[i] != vm.Days[i]).Select(i => vm.Days[i].Date).ToArray();
+        Assert.Equal(new DateOnly?[] { Today, Today.AddDays(3) }, changed);
+        Assert.True(Assert.Single(vm.Days, day => day.IsSelected).Date == Today.AddDays(3));
+
+        var selected = vm.Days;
+        await _repository.AddAsync(NewDue("Water", offset: 5));
+        await vm.LoadCommand.ExecuteAsync(null);
+        changed = Enumerable.Range(0, 42).Where(i => selected[i] != vm.Days[i]).Select(i => vm.Days[i].Date).ToArray();
+        Assert.Equal(new DateOnly?[] { Today.AddDays(5) }, changed);
+        Assert.Equal(Today.AddDays(3), vm.SelectedDate);
+    }
+
+    // CP05: the loading row is for the first load only (CA04); the CA06 reload on every visit keeps the grid shown.
+    [Fact]
+    public async Task Loading_row_shows_only_until_the_first_successful_load()
+    {
+        var reads = new ReadOnlyRepository(_repository) { BlockReads = true };
+        var vm = Calendar(reads);
+        Assert.False(vm.ShowLoading);
+        var load = vm.LoadCommand.ExecuteAsync(null);
+        await reads.ReadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.True(vm.ShowLoading);
+        reads.ReleaseRead.TrySetResult();
+        await load;
+        Assert.False(vm.ShowLoading);
+
+        var busy = new List<bool>();
+        var loading = new List<bool>();
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(CalendarViewModel.IsBusy)) busy.Add(vm.IsBusy);
+            if (e.PropertyName == nameof(CalendarViewModel.ShowLoading)) loading.Add(vm.ShowLoading);
+        };
+        await vm.LoadCommand.ExecuteAsync(null);
+        Assert.Equal(new[] { true, false }, busy);
+        Assert.DoesNotContain(true, loading);
+    }
+
+    [Fact]
+    public async Task Retry_after_a_failed_first_load_shows_the_loading_row_again()
+    {
+        var reads = new ReadOnlyRepository(_repository) { FailReads = true };
+        var vm = Calendar(reads);
+        await vm.LoadCommand.ExecuteAsync(null);
+        Assert.True(vm.HasError);
+        Assert.False(vm.ShowLoading);
+        var loading = new List<bool>();
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CalendarViewModel.ShowLoading)) loading.Add(vm.ShowLoading); };
+        reads.FailReads = false;
+        await vm.LoadCommand.ExecuteAsync(null);
+        Assert.Contains(true, loading);
+        Assert.False(vm.ShowLoading);
+        Assert.True(vm.HasLoaded);
+    }
+
     private sealed class MutableClock(DateTimeOffset now) : TimeProvider
     {
         public DateTimeOffset Now { get; set; } = now;

@@ -48,12 +48,14 @@ public partial class CalendarViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanNavigate))]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     [NotifyPropertyChangedFor(nameof(IsDayEmpty))]
+    [NotifyPropertyChangedFor(nameof(ShowLoading))]
     [NotifyCanExecuteChangedFor(nameof(LoadCommand))]
     private bool _isBusy;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     [NotifyPropertyChangedFor(nameof(IsDayEmpty))]
+    [NotifyPropertyChangedFor(nameof(ShowLoading))]
     private bool _hasLoaded;
 
     [ObservableProperty]
@@ -78,6 +80,9 @@ public partial class CalendarViewModel : ObservableObject
     public bool CanGoPrevious => Month > DateOnly.MinValue;
     public bool CanGoNext => Month < new DateOnly(9999, 12, 1);
     public bool CanNavigate => IsReady && !IsBusy;
+    /// <summary>CP05 (specs/calendar-performance), within CA04's "first loading": the loading row shows only until
+    /// the first successful load. Later reloads (CA06, every tab switch) keep the grid and agenda on screen.</summary>
+    public bool ShowLoading => IsBusy && !HasLoaded;
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
     public bool IsEmpty => HasLoaded && _dues.Count == 0 && !IsBusy && !HasError;
     public bool IsDayEmpty => HasLoaded && _dues.Count > 0 && Agenda.Count == 0 && !IsBusy && !HasError;
@@ -155,13 +160,16 @@ public partial class CalendarViewModel : ObservableObject
         var counts = _dues.GroupBy(due => due.DueDate).ToDictionary(group => group.Key, group => group.Count());
         var offset = ((int)Month.DayOfWeek + (WeekStart == WeekStartPreference.Monday ? 6 : 0)) % 7;
         var length = DateTime.DaysInMonth(Month.Year, Month.Month);
-        Days = Array.AsReadOnly(Enumerable.Range(0, 42).Select(index =>
+        var days = Enumerable.Range(0, 42).Select(index =>
         {
             var day = index - offset + 1;
             if (day < 1 || day > length) return new CalendarDay(null, 0, false, false);
             var date = new DateOnly(Month.Year, Month.Month, day);
             return new CalendarDay(date, counts.GetValueOrDefault(date), date == SelectedDate, date == Today);
-        }).ToArray());
+        }).ToArray();
+        // CP02: announce Days only when a day differs, so an unchanged reload (every Calendar visit) redraws nothing.
+        var daysChanged = !Days.SequenceEqual(days);
+        if (daysChanged) Days = Array.AsReadOnly(days);
         // Retain the CollectionView/header instance when selecting an empty day.
         var matching = _dues.Where(due => due.DueDate == SelectedDate)
             .Select(due => new DashboardItem(due, DueStatusCalculator.Calculate(due, Today)!.Value)).ToArray();
@@ -171,8 +179,9 @@ public partial class CalendarViewModel : ObservableObject
             else if (_agenda[index] != matching[index]) _agenda[index] = matching[index];
         }
         while (_agenda.Count > matching.Length) _agenda.RemoveAt(_agenda.Count - 1);
+        if (daysChanged) OnPropertyChanged(nameof(Days));
         foreach (var property in new[] { nameof(Today), nameof(TodayDescription), nameof(Month), nameof(MonthText),
-            nameof(SelectedDate), nameof(SelectedDateText), nameof(Days), nameof(AgendaSummary),
+            nameof(SelectedDate), nameof(SelectedDateText), nameof(AgendaSummary),
             nameof(IsEmpty), nameof(IsDayEmpty), nameof(CanGoPrevious), nameof(CanGoNext),
             nameof(WeekStart), nameof(Weekdays), nameof(WeekStartDescription) })
             OnPropertyChanged(property);

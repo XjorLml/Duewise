@@ -49,7 +49,7 @@ The proposed native follow-up is separate and **not started**. It needs its own 
 3. On appearance, skip `LoadAsync` when nothing changed since the last load. Otherwise update counts without replacing `Days`.
 4. If the first-visit cost remains, create the Calendar page eagerly or render the grid after the tab transition.
 
-This fix is worth doing before or together with any native motion work.
+This fix is worth doing before or together with any native motion work. **Update 2026-12-14:** the user asked to fix the lag first; see [Calendar rendering performance](../calendar-performance/spec.md).
 
 ## Acceptance (prototype)
 

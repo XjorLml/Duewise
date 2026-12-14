@@ -1,6 +1,6 @@
 # F03 - saved-data Calendar and agenda
 
-Authorized by the user's "implement f03" request on 2026-10-18. [PRD rules](../../docs/PRD.md#f03-calendar-rules) own behavior; [SDD](../../docs/SDD.md#f03-calendar-data-and-lifecycle) owns contracts and [DESIGN](../../docs/DESIGN.md#scope-and-authority) owns presentation. [Plan](plan.md) and [tasks](tasks.md) track delivery. R01-R08 and F01/F02 remain intact; release stays held.
+Authorized by the user's "implement f03" request on 2026-10-18. [PRD rules](../../docs/PRD.md#f03-calendar-rules) own behavior; [SDD](../../docs/SDD.md#f03-calendar-data-and-lifecycle) owns contracts and [DESIGN](../../docs/DESIGN.md#scope-and-authority) owns presentation. [Plan](plan.md) and [tasks](tasks.md) track delivery. Grid rendering performance (2026-12-14) is tracked in [calendar-performance](../calendar-performance/spec.md) without changing these rules. R01-R08 and F01/F02 remain intact; release stays held.
 
 ## Scope
 
