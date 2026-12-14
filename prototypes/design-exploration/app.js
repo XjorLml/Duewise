@@ -184,7 +184,7 @@ function reminders(){
 }
 function content(page,mini=false){return({dashboard:()=>dashboard(mini),dues:()=>dues(mini),calendar,settings:()=>settings(mini),details:detail,add:editor,edit:editor,reminders,catalog:phManagement})[page]();}
 function header(page){return roots.includes(page)?`<div class="app-brand"><span class="app-mark" aria-hidden="true">✓</span>duewise</div><div class="app-header-actions"><button class="icon-button" data-action="reminders" aria-label="Reminders" title="Reminders">${icon('bell')}</button>${state.concept==='a'?'':`<button class="icon-button accent" data-page="add" aria-label="Add due" title="Add due">${icon('add')}</button>`}</div>`:`<button class="header-back" data-action="back">${icon('back')}${['add','edit'].includes(page)?'Cancel':'Back'}</button><span class="subpage-title">${page==='details'?'Due details':page==='reminders'?'Reminders':page==='catalog'?'My Categories':page==='edit'?'Edit due':'Add due'}</span>${page==='details'&&selected()&&state.sampleMode!=='empty'?`<button class="icon-button" data-page="edit" aria-label="Edit due" title="Edit due">${icon('edit')}</button>`:'<span></span>'}`;}
-function nav(page){return roots.map((id,i)=>`${state.concept==='a'&&i===2?`<button class="floating-add" data-page="add" aria-label="Add due" title="Add due"><span class="fab-disc">${icon('add')}</span><span class="fab-label">Add</span></button>`:''}<button data-page="${id}" ${id===page?'aria-current="page"':''}>${icon(id)}<span>${rootNames[id]}</span></button>`).join('');}
+function nav(page){return roots.map((id,i)=>`${state.concept==='a'&&i===2?`<button class="floating-add" data-page="add" aria-label="Add due" title="Add due"><span class="fab-disc">${icon('add')}</span></button>`:''}<button data-page="${id}" ${id===page?'aria-current="page"':''}>${icon(id)}<span>${rootNames[id]}</span></button>`).join('');}
 function renderGallery(){
   const old=state.concept;
   $('#concept-gallery').innerHTML=D.concepts.map(c=>{
@@ -220,7 +220,7 @@ function renderActions(){
   bar.hidden=!bar.innerHTML;
 }
 function renderPhone(preserveScroll=true){
-  rememberEditorSections();
+  rememberEditorSections();GlassNav.beforeRender();
   const el=$('#app-body'),scroll=preserveScroll?el.scrollTop:state.scrolls[state.page]||0;
   setPalette($('#phone'),concept(),state.modes[state.concept]);
   $('#app-header').innerHTML=header(state.page);$('#app-nav').innerHTML=nav(state.page);$('#app-nav').hidden=!roots.includes(state.page);renderActions();
@@ -231,6 +231,7 @@ function renderPhone(preserveScroll=true){
   $('#screen-selector').value=roots.includes(state.page)||state.page==='reminders'?state.page:'dues';
   $('#sample-state').value=state.sampleMode;$('#sample-state').disabled=['add','edit','settings','reminders','catalog'].includes(state.page);
   Lab.afterRender();
+  GlassNav.afterRender();
 }
 function render(){
   document.body.dataset.view=state.view;$('#compare-view').hidden=state.view!=='compare';$('#explore-view').hidden=state.view!=='explore';$('#decision-view').hidden=state.view!=='decide';$('#notification-view').hidden=state.view!=='notify';
@@ -378,4 +379,5 @@ async function loadHash(){
 
 window.addEventListener('hashchange',loadHash);
 Lab.init();
+GlassNav.init();
 loadHash();

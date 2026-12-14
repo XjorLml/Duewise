@@ -1,0 +1,44 @@
+/* Glass tab bar with iOS-style motion (specs/glass-nav-transitions). Semantic palette tokens only.
+   Every animation moves transform or opacity, which the browser (and Android's RenderThread) can
+   run off the main thread; the frosted surface is a backdrop blur over content scrolling beneath. */
+.nav-style-toggle[hidden],.glass-nav-note[hidden]{display:none}
+.nav-style-toggle button{white-space:nowrap}
+.workbench-controls:has(.nav-style-toggle:not([hidden])){flex-wrap:wrap}
+.glass-nav-note{max-width:390px;margin-top:10px;font-size:10px;line-height:1.6;color:#5c685f;text-align:center}
+.glass-nav-note strong{color:#29352a}
+
+/* The bar floats over the page so content scrolls underneath the glass. */
+#phone[data-nav-style=glass] .app-nav{position:absolute;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:5;margin:0;border-radius:26px;
+  background:color-mix(in srgb,var(--c-surface) 58%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid color-mix(in srgb,#ffffff 60%,transparent);
+  box-shadow:0 12px 32px #0b120a24,0 1px 0 #ffffffa6 inset,0 -1px 0 #0b120a0d inset}
+#phone[data-nav-style=glass][data-mode=dark] .app-nav{background:color-mix(in srgb,var(--c-surface) 52%,transparent);border-color:#ffffff1f;box-shadow:0 12px 32px #0006,0 1px 0 #ffffff1a inset}
+#phone[data-nav-style=glass]:not(:has(#app-nav[hidden])) #app-body{padding-bottom:calc(var(--glass-nav-h,76px) + 32px)}
+#phone[data-nav-style=glass]:not(:has(#app-nav[hidden])) #app-actions{margin-bottom:calc(var(--glass-nav-h,76px) + 16px)}
+#phone[data-nav-style=glass]:not(:has(#app-nav[hidden])) .app-toast{bottom:calc(var(--glass-nav-h,76px) + 24px)}
+
+/* Sliding highlight: one pill behind the buttons replaces each button's own active fill. */
+.glass-pill{position:absolute;left:0;z-index:0;border-radius:18px;background:var(--c-accent);transform-origin:left center;pointer-events:none;
+  box-shadow:0 1px 0 #ffffff80 inset,0 4px 12px #17271918}
+#phone[data-nav-style=glass] .app-nav>button{position:relative;z-index:1;transition:transform .25s cubic-bezier(.32,.72,0,1),color .25s ease}
+#phone[data-nav-style=glass] .app-nav>button:not(.floating-add){background:transparent}
+#phone[data-nav-style=glass] .app-nav>button[aria-current=page]{color:var(--c-on-accent)}
+#phone[data-nav-style=glass] .app-nav>button.glass-arriving{animation:glass-arrive .42s cubic-bezier(.32,.72,0,1) both}
+#phone[data-nav-style=glass] .app-nav>button:active{transform:scale(.92)}
+#phone[data-nav-style=glass] .fab-disc{border-color:color-mix(in srgb,var(--c-surface) 80%,transparent)}
+@keyframes glass-arrive{from{color:var(--c-secondary)}}
+
+/* Snapshot of the previous screen while it animates away. */
+.glass-ghost{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;overflow:hidden;pointer-events:none;background:var(--c-bg)}
+.glass-ghost.tab{z-index:2;background:transparent}
+.glass-ghost.pop{z-index:6;box-shadow:-12px 0 32px #0b120a29}
+.glass-ghost>.app-body{flex:1;min-height:0;overflow:hidden}
+.glass-dim{position:absolute;inset:0;z-index:5;background:#0b120a;opacity:0;pointer-events:none}
+.glass-ghost>.glass-dim{z-index:10}
+/* While a page pushes in, the incoming screen sits above the snapshot with an edge shadow. */
+#phone.glass-pushing>#app-header,#phone.glass-pushing>#app-body{position:relative;z-index:4;background:var(--c-bg)}
+#phone.glass-pushing>#app-body{box-shadow:-12px 0 32px #0b120a29}
+#phone.glass-pushing>#app-actions{position:relative;z-index:4}
+
+@media(prefers-reduced-motion:reduce){#phone[data-nav-style=glass] .app-nav>button{transition:none}#phone[data-nav-style=glass] .app-nav>button:active{transform:none}#phone[data-nav-style=glass] .app-nav>button.glass-arriving{animation:none}}
