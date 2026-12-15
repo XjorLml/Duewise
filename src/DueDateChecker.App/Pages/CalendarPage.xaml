@@ -12,7 +12,7 @@
             <CollectionView.Header>
                 <VerticalStackLayout Spacing="20" Padding="0,8,0,0">
                     <pages:RootHeader RemindersClicked="OnRemindersClicked" />
-                    <VerticalStackLayout Spacing="6">
+                    <VerticalStackLayout Spacing="8">
                         <!-- DG1 (specs/distinctive-design, option A, chosen 2026-12-15): a plain noun title, a live fact below. -->
                         <Label x:Name="Heading" Text="Calendar" Style="{StaticResource Heading1}" />
                         <Label Text="{Binding HeadingFactText}" Style="{StaticResource CaptionLabel}" AutomationId="CalendarHeadingFact" />
@@ -27,7 +27,7 @@
                             <Button Text="Refresh / Retry" Command="{Binding LoadCommand}" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start" />
                         </VerticalStackLayout>
                     </Border>
-                    <VerticalStackLayout Spacing="10">
+                    <VerticalStackLayout Spacing="12">
                         <!-- Prototype calendar controls (PA06): month on the left, previous and next on the right. -->
                         <!-- UX56 (decided 2026-12-14, option A): 48 × 48 dp arrows, 8 dp apart. -->
                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
@@ -48,11 +48,11 @@
                         <!-- UX15 (decided 2026-11-06, option B): no sideways scroll. Seven 44 dp columns where they fit;
                              on narrower rows the cells share the width (code-behind, LayoutRules.DayCellMinimumWidth). -->
                         <Grid x:Name="MonthGrid" ColumnDefinitions="*,*,*,*,*,*,*" RowSpacing="4" ColumnSpacing="2" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Text="{Binding WeekStartDescription}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center"
                                    AutomationId="CalendarWeekStart" />
                             <Grid Grid.Column="1" MinimumHeightRequest="48">
-                                <HorizontalStackLayout Spacing="6" VerticalOptions="Center" InputTransparent="True">
+                                <HorizontalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
                                     <Label Text="Today" FontFamily="JakartaMedium" FontSize="14" VerticalOptions="Center"
                                            AutomationProperties.IsInAccessibleTree="False"
                                            TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
@@ -64,7 +64,7 @@
                             </Grid>
                         </Grid>
                     </VerticalStackLayout>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="{Binding SelectedDateText}" Style="{StaticResource Heading3}" VerticalOptions="Center"
                                AutomationId="CalendarSelectedDate" SemanticProperties.HeadingLevel="Level2" />
                         <Label Grid.Column="1" Text="{Binding AgendaSummary}" IsVisible="{Binding HasLoaded}" Style="{StaticResource CaptionLabel}"

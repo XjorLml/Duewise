@@ -61,7 +61,8 @@
     "glass-nav-transitions": { "phase": "Design and UX", "scope": "approved", "prototype": { "screen": "dashboard" }, "note": "Decided 2026-12-15; the prototype's Navigation style control compares the glass bar with the earlier bar." },
     "nav-selected-state": { "phase": "Design and UX", "scope": "approved", "prototype": { "screen": "dashboard" }, "note": "Decided 2026-12-15; the Selected tab panel under the phone still compares the four markers." },
     "ux-improvements": { "phase": "Design and UX", "scope": "approved", "prototype": { "view": "decide" }, "note": "Opens the UX decision lab, which compares the options for each item." },
-    "ux-improvements-2": { "phase": "Design and UX", "scope": "proposed", "prototype": { "view": "decide" }, "note": "Four items were decided through prototype alignment; seven remain open." },
+    "ux-improvements-4": { "phase": "Design and UX", "scope": "approved", "prototype": { "view": "decide" }, "note": "Every item is decided (option A); UX39–UX54 implemented natively on 2026-12-15, phone checks pending." },
+    "ux-improvements-2": { "phase": "Design and UX", "scope": "approved", "prototype": { "view": "decide" }, "note": "Every item is decided: four through prototype alignment, UX18 by UX33, the rest at option A on 2026-12-15." },
 
     "mobile-ui-prototype": { "phase": "HTML prototypes", "scope": "prototype", "prototype": { "file": "prototypes/mobile-review/index.html" }, "note": "A separate HTML review; it has no dashboard bridge, so only the file opens." },
     "interaction-lab": { "phase": "HTML prototypes", "scope": "prototype", "prototype": { "view": "lab", "screen": "dashboard" } },

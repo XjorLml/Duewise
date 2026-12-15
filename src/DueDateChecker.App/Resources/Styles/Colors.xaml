@@ -9,7 +9,8 @@
     <Color x:Key="SurfaceLight">#FFFFFF</Color>
     <Color x:Key="SurfaceDark">#1C251A</Color>
     <Color x:Key="SurfaceRaisedLight">#FFFFFF</Color>
-    <Color x:Key="SurfaceRaisedDark">#273122</Color>
+    <!-- UX50 (decided 2026-12-15): raised is lighter than muted in dark mode, so the selected segment stands up from its track. -->
+    <Color x:Key="SurfaceRaisedDark">#36432F</Color>
     <Color x:Key="SurfaceMutedLight">#EEF1E8</Color>
     <Color x:Key="SurfaceMutedDark">#2A3524</Color>
     <Color x:Key="TextLight">#18201E</Color>
@@ -29,6 +30,10 @@
     <Color x:Key="PrimaryDark">#D9F27E</Color>
     <Color x:Key="OnPrimaryLight">#FFFFFF</Color>
     <Color x:Key="OnPrimaryDark">#203019</Color>
+    <!-- UX50 (decided 2026-12-15): links, selected text and icon tints. Light keeps Primary; dark uses a softer lime,
+         so the lime fill stays reserved for actions and selection (filled button, selected chip, checkbox, bar marker, disc). -->
+    <Color x:Key="SoftAccentLight">#253C20</Color>
+    <Color x:Key="SoftAccentDark">#C9D99E</Color>
     <Color x:Key="AccentLight">#D9F27E</Color>
     <Color x:Key="AccentDark">#D9F27E</Color>
     <Color x:Key="OnAccentLight">#203019</Color>

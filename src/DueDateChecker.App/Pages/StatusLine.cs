@@ -12,7 +12,7 @@ public sealed class StatusLine : HorizontalStackLayout
 
     // A drawn mark (UX42): the typed ✓ was missing from the app font and fell back to another.
     private readonly Glyph _glyph = new() { Size = 14, VerticalOptions = LayoutOptions.Center };
-    private readonly Label _word = new() { FontFamily = "JakartaMedium", FontSize = 13, VerticalOptions = LayoutOptions.Center };
+    private readonly Label _word = new() { FontFamily = "JakartaMedium", FontSize = 12, VerticalOptions = LayoutOptions.Center };
 
     public StatusLine()
     {

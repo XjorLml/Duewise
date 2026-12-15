@@ -28,15 +28,15 @@
             <CollectionView Grid.Row="1" ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None" AutomationId="PHCategoryList">
                 <CollectionView.GroupHeaderTemplate>
                     <DataTemplate x:DataType="vm:PhilippineCategoryGroup">
-                        <Label Text="{Binding Name}" Style="{StaticResource FieldLabel}" Margin="0,16,0,6" SemanticProperties.HeadingLevel="Level2" />
+                        <Label Text="{Binding Name}" Style="{StaticResource FieldLabel}" Margin="0,16,0,8" SemanticProperties.HeadingLevel="Level2" />
                     </DataTemplate>
                 </CollectionView.GroupHeaderTemplate>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="vm:PhilippineCategoryOption">
-                        <Border Style="{StaticResource TappableCard}" Padding="0" Margin="0,2">
+                        <Border Style="{StaticResource TappableCard}" Padding="0" Margin="0,4">
                             <Grid ColumnDefinitions="44,*,Auto" MinimumHeightRequest="56">
                                 <pages:Glyph Kind="{Binding Icon}" HorizontalOptions="Center" VerticalOptions="Center"
-                                             Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                                             Color="{AppThemeBinding Light={StaticResource SoftAccentLight}, Dark={StaticResource SoftAccentDark}}" />
                                 <Label Grid.Column="1" Text="{Binding Label}" Padding="0,12,12,12" VerticalOptions="Center"
                                        Style="{StaticResource SupportingLabel}" AutomationProperties.IsInAccessibleTree="False" />
                                 <!-- UX42 (2026-12-14): a drawn check on the selected row instead of a typed ✓ in the name. -->
@@ -50,7 +50,12 @@
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
                 <CollectionView.EmptyView>
-                    <Label Text="No matching categories. Try another word or clear the search." Style="{StaticResource SupportingLabel}" Padding="0,20" />
+                    <!-- UX46 (decided 2026-12-15, option A): the empty result offers the way out. -->
+                    <VerticalStackLayout Spacing="12" Padding="0,20">
+                        <Label Text="No matching categories. Try another word." Style="{StaticResource SupportingLabel}" />
+                        <Button Text="Clear search" Command="{Binding ClearSearchCommand}" Style="{StaticResource SecondaryButton}"
+                                HorizontalOptions="Start" AutomationId="PHCategoryClearSearch" />
+                    </VerticalStackLayout>
                 </CollectionView.EmptyView>
                 <CollectionView.Footer><BoxView HeightRequest="16" Opacity="0" /></CollectionView.Footer>
             </CollectionView>

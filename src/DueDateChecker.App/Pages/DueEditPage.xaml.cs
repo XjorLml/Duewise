@@ -76,7 +76,7 @@ public partial class DueEditPage : ContentPage, IQueryAttributable
         if (!_viewModel.HasChanges) return true;
         try
         {
-            return await DisplayAlertAsync("Discard changes?", "What you typed here will not be saved.", "Discard", "Keep editing");
+            return await Dialogs.ConfirmAsync(this, "Discard changes?", "What you typed here will not be saved.", "Discard", "Keep editing", destructive: true);
         }
         catch (Exception)
         {
@@ -93,7 +93,7 @@ public partial class DueEditPage : ContentPage, IQueryAttributable
             bool confirmed;
             try
             {
-                confirmed = await DisplayAlertAsync("Delete due?", _viewModel.DeleteConfirmationMessage, "Delete", "Cancel");
+                confirmed = await Dialogs.ConfirmAsync(this, "Delete due?", _viewModel.DeleteConfirmationMessage, "Delete", "Cancel", destructive: true);
             }
             catch (Exception)
             {
@@ -119,9 +119,9 @@ public partial class DueEditPage : ContentPage, IQueryAttributable
     {
         if (_handlingAction || !_viewModel.CanEdit) return;
         string? choice;
-        try { choice = await DisplayActionSheetAsync("Due type", "Cancel", null, "Bill", "Subscription", "Task", "Other"); }
+        try { choice = await DisplayActionSheetAsync("Due type", "Cancel", null, _viewModel.TypeChoices); }
         catch (Exception) { return; }
-        if (Enum.TryParse<DueCategory>(choice, out var type) && _viewModel.CanEdit)
+        if (DueEditViewModel.ParseTypeChoice(choice) is { } type && _viewModel.CanEdit)
         {
             _viewModel.SelectedCategory = type;
             _viewModel.ValidateCategory();
@@ -150,11 +150,8 @@ public partial class DueEditPage : ContentPage, IQueryAttributable
     private void OnNotesToggled(object? sender, EventArgs e) => Toggle(NotesBody, NotesGlyph);
 
     // A collapsible editor row (prototype disclosure): the summary row stays; the field shows below it.
-    private static void Toggle(VisualElement body, Glyph glyph)
-    {
-        body.IsVisible = !body.IsVisible;
-        glyph.Kind = body.IsVisible ? "minus" : "plus";
-    }
+    // UX43/UX47: a down chevron that turns up, with 160 ms motion unless the system removes animations.
+    private static void Toggle(VisualElement body, Glyph glyph) => Motion.SetDisclosure(body, glyph, !body.IsVisible);
 
     private async Task ReturnToParentAsync()
     {

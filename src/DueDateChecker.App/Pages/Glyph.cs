@@ -15,6 +15,8 @@ public sealed class Glyph : ContentView
     private static readonly Dictionary<string, string> Paths = new(StringComparer.Ordinal)
     {
         ["bell"] = "M6 9A6 6 0 0 1 18 9C18 16 21 16 21 18H3C3 16 6 16 6 9M10 21H14",
+        // UX17 (decided 2026-12-15): the header bell while reminders are off.
+        ["bell_off"] = "M6 9A6 6 0 0 1 18 9C18 16 21 16 21 18H3C3 16 6 16 6 9M10 21H14M3 3L21 21",
         ["back"] = "M14 6L8 12L14 18",
         ["next"] = "M9 6L15 12L9 18",
         ["arrow"] = "M5 12H19M14 7L19 12L14 17",
@@ -29,6 +31,8 @@ public sealed class Glyph : ContentView
         ["search"] = "M4 10.5A6.5 6.5 0 1 0 17 10.5A6.5 6.5 0 1 0 4 10.5ZM16 16L21 21",
         ["shield"] = "M12 3L20 6V12C20 16 15 20 12 21C9 20 4 16 4 12V6ZM8 12L11 15L16 9",
         ["calendar"] = "M6 5H18A3 3 0 0 1 21 8V18A3 3 0 0 1 18 21H6A3 3 0 0 1 3 18V8A3 3 0 0 1 6 5ZM7 3V7M17 3V7M3 10H21M8 14H10M14 14H16M8 17H10",
+        // UX47 (decided 2026-12-15): disclosure rows and pickers point down; an open disclosure turns it up.
+        ["down"] = "M6 9L12 15L18 9",
         ["plus"] = "M12 5V19M5 12H19",
         ["minus"] = "M5 12H19",
         // Due types (prototype "Bill", "Task", "Subscription", "Other").
@@ -45,7 +49,8 @@ public sealed class Glyph : ContentView
         ["school"] = "M2 9L12 3L22 9L12 15ZM6 12V18C10 22 14 22 18 18V12M22 9V17",
         ["family"] = "M8 3A3 3 0 1 0 8 9A3 3 0 1 0 8 3ZM17 5A2.5 2.5 0 1 0 17 10A2.5 2.5 0 1 0 17 5ZM2 21V17A6 6 0 0 1 14 17V21M15 13A5 5 0 0 1 22 18V21",
         ["business"] = "M3 7H21V21H3ZM8 7V3H16V7M3 12C9 16 15 16 21 12M10 13V16H14V13",
-        ["bill"] = "M6 3H18V21L15 19L12 21L9 19L6 21ZM9 7H15M9 11H15M9 15H12",
+        // UX53 (decided 2026-12-15): 16 units wide, so it no longer looks narrow beside the other type icons.
+        ["bill"] = "M4 3H20V21L16 19L12 21L8 19L4 21ZM8 7H16M8 11H16M8 15H12",
         ["task"] = "M8 4H16A4 4 0 0 1 20 8V16A4 4 0 0 1 16 20H8A4 4 0 0 1 4 16V8A4 4 0 0 1 8 4ZM8 12L11 15L16 9",
         ["subscription"] = "M12 3L20 8V16L12 21L4 16V8ZM4 8L12 13L20 8M12 13V21",
         ["other"] = "M9 4H15A5 5 0 0 1 20 9V15A5 5 0 0 1 15 20H9A5 5 0 0 1 4 15V9A5 5 0 0 1 9 4ZM8 12H16M12 8V16",

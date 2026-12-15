@@ -6,7 +6,7 @@
              x:Class="DueDateChecker.App.Pages.DueRow"
              x:DataType="vm:IDueRow">
     <!-- Prototype due row (DESIGN prototype alignment, PA05): type icon in a tinted circle; title,
-         "dd MMM · Type" and a repeat line on the left; amount over the plain status on the right;
+         "status dd MMM · Type" and a repeat line on the left; the amount alone on the right (UX20);
          a hairline below. The BindingContext is the projected due. -->
     <!-- UX37 (2026-12-14): CollectionView sets Selected on the template's root, which is this ContentView,
          so the state lives here; it was on the inner Grid, where it never applied. -->
@@ -22,24 +22,29 @@
             </VisualStateGroup>
         </VisualStateGroupList>
     </VisualStateManager.VisualStateGroups>
-    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="14" Padding="0,14,0,0"
+    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" Padding="0,12,0,0"
           MinimumHeightRequest="70" SemanticProperties.Description="{Binding AccessibilityText}">
         <Border WidthRequest="40" HeightRequest="40" StrokeThickness="0" StrokeShape="Ellipse" VerticalOptions="Start"
                 BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceMutedLight}, Dark={StaticResource SurfaceMutedDark}}"
                 AutomationProperties.ExcludedWithChildren="True">
             <pages:Glyph Kind="{Binding TypeGlyph}" Size="20" HorizontalOptions="Center" VerticalOptions="Center"
-                         Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                         Color="{AppThemeBinding Light={StaticResource SoftAccentLight}, Dark={StaticResource SoftAccentDark}}" />
         </Border>
-        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Start">
+        <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Start">
             <Label Text="{Binding Title}" Style="{StaticResource RowTitle}" />
-            <Label Text="{Binding MetaText}" Style="{StaticResource CaptionLabel}" />
+            <!-- UX20/UX23 (decided 2026-12-15, option A): the status leads the date line, which adds "N days late"
+                 when overdue, so the amount stands alone on the right. The line wraps under the status at large text. -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <pages:StatusLine Status="{Binding StatusText}" VerticalOptions="Start" />
+                <Label Grid.Column="1" Text="{Binding LineText}" Style="{StaticResource CaptionLabel}" VerticalOptions="Start" />
+            </Grid>
             <HorizontalStackLayout Spacing="4" IsVisible="{Binding IsRepeating}">
                 <pages:Glyph Kind="repeat" Size="14" VerticalOptions="Center"
                              Color="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
                 <Label Text="{Binding RepeatLineText}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
             </HorizontalStackLayout>
         </VerticalStackLayout>
-        <VerticalStackLayout Grid.Column="2" Spacing="4" HorizontalOptions="End" VerticalOptions="Start" MaximumWidthRequest="168">
+        <VerticalStackLayout Grid.Column="2" HorizontalOptions="End" VerticalOptions="Start" MaximumWidthRequest="168">
             <pages:AmountLabel Amount="{Binding AmountText}" Style="{StaticResource RowAmount}" HorizontalTextAlignment="End">
                 <pages:AmountLabel.Triggers>
                     <!-- F07: an absent amount reads as quiet text, not as a figure (prototype "No amount"). -->
@@ -49,8 +54,7 @@
                     </DataTrigger>
                 </pages:AmountLabel.Triggers>
             </pages:AmountLabel>
-            <pages:StatusLine Status="{Binding StatusText}" HorizontalOptions="End" />
         </VerticalStackLayout>
-        <BoxView Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Divider}" Margin="0,14,0,0" />
+        <BoxView Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Divider}" Margin="0,12,0,0" />
     </Grid>
 </ContentView>

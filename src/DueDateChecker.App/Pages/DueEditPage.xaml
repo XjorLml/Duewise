@@ -27,7 +27,7 @@
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span Text="What is due? " />
-                                <Span Text="required" FontFamily="JakartaRegular" FontSize="13"
+                                <Span Text="required" FontFamily="JakartaRegular" FontSize="14"
                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
                             </FormattedString>
                         </Label.FormattedText>
@@ -53,7 +53,7 @@
                 <!-- UX11: Type stays right after the title, drawn as the prototype's compact "Type: Bill · Change" row. -->
                 <VerticalStackLayout Spacing="4">
                     <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
-                        <Label Text="{Binding TypeRowText}" FontFamily="JakartaSemibold" FontSize="15" VerticalOptions="Center" AutomationId="DueTypeRow"
+                        <Label Text="{Binding TypeRowText}" FontFamily="JakartaSemibold" FontSize="16" VerticalOptions="Center" AutomationId="DueTypeRow"
                                TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
                         <Button Grid.Column="1" x:Name="ChangeTypeButton" Text="Change" Style="{StaticResource LinkButton}" Clicked="OnChangeTypeClicked"
                                 IsEnabled="{Binding CanEdit}" AutomationId="DueCategory"
@@ -67,7 +67,7 @@
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span Text="Amount (PHP) " />
-                                <Span Text="{Binding AmountFieldTag}" FontFamily="JakartaRegular" FontSize="13"
+                                <Span Text="{Binding AmountFieldTag}" FontFamily="JakartaRegular" FontSize="14"
                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
                             </FormattedString>
                         </Label.FormattedText>
@@ -99,7 +99,7 @@
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span Text="Due date " />
-                                <Span Text="required" FontFamily="JakartaRegular" FontSize="13"
+                                <Span Text="required" FontFamily="JakartaRegular" FontSize="14"
                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
                             </FormattedString>
                         </Label.FormattedText>
@@ -144,35 +144,50 @@
                     <VerticalStackLayout>
                         <!-- Label column Auto and summary column *: the longer "Twice a month · 15 & 30" summary wraps
                              instead of squeezing "Repeat" to one letter per line at 200% text (found on the emulator, 2026-11-16). -->
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" MinimumHeightRequest="56" Padding="16,0">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" MinimumHeightRequest="56" Padding="16,0">
                             <Label Text="Repeat" FontFamily="JakartaSemibold" FontSize="16" VerticalOptions="Center"
                                    TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
                             <Label Grid.Column="1" Text="{Binding RepeatSummary}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center"
                                    HorizontalTextAlignment="End" LineBreakMode="WordWrap" />
-                            <pages:Glyph Grid.Column="2" x:Name="RepeatGlyph" Kind="plus" Size="20" VerticalOptions="Center"
+                            <pages:Glyph Grid.Column="2" x:Name="RepeatGlyph" Kind="down" Size="20" VerticalOptions="Center"
                                          Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
                             <Button Grid.ColumnSpan="3" x:Name="RepeatToggle" Style="{StaticResource OverlayButton}" Clicked="OnRepeatToggled"
                                     AutomationId="RepeatRow" SemanticProperties.Description="{Binding RepeatSummary, StringFormat='Repeat, {0}. Shows repeat options'}" />
                         </Grid>
                         <VerticalStackLayout x:Name="RepeatBody" IsVisible="False" Spacing="8" Padding="16,0,16,16">
                             <Border Style="{StaticResource FieldBorder}">
-                                <Picker x:Name="RepeatPicker" Title="Choose how often" ItemsSource="{Binding RepeatLabels}"
-                                        SelectedIndex="{Binding SelectedRepeatIndex}" IsEnabled="{Binding CanEdit}" AutomationId="DueRepeat"
-                                        SemanticProperties.Description="Repeat, optional" />
+                                <!-- UX47: a down chevron marks every picker. -->
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Picker x:Name="RepeatPicker" Title="Choose how often" ItemsSource="{Binding RepeatLabels}"
+                                            SelectedIndex="{Binding SelectedRepeatIndex}" IsEnabled="{Binding CanEdit}" AutomationId="DueRepeat"
+                                            SemanticProperties.Description="Repeat, optional" />
+                                    <pages:Glyph Grid.Column="1" Kind="down" Size="20" VerticalOptions="Center" Margin="0,0,4,0"
+                                                 Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                                </Grid>
                             </Border>
                             <!-- PRD TM (TM07): two days for Twice a month, stacked so they fit at 200% text on narrow phones. -->
                             <VerticalStackLayout IsVisible="{Binding IsTwiceMonthly}" Spacing="8">
                                 <Label Text="First day" Style="{StaticResource CaptionLabel}" />
                                 <Border Style="{StaticResource FieldBorder}">
-                                    <Picker x:Name="FirstRepeatDayPicker" Title="Choose the first day" ItemsSource="{Binding RepeatDayOptions}"
-                                            SelectedItem="{Binding FirstRepeatDay}" IsEnabled="{Binding CanEdit}" AutomationId="RepeatFirstDay"
-                                            SemanticProperties.Description="First day of the month" />
+                                    <!-- UX47: a down chevron marks every picker. -->
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Picker x:Name="FirstRepeatDayPicker" Title="Choose the first day" ItemsSource="{Binding RepeatDayOptions}"
+                                                SelectedItem="{Binding FirstRepeatDay}" IsEnabled="{Binding CanEdit}" AutomationId="RepeatFirstDay"
+                                                SemanticProperties.Description="First day of the month" />
+                                        <pages:Glyph Grid.Column="1" Kind="down" Size="20" VerticalOptions="Center" Margin="0,0,4,0"
+                                                     Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                                    </Grid>
                                 </Border>
                                 <Label Text="Second day" Style="{StaticResource CaptionLabel}" />
                                 <Border Style="{StaticResource FieldBorder}">
-                                    <Picker x:Name="SecondRepeatDayPicker" Title="Choose the second day" ItemsSource="{Binding RepeatDayOptions}"
-                                            SelectedItem="{Binding SecondRepeatDay}" IsEnabled="{Binding CanEdit}" AutomationId="RepeatSecondDay"
-                                            SemanticProperties.Description="Second day of the month" />
+                                    <!-- UX47: a down chevron marks every picker. -->
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Picker x:Name="SecondRepeatDayPicker" Title="Choose the second day" ItemsSource="{Binding RepeatDayOptions}"
+                                                SelectedItem="{Binding SecondRepeatDay}" IsEnabled="{Binding CanEdit}" AutomationId="RepeatSecondDay"
+                                                SemanticProperties.Description="Second day of the month" />
+                                        <pages:Glyph Grid.Column="1" Kind="down" Size="20" VerticalOptions="Center" Margin="0,0,4,0"
+                                                     Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                                    </Grid>
                                 </Border>
                                 <Label Text="{Binding RepeatDaysError}" IsVisible="{Binding HasRepeatDaysError}" Style="{StaticResource ErrorLabel}"
                                        AutomationId="RepeatDaysError" />
@@ -194,11 +209,11 @@
 
                 <Border Style="{StaticResource SurfaceCard}" Padding="0">
                     <VerticalStackLayout>
-                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" MinimumHeightRequest="56" Padding="16,0">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" MinimumHeightRequest="56" Padding="16,0">
                             <Label Text="Notes" FontFamily="JakartaSemibold" FontSize="16" VerticalOptions="Center"
                                    TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
                             <Label Grid.Column="1" Text="{Binding NotesSummary}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
-                            <pages:Glyph Grid.Column="2" x:Name="NotesGlyph" Kind="plus" Size="20" VerticalOptions="Center"
+                            <pages:Glyph Grid.Column="2" x:Name="NotesGlyph" Kind="down" Size="20" VerticalOptions="Center"
                                          Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
                             <Button Grid.ColumnSpan="3" x:Name="NotesToggle" Style="{StaticResource OverlayButton}" Clicked="OnNotesToggled"
                                     AutomationId="NotesRow" SemanticProperties.Description="{Binding NotesSummary, StringFormat='Notes, {0}. Shows notes'}" />

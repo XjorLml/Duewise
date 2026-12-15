@@ -12,4 +12,7 @@
     <!-- Overrides MAUI's generated maui_splash_color (MauiSplashScreen Color, the light background) so a dark
          launch shows the dark background with drawable-night/maui_splash_image (UX65, specs/asset-refresh). -->
     <color name="maui_splash_color">#111710</color>
+    <!-- UX51 (decided 2026-12-15): dialog text and the destructive (Delete, Discard) button. -->
+    <color name="duewiseText">#F4F5F3</color>
+    <color name="duewiseDestructive">#FFB1BB</color>
 </resources>

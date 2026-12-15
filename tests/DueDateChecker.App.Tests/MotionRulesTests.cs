@@ -56,7 +56,7 @@ public sealed class MotionRulesTests
     [InlineData(430, 2)]
     public void Segment_pill_sits_exactly_on_each_segment(double track, int count)
     {
-        const double spacing = 3; // SegmentedControl Host ColumnSpacing
+        const double spacing = 4; // SegmentedControl Host ColumnSpacing (UX44: 3 became 4)
         var width = (track - spacing * (count - 1)) / count;
         for (var index = 0; index < count; index++)
         {

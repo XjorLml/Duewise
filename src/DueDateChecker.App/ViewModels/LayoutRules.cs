@@ -50,4 +50,11 @@ public static class LayoutRules
     /// <summary>UX16: root page headings drop from Heading1 (26) to the Heading2 size (20) when the
     /// window is wider than it is tall, so landscape shows more rows.</summary>
     public static double RootHeadingSize(double width, double height) => width > 0 && width > height ? 20 : 26;
+
+    /// <summary>UX49 (decided 2026-12-15): a pill's radius is half its height, rounded down to whole dp so the
+    /// ends stay round on every density.</summary>
+    public static double PillRadius(double height) => height <= 0 ? 0 : Math.Floor(height / 2);
+
+    /// <summary>UX49: a shape nested inside padding uses the outer radius minus that padding, never below zero.</summary>
+    public static double InnerRadius(double outer, double padding) => Math.Max(0, outer - padding);
 }

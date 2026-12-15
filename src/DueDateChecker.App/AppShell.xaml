@@ -25,7 +25,7 @@
         <Tab x:Name="DuesTab" Title="Dues" Icon="nav_dues.png" Route="dues">
             <ShellContent x:Name="DuesContent" Title="Your dues" Route="list" />
         </Tab>
-        <Tab Title="Settings" Icon="nav_settings.png" Route="settings">
+        <Tab x:Name="SettingsTab" Title="Settings" Icon="nav_settings.png" Route="settings">
             <ShellContent x:Name="SettingsContent" Title="Settings" Route="settings-home" />
         </Tab>
     </TabBar>

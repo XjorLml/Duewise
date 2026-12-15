@@ -45,7 +45,6 @@ public partial class ReminderSettingsPage : ContentPage
 
     private void SetReadiness(bool open)
     {
-        ReadinessBody.IsVisible = open;
-        ReadinessGlyph.Kind = open ? "minus" : "plus";
+        Motion.SetDisclosure(ReadinessBody, ReadinessGlyph, open);
     }
 }

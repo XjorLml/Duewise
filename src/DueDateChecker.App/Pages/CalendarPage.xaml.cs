@@ -94,16 +94,16 @@ public partial class CalendarPage : ContentPage
         {
             _frame = new Border
             {
-                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
                 StrokeThickness = 0,
                 InputTransparent = true,
-                Padding = new Thickness(0, 6),
+                Padding = new Thickness(0, 4),
             };
             AutomationProperties.SetExcludedWithChildren(_frame, true);
             _frame.SetAppTheme<Brush>(Border.StrokeProperty, new SolidColorBrush(Theme.Color("PrimaryLight")), new SolidColorBrush(Theme.Color("PrimaryDark")));
             _number = new Label { FontFamily = "JakartaMedium", FontSize = 16, HorizontalTextAlignment = TextAlignment.Center };
-            _count = new Label { FontFamily = "JakartaMedium", FontSize = 10, HorizontalTextAlignment = TextAlignment.Center, IsVisible = false, LineBreakMode = LineBreakMode.NoWrap };
-            _ring = new BoxView { WidthRequest = 9, HeightRequest = 9, CornerRadius = 4.5, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Start, IsVisible = false };
+            _count = new Label { FontFamily = "JakartaMedium", FontSize = 12, HorizontalTextAlignment = TextAlignment.Center, IsVisible = false, LineBreakMode = LineBreakMode.NoWrap };
+            _ring = new BoxView { WidthRequest = 8, HeightRequest = 8, CornerRadius = 4, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Start, IsVisible = false };
             _ring.SetAppThemeColor(BoxView.ColorProperty, Theme.Color("OnPrimaryLight"), Theme.Color("OnPrimaryDark"));
             _dot = new BoxView { WidthRequest = 6, HeightRequest = 6, CornerRadius = 3, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Start, IsVisible = false };
             _dot.SetAppThemeColor(BoxView.ColorProperty, Theme.Color("DueMarkerLight"), Theme.Color("DueMarkerDark"));

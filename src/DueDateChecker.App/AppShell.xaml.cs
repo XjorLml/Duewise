@@ -70,6 +70,14 @@ public partial class AppShell : Shell
 		MainTabs.CurrentItem = DuesTab;
 	}
 
+	/// <summary>UX21: the Dashboard's "Save a copy" opens Settings scrolled to Your data.</summary>
+	public void ShowYourData()
+	{
+		Pages.SettingsPage.ScrollToDataOnAppear = true;
+		MainTabs.CurrentItem = SettingsTab;
+		if (CurrentPage is Pages.SettingsPage settings) _ = settings.ScrollToDataAsync();
+	}
+
 	/// <summary>Opens the editor on the current root's stack so Save/Cancel return to that root.</summary>
 	public async Task OpenAddAsync()
 	{

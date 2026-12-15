@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using DueDateChecker.Core.Domain;
 
 namespace DueDateChecker.App.ViewModels;
@@ -32,6 +33,9 @@ public partial class PhilippineCategoryPickerViewModel : ObservableObject
     [ObservableProperty] private string _query = "";
     [ObservableProperty] private string _resultText = "";
     partial void OnQueryChanged(string value) => Refresh();
+    /// <summary>UX46 (decided 2026-12-15, option A): the empty result offers "Clear search", which shows every preset again.</summary>
+    [RelayCommand]
+    private void ClearSearch() => Query = "";
     private void Refresh()
     {
         var results = PhilippineCategories.Search(Query);

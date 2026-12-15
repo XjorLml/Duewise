@@ -34,6 +34,18 @@ public partial class DashboardPage : ContentPage
         if (sender is Button { CommandParameter: string filter } && Shell.Current is AppShell shell) shell.ShowDues(filter);
     }
 
+    // UX46: the empty card's "Add a due" opens the same editor as the bar's Add disc.
+    private async void OnAddClicked(object? sender, EventArgs e)
+    {
+        if (Shell.Current is AppShell shell) await shell.OpenAddAsync();
+    }
+
+    // UX21: "Export" opens Settings at Your data, where Export dues is.
+    private void OnBackupClicked(object? sender, EventArgs e)
+    {
+        if (Shell.Current is AppShell shell) shell.ShowYourData();
+    }
+
     private void OnAllDuesClicked(object? sender, EventArgs e)
     {
         if (Shell.Current is AppShell shell) shell.ShowDues(null);

@@ -18,16 +18,18 @@ public partial class DashboardViewModel : ObservableObject
     private readonly IDueRepository _repository;
     private readonly TimeProvider _clock;
     private readonly AppPreferencesService? _preferences;
+    private readonly IBackupStateStorage? _backups;
     private IReadOnlyList<Due> _dues = [];
     private IReadOnlyList<DashboardItem> _allItems = [];
 
     public DashboardViewModel(DatabaseDispatcher database, IDueRepository repository, TimeProvider clock,
-        AppPreferencesService? preferences = null)
+        AppPreferencesService? preferences = null, IBackupStateStorage? backups = null)
     {
         _database = database;
         _repository = repository;
         _clock = clock;
         _preferences = preferences;
+        _backups = backups;
         Today = GetToday(clock);
         // PD04: new paydays apply without a restart. Preferences are saved on the UI thread.
         if (preferences is not null) preferences.Changed += (_, _) => { if (HasLoaded) RebuildSnapshot(Today); };
@@ -127,6 +129,38 @@ public partial class DashboardViewModel : ObservableObject
     public string NextDescription => NextDue is { } next ? $"Next date {next.DateText}, {next.Title}. Opens due details." : "";
     public string PaidCounterText => $"{PaidCount}/{TotalCount}";
 
+    // UX41 (decided 2026-12-15, option A): anything overdue leads the page as one tinted row, before the payday figure.
+    public bool HasOverdue => HasSummary && OverdueCount > 0;
+    private decimal OverdueTotal => Sum(_allItems.Where(item => item.Status == DueStatus.Overdue));
+    private int OverdueWithAmount => _allItems.Count(item => item.Status == DueStatus.Overdue && item.Due.Amount is not null);
+    /// <summary>"2 overdue · ₱2,349.00"; the amount is left out when no overdue due has one.</summary>
+    public string OverdueLeadText => OverdueWithAmount > 0 ? $"{OverdueCount} overdue · {Money.Format(OverdueTotal)}" : $"{OverdueCount} overdue";
+    public string OverdueLeadDescription => $"{OverdueLeadText.Replace(" · ", ", ", StringComparison.Ordinal)}. Shows overdue dues";
+
+    // UX21 (decided 2026-12-15, option A): a quiet, dismissible "Save a copy of your dues" line (PRD UX05).
+    [ObservableProperty] private bool _showBackupSuggestion;
+
+    /// <summary>Hides the suggestion for 30 days. A storage failure still hides it for this visit.</summary>
+    [RelayCommand]
+    private void DismissBackupSuggestion()
+    {
+        ShowBackupSuggestion = false;
+        if (_backups is null) return;
+        try { _backups.Write(_backups.Read() with { DismissedUtc = _clock.GetUtcNow() }); }
+        catch (Exception) { }
+    }
+
+    private void RefreshBackupSuggestion()
+    {
+        if (_backups is null) { ShowBackupSuggestion = false; return; }
+        try
+        {
+            DateTimeOffset? newest = _dues.Count == 0 ? null : _dues.Max(due => due.UpdatedAt);
+            ShowBackupSuggestion = BackupRules.ShouldSuggest(_backups.Read(), _dues.Count, newest, _clock.GetUtcNow());
+        }
+        catch (Exception) { ShowBackupSuggestion = false; }
+    }
+
     private bool CanLoad() => !IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanLoad))]
@@ -143,6 +177,7 @@ public partial class DashboardViewModel : ObservableObject
             _dues = dues.ToArray();
             HasLoaded = true;
             RebuildSnapshot(GetToday(_clock));
+            RefreshBackupSuggestion();
         }
         catch (Exception)
         {
@@ -170,7 +205,7 @@ public partial class DashboardViewModel : ObservableObject
             .Select(due => (Due: due, Status: DueStatusCalculator.Calculate(due, today)))
             .Where(item => item.Status.HasValue)
             .OrderBy(item => item.Due.DueDate).ThenBy(item => item.Due.CreatedAt)
-            .Select(item => new DashboardItem(item.Due, item.Status!.Value)).ToArray());
+            .Select(item => new DashboardItem(item.Due, item.Status!.Value, today)).ToArray());
         _ahead = _allItems.Where(item => item.Status != DueStatus.Paid && item.Due.DueDate >= today && item.Due.DueDate <= MonthEnd).ToArray();
         var payday = NextPayday;
         _beforePayday = _allItems.Where(item => item.Status != DueStatus.Paid && (payday is null || item.Due.DueDate < payday)).ToArray();
@@ -181,7 +216,8 @@ public partial class DashboardViewModel : ObservableObject
             nameof(PercentageText), nameof(ProgressText), nameof(ProgressDescription), nameof(IsEmpty), nameof(HasSummary),
             nameof(NextPayday), nameof(PaydayLabel), nameof(PaydayTotalText), nameof(PaydayMetaText), nameof(PaydayDescription),
             nameof(NextDue), nameof(HasNext), nameof(NextTitle), nameof(NextDateText), nameof(NextDescription), nameof(PaidCounterText),
-            nameof(ShowNoAttention), nameof(ShowNoAhead), nameof(ShowNoNext) })
+            nameof(ShowNoAttention), nameof(ShowNoAhead), nameof(ShowNoNext),
+            nameof(HasOverdue), nameof(OverdueLeadText), nameof(OverdueLeadDescription) })
             OnPropertyChanged(name);
     }
 

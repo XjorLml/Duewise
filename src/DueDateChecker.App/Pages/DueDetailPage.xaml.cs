@@ -46,10 +46,16 @@ public partial class DueDetailPage : ContentPage, IQueryAttributable
     private async void OnTogglePaidClicked(object? sender, EventArgs e)
     {
         if (_navigating || !_viewModel.CanTogglePaid) return;
+        var markingPaid = _viewModel.Item?.Due.IsPaid != true;
         await _viewModel.TogglePaidCommand.ExecuteAsync(null);
         // A failure stays inline and is announced; success shows the UX06 message, which announces itself.
         if (_viewModel.HasPaymentError) SemanticScreenReader.Default.Announce(_viewModel.PaymentError);
-        else if (_viewModel.HasDetails) _messages.Show(_viewModel.PaymentAnnouncement);
+        else if (_viewModel.HasDetails)
+        {
+            // UX43 (decided 2026-12-15): a confirm haptic once a payment is saved (Android's touch-feedback setting applies).
+            if (markingPaid && sender is VisualElement source) Motion.Confirm(source);
+            _messages.Show(_viewModel.PaymentAnnouncement);
+        }
     }
 
     private async Task NavigateAsync(string route)

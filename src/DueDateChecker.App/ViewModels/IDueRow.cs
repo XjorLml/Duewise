@@ -14,6 +14,8 @@ public interface IDueRow
     string DateText { get; }
     string ShortDateText { get; }
     string MetaText { get; }
+    /// <summary>The date line after the status: <see cref="MetaText"/>, plus "N days late" when overdue (UX23).</summary>
+    string LineText { get; }
     bool IsRepeating { get; }
     string RepeatLineText { get; }
     string TypeGlyph { get; }

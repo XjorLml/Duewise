@@ -271,6 +271,23 @@ Use the scenarios in the [glass spec](../../specs/glass-nav-transitions/spec.md#
 
 If an Android 8–11 device or emulator is available, check that the card is nearly opaque there with no blur (GN18).
 
+## Recommended options verification (UX17–UX54)
+
+Use the [PRD rules](../PRD.md#recommended-ux-options-2026-12-15), the [DESIGN rules](../DESIGN.md#recommended-options-2026-12-15), the [SDD contract](../SDD.md#recommended-ux-options-2026-12-15) and the decision logs of [round 2](../../specs/ux-improvements-2/spec.md#decision-log) and [round 4](../../specs/ux-improvements-4/spec.md#decision-log).
+
+**Automated tests:** App [RecommendedOptionsTests](../../tests/DueDateChecker.App.Tests/RecommendedOptionsTests.cs) cover days late (1, many, Manila midnight, other statuses, Dashboard rows), the overdue lead, the copy-suggestion rule at its 30-day edges and its dismissal, Settings `HasChanges`, the reminder summary, the Type sheet and Delete wording, Clear search and the pill and inner radii. [ExportImportTests](../../tests/DueDateChecker.App.Tests/ExportImportTests.cs) check that only a saved export records its time. Then build `net10.0-android` Debug and Release.
+
+**On the emulator or phone (Release build), light and dark, 100 %, 130 % and 200 % text:**
+1. Reminders off: the header bell is struck through in amber and TalkBack says "Reminders off". Turn reminders on, go Back: the plain bell, "Reminders on, 09:00 Manila" (UX17).
+2. With an overdue due: the Dashboard leads with the red "N overdue · ₱x" row, which opens Dues on Overdue (UX41). Rows read "! Overdue · 03 Nov · Bill · 2 days late" with the amount alone at the right; Details shows "2 days late" beside the badge and Mark as paid right under it (UX20, UX23, UX52). Mark as paid gives one short haptic when touch feedback is on (UX43).
+3. Fresh data, no export: the Dashboard shows "Save a copy of your dues". Export opens Settings at Your data; after exporting, Settings shows "Last exported" with today's date and the line is gone. Close it on another install: it stays hidden after a relaunch (UX21).
+4. Settings: Save is dimmed until a choice changes, "Unsaved changes" appears, and after Save both go away (UX52). Settings states PHP and Asia/Manila once; Details has no currency row; the Dashboard has no footer caption (UX26).
+5. First run: the Dashboard and Dues cards show "Add a due", which opens the editor. In the category picker, search for "zzz", then Clear search (UX46).
+6. Editor: Repeat and Notes show down chevrons that turn up and fade the content in; with Remove animations on they switch at once. Every picker field ends in a down chevron (UX43, UX47). Change type: the sheet marks the current type. Delete and Discard dialogs have rounded corners, Jakarta text, and a red Delete or Discard; the Delete text mentions Undo (UX51).
+7. With a hardware keyboard or D-pad, tab through buttons: a ring with a gap shows on the lime Save as well as on outlined buttons (UX40).
+8. Numbers line up in columns (amounts, counters, dates, calendar days) (UX39). At 130 % and 200 % text, headings do not leave one word on their last line (UX48).
+9. Chips and status badges are true pills at every text size; the Settings switches' selected segment is lighter than its track in dark mode; links and type icons are a softer lime in dark mode while buttons and the selected chip stay lime (UX49, UX50). The calendar count reads at 12 sp and still fits on a 320 dp screen (UX45).
+
 ## F06 onboarding verification (OB01–OB09)
 
 Use the [scenarios](../../specs/f06-onboarding/spec.md#acceptance-scenarios), the [PRD rule](../PRD.md#f06-onboarding-2026-12-15) and the [SDD contract](../SDD.md#f06-onboarding-contract).

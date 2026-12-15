@@ -48,8 +48,8 @@ public sealed class OptionalAmountTests : IDisposable
     [Theory]
     [InlineData(DueCategory.Bill, true, "Required for Bill.")]
     [InlineData(DueCategory.Subscription, true, "Required for Subscription.")]
-    [InlineData(DueCategory.Task, false, "Optional for Task. Blank means no amount; zero is a recorded amount.")]
-    [InlineData(DueCategory.Other, false, "Optional for Other. Blank means no amount; zero is a recorded amount.")]
+    [InlineData(DueCategory.Task, false, "Optional for Task.")]
+    [InlineData(DueCategory.Other, false, "Optional for Other.")]
     public void Requirement_text_placeholder_and_description_follow_the_category(DueCategory category, bool required, string text)
     {
         var editor = NewEditor();

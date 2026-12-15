@@ -36,6 +36,17 @@ public partial class DueEditViewModel : ObservableObject
     public bool HasChanges => CanEdit && Snapshot() != _baseline;
 
     // Prototype editor rows (PA07).
+    /// <summary>UX51 (decided 2026-12-15): the Type sheet marks the current choice in words, which every
+    /// font and screen reader shows ("Bill · current").</summary>
+    public const string CurrentTypeSuffix = " · current";
+    public string[] TypeChoices => new[] { DueCategory.Bill, DueCategory.Subscription, DueCategory.Task, DueCategory.Other }
+        .Select(type => type == SelectedCategory ? type + CurrentTypeSuffix : type.ToString()).ToArray();
+    /// <summary>The type a sheet answer names, with or without the current mark; null for Cancel or anything else.</summary>
+    public static DueCategory? ParseTypeChoice(string? choice)
+    {
+        var name = choice is null ? null : choice.EndsWith(CurrentTypeSuffix, StringComparison.Ordinal) ? choice[..^CurrentTypeSuffix.Length] : choice;
+        return Enum.TryParse<DueCategory>(name, out var type) && Enum.IsDefined(type) && name == type.ToString() ? type : null;
+    }
     public string TypeRowText => $"Type: {(SelectedCategory is { } type && Enum.IsDefined(type) ? type.ToString() : "choose one")}";
     public string DetailedCategoryText => PhilippineCategories.Find(SelectedCategoryId)?.Name ?? "Choose a category";
     public bool HasDetailedCategoryError => DetailedCategoryError.Length > 0;
@@ -312,7 +323,7 @@ public partial class DueEditViewModel : ObservableObject
     public string AmountRequirementText => IsAmountRequired
         ? CategoryName is { } name ? $"Required for {name}." : "Required."
         : WaitsForAmount ? "Optional: fill it in when the bill arrives."
-        : $"Optional for {CategoryName}. Blank means no amount; zero is a recorded amount.";
+        : $"Optional for {CategoryName}."; // UX26: one hint; the spoken description still explains a blank amount
     // Short on purpose: a single-line Entry cannot wrap, and at 200% text a longer hint was cut off.
     public string AmountPlaceholder => IsAmountRequired ? "1250.50" : "Optional";
     public string AmountDescription => IsAmountRequired
@@ -329,7 +340,8 @@ public partial class DueEditViewModel : ObservableObject
         ReminderText.AmountNeeded => "Will be saved as amount needed until you add it",
         var preview => $"Amount to save after rounding to centavos, {preview}"
     };
-    public string DeleteConfirmationMessage => $"Delete “{_loadedTitle}”? It will be removed from your dues list. You cannot undo this in the app.";
+    /// <summary>UX51 (decided 2026-12-15): the true wording. Deleting shows "Due deleted." with Undo (UX06).</summary>
+    public string DeleteConfirmationMessage => $"Delete “{_loadedTitle}”? It will be removed from your dues list. You can undo this right after, from the message that appears.";
 
     // Shell supplies only an id. Malformed edit navigation must never become an insert.
     public void PrepareForEdit(string? id)
