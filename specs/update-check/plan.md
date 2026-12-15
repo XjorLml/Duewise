@@ -40,6 +40,6 @@ The banner is not announced when it appears, because it would be announced again
 
 - Every release builds a patch, so the banner may show several times a week. A dismissal lasts only until the next version.
 - An APK signed with a different key cannot replace the installed app, and uninstalling first deletes dues that were not exported. The app cannot detect this ahead of time.
-- The owner and repository are constants in the app (`XjorLml/Duewise`). The local `origin` remote still uses the old name `due-date-checker`, which GitHub redirects. Release pages of any of the owner's repositories are trusted, so a rename keeps working; an owner change or a fork needs new constants.
+- The owner and repository are constants in the app (`XjorLml/Duewise`). The local `origin` remote was moved from the old name `due-date-checker` to `https://github.com/XjorLml/Duewise.git` on 2026-12-15. Release pages of any of the owner's repositories are trusted, so a rename keeps working; an owner change or a fork needs new constants.
 - GitHub's API or release page format may change. A failure only hides the notice; it never affects dues.
 - Not done: sending a saved `ETag` as `If-None-Match`, which GitHub does not count against the rate limit when the reply is 304. It is unnecessary at one request a day.
