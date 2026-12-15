@@ -10,9 +10,12 @@ See the [spec](spec.md) and [tasks](tasks.md).
 - The comparison samples call `nav()` with an explicit look in a `data-concept`/`data-mode` wrapper using the concept palette. They are `inert` and `aria-hidden`, and their `data-page` attributes are removed so they cannot navigate.
 - `tests/nav-tabs-browser-flows.cjs` (NS01–NS08) runs in the full suite and alone with `--nav-tabs`. The harness pins `duewise.nav-tabs.v1` to lime with today's icons before the other flows, as it does for the glass style.
 
-## Native approach (not started; needs NQ1–NQ3 decided and approval)
+## Native approach (2026-12-15)
 
-1. DESIGN: update the bottom bar anatomy (marker, icon list, caption) and the icon inventory. PRD: review the caption and the start tab (NQ3).
-2. Draw `nav_home`, the receipt `nav_dues` and the `*_filled` variants on the 24-unit grid, then check them at 1×, 2× and 3×.
-3. `DuewiseShellRenderer`: remove the lime pill (filled or dot), or switch its colour to the tint (soft). Apply checked-state icons and tint lists, and give the active caption a bold appearance.
-4. Unit tests where the renderer has testable seams. Then phone checks in light and dark, at 100% and 130% font scale, and with TalkBack.
+Decided in the [spec](spec.md#decisions-2026-12-15); scenarios NS09–NS14.
+
+1. **Docs.** PRD records the Home caption with Dues still the start tab. DESIGN updates the bar anatomy, colours and icon inventory.
+2. **Icons.** `Resources/Images`: `nav_home` (house), `nav_dues` (receipt with a torn edge) and `nav_*_filled` twins for Home, Calendar, Dues and Settings, ported from `nav-tabs.js` onto the 24-unit grid. Filled glyphs are drawn one unit outside the outline's centre line so they match its size. Their details are **real holes** (even-odd paths): MAUI rasterises SVGs to PNGs and the bar tints every opaque pixel, so details painted in the surface colour would vanish. `nav_dashboard.svg` was removed.
+3. **Caption.** `AppShell.xaml`: the first Tab reads Home with `nav_home.png`; routes `dashboard`/`dashboard-home` and `DashboardPage` keep their names.
+4. **Renderer.** `DuewiseShellRenderer` turns off Material's active indicator. It tints icons Primary when checked and TextSecondary otherwise, and the captions keep Primary Bold when checked. After every layout, `CaptionFitter.ApplyIcons` replaces any icon that is not yet a `StateListDrawable` pair (checked: the filled twin, found by name from the Tab's icon file), because Shell loads icons asynchronously. `SettleCheckedIcon` scales the newly checked icon from 0.86 on the iOS curve in 420 ms, unless animations are off.
+5. **Verify.** Android builds here; NS09–NS14 on the phone in light and dark, 100% and 130% text, and TalkBack.

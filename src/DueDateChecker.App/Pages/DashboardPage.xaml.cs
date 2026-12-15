@@ -14,7 +14,7 @@ public partial class DashboardPage : ContentPage
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
-        PageLayout.Connect(this, PageContent, extraBottom: 24, heading: Heading);
+        PageLayout.Connect(this, PageContent, extraBottom: 24, heading: Heading, underBar: true);
         _dateTimer = Dispatcher.CreateTimer();
         _dateTimer.Interval = TimeSpan.FromMinutes(1);
         _dateTimer.Tick += (_, _) => _viewModel.RefreshDate();

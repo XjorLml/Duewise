@@ -322,6 +322,13 @@
         <Setter Property="StrokeShape" Value="RoundRectangle 10" />
         <Setter Property="Padding" Value="3" />
     </Style>
+    <!-- The selected segment's raised surface (GQ5): one pill behind the buttons with a light top highlight. -->
+    <Style TargetType="Border" x:Key="SegmentPill">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light=#B3FFFFFF, Dark=#1FFFFFFF}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 7" />
+    </Style>
     <Style TargetType="Border" x:Key="CounterCard" BasedOn="{StaticResource TappableCard}">
         <Setter Property="StrokeShape" Value="RoundRectangle 11" />
         <Setter Property="Padding" Value="5,8" />
@@ -422,8 +429,9 @@
         <Setter Property="MinimumWidthRequest" Value="0" />
         <Setter Property="MinimumHeightRequest" Value="44" />
     </Style>
+    <!-- GQ5 (2026-12-15): the raised fill moved to SegmentPill, which slides behind the buttons. -->
     <Style TargetType="Button" x:Key="SegmentButtonSelected" BasedOn="{StaticResource SegmentButton}">
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontFamily" Value="JakartaSemibold" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
     </Style>

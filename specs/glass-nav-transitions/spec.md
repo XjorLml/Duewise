@@ -1,6 +1,6 @@
 # Glass tab bar and iOS-style transitions (HTML proposal)
 
-Status: **HTML proposal added 2026-12-14 for review; nothing decided.** On 2026-12-14 the user asked: "improve the bottom nav to into a slide over nav. in the release build i experience lag on the rendering specially when navigating to the calendar navigation, add to prototype first for review". After a first prototype replaced the bar with a side drawer, the user clarified: "what i mean for the slide over is the animation like in ios which looks smooth and glass-look when switching navigation not a new type of navigation". The drawer was withdrawn before review. This proposal keeps the Focus navigation and changes only its look and motion. It is a non-normative review artifact in the [design exploration](../../prototypes/design-exploration/index.html#a/dashboard) (`glass-nav.js`, `glass-nav.css`, small hooks in `index.html` and `app.js`). Progress: [tasks](tasks.md); approach: [plan](plan.md).
+Status: **Decided 2026-12-15 and implemented natively; phone checks pending.** The user answered GQ1–GQ4 with the prototype defaults; GQ5 was not put to the user and takes its prototype default ([decisions](#decisions-2026-12-15)). The [native adoption](#native-adoption-2026-12-15) section owns the app scenarios GN14–GN21. History: the HTML proposal was added 2026-12-14 for review. On 2026-12-14 the user asked: "improve the bottom nav to into a slide over nav. in the release build i experience lag on the rendering specially when navigating to the calendar navigation, add to prototype first for review". After a first prototype replaced the bar with a side drawer, the user clarified: "what i mean for the slide over is the animation like in ios which looks smooth and glass-look when switching navigation not a new type of navigation". The drawer was withdrawn before review. This proposal keeps the Focus navigation and changes only its look and motion. It is a non-normative review artifact in the [design exploration](../../prototypes/design-exploration/index.html#a/dashboard) (`glass-nav.js`, `glass-nav.css`, small hooks in `index.html` and `app.js`). Progress: [tasks](tasks.md); approach: [plan](plan.md).
 
 **Update 2026-12-15:** the user asked to "add glass motion when switching in pages such as calendar > month/week, Settings > Monday/Sunday. And other where it applies". The glass style now also slides a frosted pill inside the phone's segmented switches ([in-page switches](#in-page-switches), GN11–GN13). Still a proposal; nothing decided.
 
@@ -47,7 +47,45 @@ These do not get the pill:
 | GQ4 | Is the bar's translucency right in light and dark, or should it be more opaque? | 58% light, 52% dark |
 | GQ5 | Should the in-page switches use the sliding glass pill too, or keep today's fill? | Sliding pill |
 
-## Native considerations (for a later approval)
+## Decisions (2026-12-15)
+
+The user was shown GQ1–GQ4 again on 2026-12-15 and chose the prototype default each time. GQ5 was missed when the questions were listed. The plan applied its default because the user had picked every other default, and the user approved that plan. It can be reversed alone: the segmented control would return to a per-button fill.
+
+| ID | Decision | Source |
+|---|---|---|
+| GQ1 | Both: the glass bar and the motion | User, 2026-12-15 |
+| GQ2 | Cross-slide on tab switches | User, 2026-12-15 |
+| GQ3 | Keep the stretch. The filled tab marker (NQ4) hides the bar's sliding pill, so natively only the segmented pill stretches | User, 2026-12-15 |
+| GQ4 | Surface 58% opaque in light, 52% in dark | User, 2026-12-15 |
+| GQ5 | Sliding pill in the in-page switches (prototype default) | Default applied in the approved plan; not answered separately |
+
+## Native adoption (2026-12-15)
+
+Scope: look and motion only; destinations, order, Add, Back targets and the hidden bar on pushed pages are unchanged. Approach: [plan](plan.md#native-approach-2026-12-15). Contracts: [DESIGN bottom bar](../../docs/DESIGN.md#bottom-bar-with-add-action), [segmented control](../../docs/DESIGN.md#segmented-control-as-built-2026-11-05), [motion](../../docs/DESIGN.md#9-interaction-and-motion), [SDD Shell rendering](../../docs/SDD.md#dashboardcalendar-preview-boundary), [ADR 015](../../docs/adr/015-glass-bar-and-page-motion.md).
+
+What differs from the prototype, and why:
+
+- **Blur needs Android 12.** On Android 8–11 the card is 92% opaque with no blur, so text beneath never competes with the captions.
+- **No sliding pill on the bar.** NQ4 chose the filled marker; the chosen icon settles instead ([NS12](../nav-selected-state/spec.md#native-adoption-2026-12-15)).
+- **Push dim and edge shadow.** The old page dims by fading to 86% over the black that MAUI paints behind an animated change. No edge shadow is drawn on the incoming page.
+- **Rapid taps.** Android's fragment manager orders the transactions; the running animation is not cut short as in the prototype. Check it on the phone.
+- **Calendar has no Month/Week switch natively**, so the in-page pill applies to Settings' Appearance and Start of week only.
+- The segmented pill is the opaque surface with a light edge; there is no blur inside a switch, as in the prototype.
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| GN14 | Switch from Home to Calendar, then from Dues to Home. | The old page drifts about 24 dp away and fades in 220 ms; the new page settles in from the chosen tab's side (right, then left) in 380 ms on the iOS curve. No black flash between pages. |
+| GN15 | Open a due, then Back; tap Add, then Cancel; open Reminders from Settings, then Back. | Push: the new page slides over from the right in 460 ms and the old page moves 30% left and dims. Pop: the reverse. The bar stays hidden on the pushed pages. |
+| GN16 | Choose a day on Calendar, a filter on Dues, and type in Dues search. | No page motion. |
+| GN17 | Turn on Android's "Remove animations", then repeat GN14, GN15, GN20 and a tab change. | Pages, the settling icon and the switch pill change at once. |
+| GN18 | On Android 12+, scroll Dues so rows pass under the bar, in light and dark. | The rows show blurred through a card that is 58% (light) or 52% (dark) surface with a 1 dp light edge, floating 10 dp above the navigation inset. On Android 8–11, the card is 92% opaque with no blur. |
+| GN19 | Scroll to the end of Dues, Calendar and Home; open Settings; show a message with Undo. | The last row, the Calendar footer note and Settings' Save bar end above the bar; the message sits above the dock. |
+| GN20 | In Settings, change Appearance, then Start of week, then leave and return. | Only the touched switch's pill slides, 440 ms with a slight stretch, and ends behind the chosen segment. Arriving on Settings places it without motion. TalkBack reads "Light, selected" and never focuses the pill. |
+| GN21 | Release build: switch to Calendar and back ten times with `adb shell dumpsys gfxinfo <package> reset` before and a dump after. | Janky frames are recorded next to the [calendar-performance](../calendar-performance/spec.md) CP01 numbers. Blur cost is judged from the same run; if it janks, the 92% card replaces blur on every version. |
+
+GN14, GN15 and GN20 have automated checks for their rules (entry side, durations and pill geometry in `MotionRulesTests`); their look and feel need the phone.
+
+## Native considerations (from the proposal, 2026-12-14)
 
 - **Motion.** MAUI view animations (`TranslateTo`, `FadeTo`) and Android property animators run translation and alpha on the RenderThread. The highlight and push/pop can match the prototype. Tab switches inside Shell need a custom `ShellItemRenderer` or a single host page that swaps content.
 - **Glass.** Android has no system backdrop blur behind arbitrary views. Options: `RenderEffect` blur on a captured copy of the content (Android 12+), a maintained blur library, or a translucent tint without blur on older devices. Each option's cost needs measuring on the phone.

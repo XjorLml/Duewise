@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- NQ1 filled marker: the solid receipt, drawn one unit outside the outline's centre line so it matches
+       the stroked icon's size. The lines are real holes (even-odd), because the bar tints every opaque pixel. -->
+  <path fill="#000000" fill-rule="evenodd" d="M7.5 2h9A2.5 2.5 0 0 1 19 4.5V21a1 1 0 0 1-1.55.83L15 20.2l-2.45 1.63a1 1 0 0 1-1.1 0L9 20.2l-2.45 1.63A1 1 0 0 1 5 21V4.5A2.5 2.5 0 0 1 7.5 2z M9 7h6a1 1 0 0 1 0 2H9a1 1 0 0 1 0-2z M9 10.5h6a1 1 0 0 1 0 2H9a1 1 0 0 1 0-2z M9 14h3a1 1 0 0 1 0 2H9a1 1 0 0 1 0-2z" />
+</svg>

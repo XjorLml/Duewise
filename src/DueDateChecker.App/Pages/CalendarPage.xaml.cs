@@ -17,7 +17,7 @@ public partial class CalendarPage : ContentPage
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
-        PageLayout.Connect(this, PageContent, heading: Heading, scrollsInside: true);
+        PageLayout.Connect(this, PageContent, heading: Heading, scrollsInside: true, underBar: true, listEnd: ListEnd);
         _dateTimer = Dispatcher.CreateTimer();
         _dateTimer.Interval = TimeSpan.FromMinutes(1);
         _dateTimer.Tick += (_, _) => _viewModel.RefreshDate();

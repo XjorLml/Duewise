@@ -2,9 +2,15 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="DueDateChecker.App.Pages.SegmentedControl">
-    <!-- Focus preference segments (specs/focus-pages FP05): equal-width buttons inside a muted track;
-         the selected segment is raised on the surface colour. Buttons are built from Options in code. -->
+    <!-- Focus preference segments (specs/focus-pages FP05): equal-width buttons inside a muted track.
+         Buttons are built from Options in code. GQ5 (2026-12-15): the selected segment's raised fill is one
+         pill behind the buttons that slides to the chosen segment (specs/glass-nav-transitions). The pill is
+         decoration: TalkBack reads each button's selected state instead. -->
     <Border Style="{StaticResource SegmentHost}">
-        <Grid x:Name="Host" ColumnSpacing="3" />
+        <Grid>
+            <Border x:Name="Pill" Style="{StaticResource SegmentPill}" HorizontalOptions="Start" IsVisible="False"
+                    InputTransparent="True" AutomationProperties.IsInAccessibleTree="False" />
+            <Grid x:Name="Host" ColumnSpacing="3" />
+        </Grid>
     </Border>
 </ContentView>

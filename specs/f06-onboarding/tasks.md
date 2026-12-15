@@ -9,8 +9,8 @@ See the [spec](spec.md) and [plan](plan.md).
 - [x] Scratch compile of the page, its code-behind, `Glyph`, `PageLayout`, the view model and state against Microsoft.Maui.Controls 10.0.110 on `net10.0` with the SourceGen XAML inflator. 0 warnings and 0 errors, and the generated page uses typed bindings. Agent-observed 2026-12-15. This is not an Android build.
 - [x] PRD, SDD, DESIGN, FEATURES, STATUS and TEST-PLAN updated (2026-12-15).
 - [x] [Gemini prompt](gemini-prompt.md) for the hero illustrations and a mockup board (2026-12-15).
-- [ ] Full App test suite run.
-- [ ] Android Release build.
+- [x] Full App test suite run: 426/426, agent-observed 2026-12-15 on Linux/WSL2 (.NET SDK 11.0.100), on the tree with the [glass navigation](../glass-nav-transitions/tasks.md#native-follow-ups) changes on top of commit 70864e2.
+- [x] Android Release build: 0 warnings and 0 errors, agent-observed 2026-12-15 with .NET SDK 10.0.404 (android 36.1.135, maui-android 10.0.110 workloads) on the same tree, signed with the local debug key because the release signing file is not on this computer. It compiled the onboarding page and resized the `onboarding_step_*` images at their `BaseSize`.
 - [ ] Emulator check of OB01–OB09 ([TEST-PLAN](../../docs/delivery/TEST-PLAN.md#f06-onboarding-verification-ob01ob09)).
 - [ ] Phone check, including installing over an existing install (OB06).
 - [x] Illustrations (OD9, 2026-12-15): the user generated four mockups in Gemini and asked for them in the app and prototype.

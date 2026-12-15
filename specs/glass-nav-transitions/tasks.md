@@ -10,7 +10,7 @@ See the [spec](spec.md) and [plan](plan.md).
 - [x] Full browser suite: all six flow groups printed PASS (catalog, interaction lab, essential editor, decision lab, notification lab, glass). The run then ended on one runtime error, `TypeError: Cannot read properties of null (reading 'amount')` in `validate()` via the `focusout` handler after an editor closed. The same error appeared in the baseline run before this work. It is pre-existing and not fixed here. Agent-observed, same environment.
 - [x] Node unit tests unchanged and passing: model 8, essential model 3, catalog 6, decision lab 7, notification lab 4.
 - [x] Visual review of generated screenshots (ignored `.qa/glass-nav-*.png`): the dashboard, mid-way frames of a tab switch, a push and a pop, and Dues at 390 px in light and dark. Fixed during review: the extra control made the toolbar overflow at 390 px; the row now wraps.
-- [ ] User review of the prototype and answers to GQ1–GQ4.
+- [x] User review of the prototype and answers to GQ1–GQ4: prototype defaults, 2026-12-15 ([decisions](spec.md#decisions-2026-12-15)).
 
 Limits: a desktop browser's frame rate and blur cost say nothing about the Android app.
 
@@ -21,9 +21,12 @@ Limits: a desktop browser's frame rate and blur cost say nothing about the Andro
 - [x] `node tests/browser-check.cjs --glass-nav` passed GN01–GN13. Agent-observed 2026-12-15 in Playwright's `chrome-headless-shell` (build 1255, via `EDGE_PATH`), Linux/WSL2, Node 24.16.0.
 - [x] Full browser suite: all seven flow groups printed PASS, exit 0, on the second run. The first run stopped early on the intermittent CDP error `Inspected target navigated or closed`, which was also seen once before this work. Node unit tests: 34/34. Agent-observed, same environment.
 - [x] Visual review of the ignored `.qa/glass-seg-calendar-midway.png` and `.qa/glass-seg-settings-midway.png`, frozen 180 ms into a slide.
-- [ ] User review and an answer to GQ5.
+- [x] GQ5: prototype default (sliding pill) applied in the plan the user approved on 2026-12-15; not answered separately.
 
-## Native follow-ups (not started, need approval)
+## Native follow-ups
 
-- [ ] Calendar lag: measure the Release Calendar tab switch, then reuse the month cells instead of rebuilding them ([analysis](spec.md#related-report-calendar-lag-in-the-release-build)).
-- [ ] If adopted: DESIGN motion/bar/segmented-control update, SDD Shell rendering notes, Android blur and transition implementation, tests and phone acceptance with frame timing.
+- [x] Calendar lag: reuse the month cells instead of rebuilding them; see [calendar-performance](../calendar-performance/tasks.md), whose phone measurement (CP01) is still open.
+- [x] DESIGN 2.7.0 motion, bar and segmented control; SDD Shell rendering; PRD section; [ADR 015](../../docs/adr/015-glass-bar-and-page-motion.md).
+- [x] Native implementation ([plan](plan.md#native-approach-2026-12-15)): `MotionRules`, `DuewiseShellItemRenderer` with view animations, glass dock with `GlassBackdrop`, `BottomBarInset` clearance, `SegmentedControl` pill.
+- [x] Automated evidence, agent-observed 2026-12-15 on Linux/WSL2: `MotionRulesTests` 22/22; full App suite 426/426 (.NET SDK 11.0.100); Android Debug build with .NET SDK 10.0.404 (android 36.1.135, maui-android 10.0.110 workloads), 0 warnings and 0 errors. Release build: see [STATUS](../../docs/delivery/STATUS.md#current-focus).
+- [ ] Phone: GN14–GN21 in light and dark, on the user's phone in a Release build, including frame timing (GN21) and, if one is available, an Android 8–11 device or emulator for the card without blur. No device or emulator was attached here.

@@ -24,6 +24,8 @@ On 2026-11-18, [013: Automatic release on every merge to main](013-automatic-rel
 
 On 2026-12-15, [014: Update check against GitHub Releases](014-update-check.md) records the user's acceptance of the recommended choices for an in-app update check: a daily check of the public latest-release API, on by default; a Settings card and a dismissible Dues banner; and Get update opening the release page. The reasons are Claude's, accepted without additions. The number is new.
 
+On 2026-12-15, [015: Glass bar over the page, blur from a recorded page, and page motion through Shell's fragment animations](015-glass-bar-and-page-motion.md) records the platform choices for the glass navigation and filled tab marker. The user chose the product options (GQ1–GQ4, NQ1–NQ4) and approved the plan; the technical choices are marked as not separately reviewed. The number is new.
+
 ## Recording a decision
 
 Create an ADR for a significant architecture choice or change, using `NNN-short-title.md`. Check the historical number references before assigning an ID; reconcile them explicitly rather than silently reusing them.

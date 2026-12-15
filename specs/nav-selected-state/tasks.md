@@ -10,11 +10,14 @@ See the [spec](spec.md) and [plan](plan.md).
 - [x] Node unit tests unchanged and passing (31 across the prototype's `tests/*.test.cjs`). Agent-observed, same environment.
 - [x] Visual review of the generated screenshots (ignored `.qa/nav-tabs-*.png`). Reviewed: filled on glass and on today's bar in light and dark, soft on the bar and on glass, dot, and the comparison panel.
 - [x] Contrast pairs computed for the [spec table](spec.md#measurements-agent-computed-2026-12-14-wcag-relative-luminance-focus-palette).
-- [ ] User review of the prototype and answers to NQ1–NQ4.
+- [x] User review of the prototype and answers to NQ1–NQ4: prototype defaults, 2026-12-15 ([decisions](spec.md#decisions-2026-12-15)).
 
 Limits: browser rendering of SVG fills and a CSS bold caption are not the Android drawables or text appearance. Nothing was run on a phone.
 
-## Native follow-ups (not started, need decisions and approval)
+## Native follow-ups
 
-- [ ] DESIGN bottom bar and icon inventory update; PRD review of the Home caption and the start tab (NQ3).
-- [ ] Icons and filled variants, `DuewiseShellRenderer` selected state, tests and phone acceptance (light/dark, 130% font scale, TalkBack).
+- [x] DESIGN bottom bar and icon inventory update; PRD records the Home caption with Dues still the start tab (NQ3).
+- [x] Icons and filled variants, Home caption, `DuewiseShellRenderer` selected state and settle ([plan](plan.md#native-approach-2026-12-15)).
+- [x] Icon review, agent-observed 2026-12-15: the outline and filled SVGs rendered in headless Chromium as CSS masks tinted Primary/TextSecondary on the translucent card over a striped background, light and dark, each tab selected in turn. The holes show the card surface and the outlines match today's weight. This is a browser rendering, not Android's rasteriser or tint.
+- [x] Builds: the Android Debug build compiled the renderer and resized the new SVGs (0 warnings, 0 errors; see the [glass tasks](../glass-nav-transitions/tasks.md#native-follow-ups)).
+- [ ] Phone: NS09–NS14 in light and dark, 100% and 130% font scale, TalkBack.

@@ -15,7 +15,7 @@ public partial class SettingsPage : ContentPage
         BindingContext = _viewModel = viewModel;
         DataCard.BindingContext = _data = data;
         UpdatesCard.BindingContext = _updates = updates;
-        PageLayout.Connect(this, PageContent, SaveBar, heading: Heading);
+        PageLayout.Connect(this, PageContent, SaveBar, heading: Heading, underBar: true);
         Appearing += async (_, _) => { Refresh(); await _viewModel.RefreshReminderSummaryAsync(); };
     }
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <!-- Focus prototype shape (prototypes/design-exploration/app.js "dues"): a sheet with three lines. -->
-  <rect x="5" y="3" width="14" height="18" rx="3" />
-  <path d="M9 8h6M9 12h6M9 16h3" />
+  <!-- NQ2 (decided 2026-12-15): a receipt with a torn edge (prototypes/design-exploration/nav-tabs.js "receipt"). -->
+  <path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-3-2-3 2-3-2-3 2z" />
+  <path d="M9 8h6M9 11.5h6M9 15h3" />
 </svg>

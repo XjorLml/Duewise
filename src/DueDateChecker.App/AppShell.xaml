@@ -7,11 +7,13 @@
     FlyoutBehavior="Disabled"
     Title="Duewise">
 
-    <!-- Focus navigation: Dashboard / Calendar / Add / Dues / Settings. The middle slot is an
+    <!-- Focus navigation: Home / Calendar / Add / Dues / Settings. The middle slot is an
          action, not a destination: the Android renderer disables it and floats the Add disc
-         over it. Dues stays the start tab (code-behind selects it before first display). -->
+         over it. Dues stays the start tab (code-behind selects it before first display).
+         NQ3 (decided 2026-12-15): the first tab is captioned Home; its page and routes keep the
+         internal name Dashboard. Each icon has a nav_*_filled twin for the selected tab (NQ1). -->
     <TabBar x:Name="MainTabs" Route="main">
-        <Tab Title="Dashboard" Icon="nav_dashboard.png" Route="dashboard">
+        <Tab Title="Home" Icon="nav_home.png" Route="dashboard">
             <ShellContent x:Name="DashboardContent" Title="Dashboard" Route="dashboard-home" />
         </Tab>
         <Tab Title="Calendar" Icon="nav_calendar.png" Route="calendar">
