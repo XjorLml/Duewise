@@ -14,7 +14,16 @@ See the [spec](spec.md) and [plan](plan.md).
 
 Limits: a desktop browser's frame rate and blur cost say nothing about the Android app.
 
+## In-page switches: 2026-12-15
+
+- [x] The frosted pill slides inside Calendar Month/Week and Settings Appearance and Start of week, in the glass style only (`glass-nav.js`, `glass-nav.css`). Day cells, Dues filter chips and the concept switcher are left out; the [spec](spec.md#in-page-switches) explains why.
+- [x] Found during verification: the Settings track changed width after the pill was placed, leaving it 4.5 px off. The pill now follows its track with a `ResizeObserver`, and a running slide is retargeted rather than finished early.
+- [x] `node tests/browser-check.cjs --glass-nav` passed GN01–GN13. Agent-observed 2026-12-15 in Playwright's `chrome-headless-shell` (build 1255, via `EDGE_PATH`), Linux/WSL2, Node 24.16.0.
+- [x] Full browser suite: all seven flow groups printed PASS, exit 0, on the second run. The first run stopped early on the intermittent CDP error `Inspected target navigated or closed`, which was also seen once before this work. Node unit tests: 34/34. Agent-observed, same environment.
+- [x] Visual review of the ignored `.qa/glass-seg-calendar-midway.png` and `.qa/glass-seg-settings-midway.png`, frozen 180 ms into a slide.
+- [ ] User review and an answer to GQ5.
+
 ## Native follow-ups (not started, need approval)
 
 - [ ] Calendar lag: measure the Release Calendar tab switch, then reuse the month cells instead of rebuilding them ([analysis](spec.md#related-report-calendar-lag-in-the-release-build)).
-- [ ] If adopted: DESIGN motion/bar update, SDD Shell rendering notes, Android blur and transition implementation, tests and phone acceptance with frame timing.
+- [ ] If adopted: DESIGN motion/bar/segmented-control update, SDD Shell rendering notes, Android blur and transition implementation, tests and phone acceptance with frame timing.

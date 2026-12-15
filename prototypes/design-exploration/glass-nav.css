@@ -29,6 +29,18 @@
 #phone[data-nav-style=glass] .fab-disc{border-color:color-mix(in srgb,var(--c-surface) 80%,transparent)}
 @keyframes glass-arrive{from{color:var(--c-secondary)}}
 
+/* In-page switches (Calendar Month/Week, Settings Appearance and Week start): the chosen segment's own
+   fill gives way to one frosted pill that slides between segments, with the same curve as the bar. */
+#phone[data-nav-style=glass] .glass-segments{position:relative}
+.glass-seg-pill{position:absolute;left:0;z-index:0;border-radius:7px;transform-origin:left center;pointer-events:none;
+  background:color-mix(in srgb,var(--c-surface) 88%,transparent);border:1px solid color-mix(in srgb,#ffffff 70%,transparent);box-sizing:border-box;
+  box-shadow:0 1px 0 #ffffffb3 inset,0 3px 10px #0b120a1f,0 1px 2px #0b120a14}
+#phone[data-mode=dark] .glass-seg-pill{background:color-mix(in srgb,var(--c-surface) 80%,#ffffff 6%);border-color:#ffffff1f;box-shadow:0 1px 0 #ffffff1a inset,0 3px 10px #0006}
+#phone[data-nav-style=glass] .glass-segments>button{position:relative;z-index:1;transition:transform .25s cubic-bezier(.32,.72,0,1),color .25s ease}
+#phone[data-nav-style=glass] .glass-segments>button[aria-pressed=true]{background:transparent}
+#phone[data-nav-style=glass] .glass-segments>button.glass-arriving{animation:glass-arrive .38s cubic-bezier(.32,.72,0,1) both}
+#phone[data-nav-style=glass] .glass-segments>button:active{transform:scale(.95)}
+
 /* Snapshot of the previous screen while it animates away. */
 .glass-ghost{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;overflow:hidden;pointer-events:none;background:var(--c-bg)}
 .glass-ghost.tab{z-index:2;background:transparent}
@@ -41,4 +53,4 @@
 #phone.glass-pushing>#app-body{box-shadow:-12px 0 32px #0b120a29}
 #phone.glass-pushing>#app-actions{position:relative;z-index:4}
 
-@media(prefers-reduced-motion:reduce){#phone[data-nav-style=glass] .app-nav>button{transition:none}#phone[data-nav-style=glass] .app-nav>button:active{transform:none}#phone[data-nav-style=glass] .app-nav>button.glass-arriving{animation:none}}
+@media(prefers-reduced-motion:reduce){#phone[data-nav-style=glass] .app-nav>button,#phone[data-nav-style=glass] .glass-segments>button{transition:none}#phone[data-nav-style=glass] .app-nav>button:active,#phone[data-nav-style=glass] .glass-segments>button:active{transform:none}#phone[data-nav-style=glass] .app-nav>button.glass-arriving,#phone[data-nav-style=glass] .glass-segments>button.glass-arriving{animation:none}}

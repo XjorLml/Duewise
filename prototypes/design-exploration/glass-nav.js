@@ -5,7 +5,10 @@
 // It runs on the selected Focus phone outside the interaction lab; "Today's bar" restores the original.
 const GlassNav={
   key:'duewise.glass-nav.v1',
-  style:'glass',snap:null,shown:null,pillFrom:null,ghost:null,dim:null,running:[],
+  style:'glass',snap:null,shown:null,pillFrom:null,segFrom:null,ghost:null,dim:null,running:[],
+  // In-page segmented switches (GN11–GN13): Calendar Month/Week and Settings' Appearance and Week start.
+  // Each group is keyed by its aria-label, so a re-render of the same page can slide from the old choice.
+  segments:'.calendar-view-toggle,.preference-segments',
   ease:'cubic-bezier(.32,.72,0,1)', // the iOS sheet/navigation curve
   depth:{details:1,reminders:1,catalog:1,add:2,edit:2},
   reduced:matchMedia('(prefers-reduced-motion:reduce)'),
@@ -25,8 +28,9 @@ const GlassNav={
   },
   // renderPhone() calls this before replacing the screen, so the old screen can animate away.
   beforeRender(){
-    this.snap=null;this.pillFrom=null;
+    this.snap=null;this.pillFrom=null;this.segFrom=null;
     if(!this.active||this.still)return;
+    this.segFrom={page:this.shown,at:this.segmentChoices()};
     const nav=$('#app-nav'),current=nav.hidden?null:nav.querySelector('[aria-current=page]');
     if(current){const n=nav.getBoundingClientRect(),c=current.getBoundingClientRect();this.pillFrom={x:c.left-n.left,w:c.width};}
     const clone=el=>el.hidden?null:el.cloneNode(true);
@@ -38,8 +42,11 @@ const GlassNav={
     phone.dataset.navStyle=on?'glass':'bar';
     this.syncControl();
     const snap=this.snap;this.snap=null;this.shown=state.page;
+    const segFrom=this.segFrom;this.segFrom=null;
     if(!on){this.finish();nav.querySelector('.glass-pill')?.remove();return;}
     if(!nav.hidden)this.placePill(nav);
+    // Only a re-render of the same page slides a switch; arriving on a page places it still.
+    this.placeSegments(segFrom&&segFrom.page===state.page?segFrom.at:null);
     if(!snap||snap.page===state.page||this.still){this.pillFrom=null;return;}
     const from=this.depth[snap.page]||0,to=this.depth[state.page]||0;
     this.transition(to>from?'push':to<from?'pop':'tab',snap);
@@ -65,6 +72,38 @@ const GlassNav={
     const stretch=1+Math.min(.18,Math.abs(x-f.x)/1200),mid=(f.x+x)/2-w*(stretch-1)/2;
     pill.animate([{transform:`translateX(${f.x}px) scaleX(${f.w/w})`},{transform:`translateX(${mid}px) scale(${stretch},.9)`,offset:.45},{transform:`translateX(${x}px)`}],{duration:520,easing:this.ease});
   },
+  // Where each switch's chosen segment sits, relative to its track.
+  segmentChoices(){
+    const at={};
+    for(const g of $('#app-body').querySelectorAll(this.segments)){const b=g.querySelector('[aria-pressed=true]');if(b)at[g.getAttribute('aria-label')]={x:b.offsetLeft,w:b.offsetWidth};}
+    return at;
+  },
+  // The same liquid slide as the bar, on a frosted pill behind each switch's buttons.
+  placeSegments(from){
+    for(const g of $('#app-body').querySelectorAll(this.segments)){
+      const b=g.querySelector('[aria-pressed=true]');if(!b)continue;
+      g.classList.add('glass-segments');
+      const pill=document.createElement('span');pill.className='glass-seg-pill';pill.setAttribute('aria-hidden','true');g.prepend(pill);
+      const x=b.offsetLeft,w=b.offsetWidth;
+      this.fitSegment(g);this.segWatch.observe(g);
+      const f=from?.[g.getAttribute('aria-label')];
+      if(!f||Math.abs(f.x-x)<1||this.still)continue;
+      b.classList.add('glass-arriving');
+      const stretch=1+Math.min(.14,Math.abs(x-f.x)/900),mid=(f.x+x)/2-w*(stretch-1)/2;
+      pill.animate([{transform:`translateX(${f.x}px) scaleX(${f.w/w})`},{transform:`translateX(${mid}px) scale(${stretch},.92)`,offset:.45},{transform:`translateX(${x}px)`}],{duration:440,easing:this.ease});
+    }
+  },
+  // Sits the pill exactly behind the chosen segment. The track can change width after the
+  // screen is drawn (a scrollbar settling, a phone-width change), so a resize re-fits it at once.
+  fitSegment(g){
+    const pill=g.querySelector(':scope>.glass-seg-pill'),b=g.querySelector('[aria-pressed=true]');if(!pill||!b)return;
+    const x=b.offsetLeft,w=b.offsetWidth,size=[w+'px',b.offsetTop+'px',b.offsetHeight+'px',`translateX(${x}px)`];
+    if(pill.style.width===size[0]&&pill.style.top===size[1]&&pill.style.height===size[2]&&pill.style.transform===size[3])return;
+    // A slide under way keeps going, now towards the new spot.
+    for(const a of pill.getAnimations()){const k=a.effect.getKeyframes();k[k.length-1].transform=size[3];a.effect.setKeyframes(k);}
+    Object.assign(pill.style,{width:size[0],top:size[1],height:size[2],transform:size[3]});
+  },
+  get segWatch(){return this._segWatch??=new ResizeObserver(entries=>{for(const e of entries)this.fitSegment(e.target);});},
   transition(kind,snap){
     this.finish();
     const phone=$('#phone'),header=$('#app-header'),body=$('#app-body');
