@@ -25,7 +25,7 @@ public sealed class PhilippineCategoryTests : IDisposable
         Assert.Equal("ph.utilities.electricity", Assert.Single(picker.Groups.SelectMany(x => x), x => x.IsSelected).Id);
         picker.Query = "KURYENTE";
         var option = Assert.Single(Assert.Single(picker.Groups));
-        Assert.True(option.IsSelected); Assert.Contains("selected", option.AccessibilityText); Assert.Contains("✓", option.Label);
+        Assert.True(option.IsSelected); Assert.Contains("selected", option.AccessibilityText); Assert.Equal(option.Category.Name, option.Label); // UX42: the selected row draws its check; the name carries no typed ✓
         picker.Query = "not-a-category"; Assert.Empty(picker.Groups); Assert.Equal("0 categories", picker.ResultText);
         picker.Query = ""; Assert.Equal(53, picker.Groups.Sum(x => x.Count));
         Assert.Single(picker.Groups.SelectMany(x => x), x => x.IsSelected);

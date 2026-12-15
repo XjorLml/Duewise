@@ -12,8 +12,9 @@
         <ScrollView Grid.Row="1">
             <VerticalStackLayout x:Name="PageContent" Spacing="16">
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="A gentle nudge." Style="{StaticResource Heading1}" />
-                    <Label Text="Only when you ask for one." Style="{StaticResource CaptionLabel}" />
+                    <!-- DG1 (specs/distinctive-design, option A, chosen 2026-12-15): a plain noun title, a live fact below. -->
+                    <Label Text="Reminders" Style="{StaticResource Heading1}" />
+                    <Label Text="{Binding HeadingFactText}" Style="{StaticResource CaptionLabel}" AutomationId="ReminderHeadingFact" />
                 </VerticalStackLayout>
                 <Border Style="{StaticResource NoticeCard}">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
@@ -150,8 +151,8 @@
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="{Binding Enabled}">
                 <Button Text="Disable" Command="{Binding DisableCommand}" IsEnabled="{Binding CanEdit}" Style="{StaticResource SecondaryButton}"
                         AutomationId="ReminderDisable" SemanticProperties.Description="Disable reminders" />
-                <Button Grid.Column="1" Text="✓  Save schedule" Command="{Binding SaveCommand}" IsEnabled="{Binding CanEdit}"
-                        AutomationId="ReminderSave" SemanticProperties.Description="Save schedule" />
+                <pages:GlyphButton Grid.Column="1" Text="Save schedule" Glyph="check" Command="{Binding SaveCommand}" IsEnabled="{Binding CanEdit}"
+                                   AutomationId="ReminderSave" Description="Save schedule" />
             </Grid>
             </Grid>
         </Grid>

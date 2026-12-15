@@ -177,6 +177,7 @@ public sealed class ReminderTests : IDisposable
     {
         var vm = new ReminderSettingsViewModel(_coordinator, _platform); await vm.LoadCommand.ExecuteAsync(null);
         Assert.False(vm.Enabled); Assert.Equal(0, _platform.PermissionRequests);
+        Assert.Equal("Off", vm.HeadingFactText); // DG1 A: the title's live fact
         vm.DayBefore = false; vm.ReminderTime = TimeSpan.FromHours(10);
         Assert.Equal(new(Overdue: false), await _store.ReadSettingsAsync());
         await vm.LoadCommand.ExecuteAsync(null); Assert.False(vm.DayBefore); // Refresh retains draft.
@@ -186,7 +187,7 @@ public sealed class ReminderTests : IDisposable
         await vm.EnableCommand.ExecuteAsync(null); Assert.False(vm.Enabled); Assert.Equal(1, _platform.PermissionRequests);
         Assert.False((await _store.ReadSettingsAsync()).Enabled);
         _platform.GrantOnRequest = true; await vm.EnableCommand.ExecuteAsync(null);
-        Assert.True(vm.Enabled); Assert.True((await _store.ReadSettingsAsync()).Enabled);
+        Assert.True(vm.Enabled); Assert.True((await _store.ReadSettingsAsync()).Enabled); Assert.Equal("On", vm.HeadingFactText);
         vm.ReminderTime = TimeSpan.FromHours(11); await vm.DisableCommand.ExecuteAsync(null);
         Assert.Equal(TimeSpan.FromHours(11), vm.ReminderTime); Assert.Equal(600, (await _store.ReadSettingsAsync()).MinuteOfDay);
         Assert.False(vm.Enabled); Assert.False(vm.IsBusy);

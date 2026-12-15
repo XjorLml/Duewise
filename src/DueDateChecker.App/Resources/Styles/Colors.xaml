@@ -18,6 +18,13 @@
     <Color x:Key="TextSecondaryDark">#B8C3BE</Color>
     <Color x:Key="BorderLight">#C9D0CC</Color>
     <Color x:Key="BorderDark">#64716B</Color>
+    <!-- UX38 (decided 2026-12-14, option A): the edge of a card you can tap passes 3:1 against the page.
+         Dark keeps the existing border, which already passes. -->
+    <Color x:Key="BorderStrongLight">#848E88</Color>
+    <Color x:Key="BorderStrongDark">#64716B</Color>
+    <!-- UX37 (decided 2026-12-14, option A): the text colour at 10 %, laid over a row or card while it is pressed. -->
+    <Color x:Key="PressedTintLight">#1A18201E</Color>
+    <Color x:Key="PressedTintDark">#1AF4F5F3</Color>
     <Color x:Key="PrimaryLight">#253C20</Color>
     <Color x:Key="PrimaryDark">#D9F27E</Color>
     <Color x:Key="OnPrimaryLight">#FFFFFF</Color>
@@ -42,6 +49,11 @@
     <Color x:Key="FocusDark">#D9F27E</Color>
     <Color x:Key="DisabledLight">#53605B</Color>
     <Color x:Key="DisabledDark">#B8C3BE</Color>
+    <!-- DG3 (specs/distinctive-design, option A, chosen 2026-12-15): coral marks a due date and nothing else,
+         the dot from the logo. Never the only cue: a count or date is always beside it. As a 3:1 graphic it
+         measures 3.41:1 on white and 5.33:1 on the dark page; on a selected day it sits inside an OnPrimary ring. -->
+    <Color x:Key="DueMarkerLight">#E85D5D</Color>
+    <Color x:Key="DueMarkerDark">#E85D5D</Color>
     <Color x:Key="OverdueSurfaceLight">#FFF0F0</Color>
     <Color x:Key="OverdueSurfaceDark">#3B202B</Color>
     <Color x:Key="DueSoonSurfaceLight">#FFF6E9</Color>

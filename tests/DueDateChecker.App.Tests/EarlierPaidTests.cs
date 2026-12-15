@@ -60,7 +60,9 @@ public sealed class EarlierPaidTests : IDisposable
         Assert.True(vm.HasEarlierPaid);
         Assert.Equal(1, vm.EarlierPaidCount);
         Assert.Equal("Show 1 earlier paid due", vm.EarlierPaidText);
-        Assert.Equal("Show 1 earlier paid due  ›", vm.EarlierPaidLabel);
+        // UX42 (2026-12-14): the chevron is a drawn glyph after the label, not a typed "›".
+        Assert.Equal("Show 1 earlier paid due", vm.EarlierPaidLabel);
+        Assert.Equal("next", vm.EarlierPaidGlyph);
         Assert.StartsWith("Show 1 paid due dated before today.", vm.EarlierPaidDescription);
         Assert.False(vm.IsEmpty);
         Assert.False(vm.IsAllFolded);
@@ -97,6 +99,7 @@ public sealed class EarlierPaidTests : IDisposable
 
         Assert.True(vm.ShowEarlierPaid);
         Assert.Equal("Hide earlier paid dues", vm.EarlierPaidText);
+        Assert.Equal("", vm.EarlierPaidGlyph);
         Assert.Equal(new[] { "Paid on the 1st", "Paid on the 3rd", "Overdue unpaid", "Paid on the 5th", "Upcoming unpaid" }, Titles(vm));
 
         vm.ToggleEarlierPaidCommand.Execute(null);

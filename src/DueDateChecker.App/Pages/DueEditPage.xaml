@@ -52,7 +52,7 @@
 
                 <!-- UX11: Type stays right after the title, drawn as the prototype's compact "Type: Bill · Change" row. -->
                 <VerticalStackLayout Spacing="4">
-                    <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="44">
+                    <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
                         <Label Text="{Binding TypeRowText}" FontFamily="JakartaSemibold" FontSize="15" VerticalOptions="Center" AutomationId="DueTypeRow"
                                TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
                         <Button Grid.Column="1" x:Name="ChangeTypeButton" Text="Change" Style="{StaticResource LinkButton}" Clicked="OnChangeTypeClicked"
@@ -246,8 +246,8 @@
                   SemanticProperties.Description="Form actions">
                 <Button Text="{Binding CancelButtonText}" Clicked="OnCancelClicked" IsEnabled="{Binding IsIdle}"
                         Style="{StaticResource SecondaryButton}" AutomationId="EditorCancel" />
-                <Button Grid.Column="1" Text="{Binding SaveLabel}" Clicked="OnSaveClicked" IsEnabled="{Binding CanSubmit}"
-                        SemanticProperties.Description="{Binding SaveButtonText}" AutomationId="EditorSave" />
+                <pages:GlyphButton Grid.Column="1" Text="{Binding SaveLabel}" Glyph="{Binding SaveGlyph}" Clicked="OnSaveClicked" IsEnabled="{Binding CanSubmit}"
+                                   Description="{Binding SaveButtonText}" AutomationId="EditorSave" />
             </Grid>
         </Grid>
     </Grid>

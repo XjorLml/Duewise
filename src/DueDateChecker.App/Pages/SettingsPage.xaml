@@ -12,8 +12,9 @@
             <VerticalStackLayout x:Name="PageContent" Spacing="16">
                 <pages:RootHeader RemindersClicked="OnRemindersClicked" />
                 <VerticalStackLayout Spacing="6">
-                    <Label x:Name="Heading" Text="Make it feel like you." Style="{StaticResource Heading1}" />
-                    <Label Text="A few preferences. A clearer routine." Style="{StaticResource CaptionLabel}" />
+                    <!-- DG1 (specs/distinctive-design, option A, chosen 2026-12-15): a plain noun title, a live fact below. -->
+                    <Label x:Name="Heading" Text="Settings" Style="{StaticResource Heading1}" />
+                    <Label Text="Saved on this device" Style="{StaticResource CaptionLabel}" />
                 </VerticalStackLayout>
                 <Border Style="{StaticResource SurfaceCard}">
                     <VerticalStackLayout Spacing="10">
@@ -48,23 +49,24 @@
                         </Border>
                     </VerticalStackLayout>
                 </Border>
-                <!-- Prototype settings row: bell, title and saved state, chevron. -->
-                <Border Style="{StaticResource SettingsRow}" AutomationId="SettingsReminders"
-                        SemanticProperties.Description="{Binding ReminderSummary, StringFormat='Reminders, {0}. Opens due-date reminders'}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnRemindersTapped" />
-                    </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                        <pages:Glyph Kind="bell" VerticalOptions="Center"
-                                     Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
-                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                            <Label Text="Reminders" Style="{StaticResource Heading3}" />
-                            <Label Text="{Binding ReminderSummary}" Style="{StaticResource CaptionLabel}" AutomationId="SettingsReminderSummary" />
-                        </VerticalStackLayout>
-                        <pages:Glyph Grid.Column="2" Kind="next" VerticalOptions="Center"
-                                     Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
-                    </Grid>
-                </Border>
+                <!-- Prototype settings row: bell, title and saved state, chevron. UX37 (decided 2026-12-14, option A):
+                     a native button over the drawn card supplies the "button" role, focus and pressed tint. -->
+                <Grid>
+                    <Border Style="{StaticResource SettingsRow}" InputTransparent="True" AutomationProperties.ExcludedWithChildren="True">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <pages:Glyph Kind="bell" VerticalOptions="Center"
+                                         Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label Text="Reminders" Style="{StaticResource Heading3}" />
+                                <Label Text="{Binding ReminderSummary}" Style="{StaticResource CaptionLabel}" AutomationId="SettingsReminderSummary" />
+                            </VerticalStackLayout>
+                            <pages:Glyph Grid.Column="2" Kind="next" VerticalOptions="Center"
+                                         Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                        </Grid>
+                    </Border>
+                    <Button Style="{StaticResource OverlayButton}" CornerRadius="14" Clicked="OnRemindersClicked" AutomationId="SettingsReminders"
+                            SemanticProperties.Description="{Binding ReminderSummary, StringFormat='Reminders, {0}. Opens due-date reminders'}" />
+                </Grid>
                 <!-- UX05 (decided 2026-11-06): export to and import from a file the user chooses. Its BindingContext
                      is the DataTransferViewModel, set in code-behind; its actions never touch the preference draft. -->
                 <Border x:Name="DataCard" Style="{StaticResource SurfaceCard}" x:DataType="vm:DataTransferViewModel">
@@ -80,6 +82,29 @@
                                 AutomationId="SettingsImport" SemanticProperties.Hint="Opens Android's file picker; asks before importing" />
                         <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" SemanticProperties.Description="Working on your dues file" />
                         <Label Text="{Binding Message}" IsVisible="{Binding HasMessage}" AutomationId="SettingsDataMessage" />
+                    </VerticalStackLayout>
+                </Border>
+                <!-- specs/update-check (UQ1–UQ4 decided 2026-12-15): the app's version, the latest GitHub release,
+                     the automatic-check switch and Check now. Its BindingContext is the shared UpdateViewModel, set
+                     in code-behind; the switch applies at once and is not part of the Save draft. -->
+                <Border x:Name="UpdatesCard" Style="{StaticResource SurfaceCard}" x:DataType="vm:UpdateViewModel">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="App updates" Style="{StaticResource Heading2}" />
+                        <Label Text="{Binding VersionText}" Style="{StaticResource SupportingLabel}" AutomationId="SettingsUpdateVersion" />
+                        <Label Text="{Binding StatusText}" AutomationId="SettingsUpdateStatus" />
+                        <ActivityIndicator IsRunning="{Binding IsChecking}" IsVisible="{Binding IsChecking}" SemanticProperties.Description="Checking for updates" />
+                        <Button Text="Get update" Clicked="OnGetUpdateClicked" IsVisible="{Binding IsAvailable}" AutomationId="SettingsGetUpdate"
+                                SemanticProperties.Hint="Opens the release page in your browser" />
+                        <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
+                            <Label Text="Check for updates automatically" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            <CheckBox Grid.Column="1" IsChecked="{Binding AutomaticChecks}" AutomationId="SettingsAutomaticUpdates"
+                                      Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                                      SemanticProperties.Description="Check for updates automatically" />
+                        </Grid>
+                        <Label Text="Once a day, Duewise asks GitHub for the newest version. GitHub sees your internet address; your dues never leave this phone. Applies at once."
+                               Style="{StaticResource CaptionLabel}" />
+                        <Button Text="Check now" Command="{Binding CheckNowCommand}" Style="{StaticResource SecondaryButton}"
+                                AutomationId="SettingsCheckNow" SemanticProperties.Hint="Asks GitHub for the newest version" />
                     </VerticalStackLayout>
                 </Border>
                 <Border Style="{StaticResource NoticeCard}">
@@ -98,8 +123,8 @@
             </VerticalStackLayout>
         </ScrollView>
         <Grid Grid.Row="1" x:Name="SaveBar">
-            <Button Text="✓  Save" Command="{Binding SaveCommand}" HorizontalOptions="End" Padding="24,0"
-                    AutomationId="SettingsSave" SemanticProperties.Description="Save preferences" />
+            <pages:GlyphButton Text="Save" Glyph="check" Command="{Binding SaveCommand}" HorizontalOptions="End" ButtonPadding="24,0"
+                               AutomationId="SettingsSave" Description="Save preferences" />
         </Grid>
     </Grid>
 </ContentPage>

@@ -16,9 +16,27 @@
                 <VerticalStackLayout Spacing="16" Padding="0,8,0,0">
                     <pages:RootHeader RemindersClicked="OnRemindersClicked" />
                     <VerticalStackLayout Spacing="6">
-                        <Label x:Name="Heading" Text="Your dues." Style="{StaticResource Heading1}" />
-                        <Label Text="Date order · all active saved dues" Style="{StaticResource CaptionLabel}" />
+                        <!-- DG1 (specs/distinctive-design, option A, chosen 2026-12-15): a plain noun title, a live fact below. -->
+                        <Label x:Name="Heading" Text="Dues" Style="{StaticResource Heading1}" />
+                        <Label Text="{Binding HeadingFactText}" Style="{StaticResource CaptionLabel}" AutomationId="DuesHeadingFact" />
                     </VerticalStackLayout>
+
+                    <!-- specs/update-check UC01/UC04 (UQ2 B, decided 2026-12-15): a newer GitHub release, until dismissed.
+                         Its BindingContext is the shared UpdateViewModel, set in code-behind. -->
+                    <Border x:Name="UpdateBanner" Style="{StaticResource SurfaceCard}" x:DataType="vm:UpdateViewModel"
+                            IsVisible="{Binding ShowsBanner}" AutomationId="DuesUpdateBanner">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{Binding AvailableText}" Style="{StaticResource Heading3}" SemanticProperties.HeadingLevel="Level2" />
+                            <Label Text="Get update opens the release page, where you can download and install it."
+                                   Style="{StaticResource SupportingLabel}" />
+                            <FlexLayout Wrap="Wrap" AlignItems="Center">
+                                <Button Text="Get update" Clicked="OnGetUpdateClicked" Margin="0,0,8,0" AutomationId="DuesGetUpdate"
+                                        SemanticProperties.Hint="Opens the release page in your browser" />
+                                <Button Text="Not now" Command="{Binding DismissCommand}" Style="{StaticResource LinkButton}" AutomationId="DuesDismissUpdate"
+                                        SemanticProperties.Hint="Hides this notice until a newer version comes out" />
+                            </FlexLayout>
+                        </VerticalStackLayout>
+                    </Border>
 
                     <!-- Prototype alignment (PA04): search and filters, moved here from Dashboard. -->
                     <VerticalStackLayout Spacing="8">
@@ -64,13 +82,13 @@
                             <Button Text="Refresh / Retry" Command="{Binding LoadCommand}" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start" />
                         </VerticalStackLayout>
                     </Border>
-                    <VerticalStackLayout Spacing="8" IsVisible="{Binding IsBusy}">
-                        <ActivityIndicator IsRunning="{Binding IsBusy}" SemanticProperties.Description="Loading your dues" />
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowLoading}">
+                        <ActivityIndicator IsRunning="{Binding ShowLoading}" SemanticProperties.Description="Loading your dues" />
                         <Label Text="Loading your dues…" Style="{StaticResource SupportingLabel}" HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
                     <Border Style="{StaticResource SurfaceCard}" IsVisible="{Binding IsEmpty}">
                         <VerticalStackLayout Spacing="16" Padding="8,16">
-                            <Image Source="brand_mark.png" WidthRequest="56" HeightRequest="56" HorizontalOptions="Start"
+                            <Image Source="{AppThemeBinding Light=brand_mark.png, Dark=brand_mark_dark.png}" WidthRequest="56" HeightRequest="56" HorizontalOptions="Start"
                                    AutomationProperties.IsInAccessibleTree="False" />
                             <Label Text="Room for your first due." Style="{StaticResource Heading2}" />
                             <Label Text="No dues yet. Tap Add in the bottom bar to add a bill, subscription or task."
@@ -86,13 +104,10 @@
                     </Border>
                     <BoxView Style="{StaticResource Divider}" />
                     <!-- UX02 (decided 2026-11-06): paid dues dated before today fold into this row while no filter is active. -->
-                    <Button Text="{Binding EarlierPaidLabel}" Command="{Binding ToggleEarlierPaidCommand}"
-                            IsVisible="{Binding HasEarlierPaid}" AutomationId="DuesEarlierPaid"
-                            SemanticProperties.Description="{Binding EarlierPaidDescription}"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceMutedLight}, Dark={StaticResource SurfaceMutedDark}}"
-                            TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
-                            FontFamily="JakartaSemibold" FontSize="14" CornerRadius="12" MinimumHeightRequest="48"
-                            BorderWidth="0" Padding="16,0" HorizontalOptions="Fill" />
+                    <pages:GlyphButton Text="{Binding EarlierPaidLabel}" Glyph="{Binding EarlierPaidGlyph}" GlyphAtEnd="True" GlyphSize="16"
+                                       Command="{Binding ToggleEarlierPaidCommand}" ButtonStyle="{StaticResource FoldButton}"
+                                       IsVisible="{Binding HasEarlierPaid}" AutomationId="DuesEarlierPaid"
+                                       Description="{Binding EarlierPaidDescription}" HorizontalOptions="Fill" />
                     <!-- Every active due is an earlier paid one, folded above: not the first-run state. -->
                     <Label Text="Nothing unpaid right now. Your earlier paid dues are folded above."
                            IsVisible="{Binding IsAllFolded}" Style="{StaticResource SupportingLabel}" />

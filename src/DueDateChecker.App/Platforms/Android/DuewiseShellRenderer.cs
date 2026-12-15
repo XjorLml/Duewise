@@ -51,9 +51,17 @@ public sealed class DuewiseShellRenderer : ShellRenderer
             var menu = bottomView.Menu;
             if (menu.Size() > AppShell.AddSlot)
             {
-                // The slot keeps its width and "Add" caption but never selects a tab; the disc handles taps.
+                // The slot keeps its width and its "Add" caption (the disc's visible label, restored
+                // 2026-12-14 after being dropped earlier that day) but never selects a tab; the disc handles
+                // taps. TalkBack skips the slot: the disc alone is the Add control, announced as "Add due".
                 var slot = menu.GetItem(AppShell.AddSlot)!;
                 slot.SetEnabled(false);
+                void HideSlot()
+                {
+                    if (bottomView.FindViewById(slot.ItemId) is { } view) view.ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants;
+                }
+                HideSlot();
+                bottomView.Post(HideSlot); // item views may not exist yet on the first appearance pass
             }
 
             _dock ??= AddDock.Wrap(bottomView, _context.Shell as AppShell);

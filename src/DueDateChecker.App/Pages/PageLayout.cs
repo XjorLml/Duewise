@@ -8,7 +8,8 @@ internal static class PageLayout
     /// <param name="extraBottom">Extra bottom clearance, used by root pages so the last row stays clear of the raised Add action.</param>
     /// <param name="heading">A root page's main heading, made compact in landscape (UX16).</param>
     /// <param name="scrollsInside">The content is a list that scrolls itself (CollectionView): no bottom padding outside it, so rows scroll right up to the bottom bar; the page adds a footer spacer inside the list instead.</param>
-    public static void Connect(ContentPage page, Layout content, Layout? footer = null, double extraBottom = 0, Label? heading = null, bool scrollsInside = false)
+    /// <param name="header">An optional fixed row above the scrolling content (onboarding's Skip bar); it shares the horizontal margins.</param>
+    public static void Connect(ContentPage page, Layout content, Layout? footer = null, double extraBottom = 0, Label? heading = null, bool scrollsInside = false, Layout? header = null)
     {
         page.SizeChanged += (_, _) => Apply();
         page.Loaded += (_, _) => Apply();
@@ -23,6 +24,12 @@ internal static class PageLayout
             content.HorizontalOptions = LayoutOptions.Center;
             content.Padding = new Thickness(margin, 12, margin, scrollsInside ? 0 : 24 + extraBottom);
             if (heading is not null) heading.FontSize = ViewModels.LayoutRules.RootHeadingSize(width, page.Height);
+            if (header is not null)
+            {
+                header.WidthRequest = readable;
+                header.HorizontalOptions = LayoutOptions.Center;
+                header.Padding = new Thickness(margin, 4, margin, 0);
+            }
             if (footer is null) return;
             footer.WidthRequest = readable;
             footer.HorizontalOptions = LayoutOptions.Center;

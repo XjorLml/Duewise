@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark-theme override of MAUI's generated Android 12+ splash icon. Mirrors the generated 108 dp item;
+     splash_night keeps the glyph inside the system's circular crop (UX65). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:width="108dp" android:height="108dp" android:gravity="center" android:drawable="@drawable/splash_night" />
+</layer-list>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:DueDateChecker.App.ViewModels"
+             xmlns:pages="clr-namespace:DueDateChecker.App.Pages"
+             x:Class="DueDateChecker.App.Pages.OnboardingPage" x:DataType="vm:OnboardingViewModel"
+             Title="Welcome to Duewise"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+    <!-- specs/f06-onboarding: the first-run introduction, shown before the Shell (DESIGN §8 Onboarding 1–4, as built).
+         Fixed brand/Skip bar, a scrolling hero and copy, and fixed step dots with Back/Next below, laid out as the
+         user's Gemini mockups (OD9). The 3D heroes were cut from those mockups; they carry the light `hero` fill,
+         so the panel stays light in both themes until dark versions exist. -->
+    <Grid RowDefinitions="Auto,*,Auto" SafeAreaEdges="All">
+        <Grid x:Name="TopBar" ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
+            <HorizontalStackLayout Spacing="8" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False">
+                <Image Source="{AppThemeBinding Light=brand_mark.png, Dark=brand_mark_dark.png}" WidthRequest="32" HeightRequest="32" VerticalOptions="Center" />
+                <Label Text="duewise" FontFamily="JakartaBold" FontSize="22" CharacterSpacing="-0.6" VerticalOptions="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+            </HorizontalStackLayout>
+            <Button Grid.Column="1" Text="Skip" Style="{StaticResource LinkButton}" Padding="12,0" MinimumWidthRequest="48"
+                    Command="{Binding SkipCommand}" IsVisible="{Binding CanSkip}" AutomationId="OnboardingSkip"
+                    SemanticProperties.Hint="Skips the introduction and opens your dues" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout x:Name="PageContent" Spacing="24">
+                <VerticalStackLayout.GestureRecognizers>
+                    <SwipeGestureRecognizer Direction="Left" Swiped="OnSwipedLeft" />
+                    <SwipeGestureRecognizer Direction="Right" Swiped="OnSwipedRight" />
+                </VerticalStackLayout.GestureRecognizers>
+                <!-- 4:3 art on the light hero fill: at phone width it fills the 240-tall panel exactly; wider
+                     screens show the same fill on either side. Decorative, so hidden from TalkBack. -->
+                <Border HeightRequest="240" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                        BackgroundColor="{StaticResource HeroLight}" AutomationProperties.ExcludedWithChildren="True">
+                    <Image Source="{Binding HeroImage}" Aspect="AspectFit" AutomationId="OnboardingHero" />
+                </Border>
+                <VerticalStackLayout Spacing="12">
+                    <Label x:Name="Heading" Text="{Binding Title}" Style="{StaticResource Heading1}" HorizontalTextAlignment="Center"
+                           SemanticProperties.HeadingLevel="Level1" AutomationId="OnboardingTitle" />
+                    <Label Text="{Binding Body}" Style="{StaticResource BodyLabel}" HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                           AutomationId="OnboardingBody" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout x:Name="Footer" Grid.Row="2" Spacing="16">
+            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Dots}" Spacing="8" HorizontalOptions="Center"
+                                   SemanticProperties.Description="{Binding StepText}" AutomationId="OnboardingDots">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:OnboardingDot">
+                        <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4"
+                                 Color="{AppThemeBinding Light={StaticResource BorderStrongLight}, Dark={StaticResource BorderStrongDark}}">
+                            <BoxView.Triggers>
+                                <DataTrigger TargetType="BoxView" Binding="{Binding IsCurrent}" Value="True">
+                                    <Setter Property="WidthRequest" Value="24" />
+                                    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                                </DataTrigger>
+                            </BoxView.Triggers>
+                        </BoxView>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Text="Back" Style="{StaticResource SecondaryButton}"
+                        Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" AutomationId="OnboardingBack"
+                        SemanticProperties.Hint="Shows the previous step" />
+                <Button Grid.Column="{Binding NextColumn}" Grid.ColumnSpan="{Binding NextColumnSpan}" Text="{Binding NextText}"
+                        Command="{Binding NextCommand}" AutomationId="OnboardingNext" SemanticProperties.Hint="{Binding NextHint}" />
+            </Grid>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

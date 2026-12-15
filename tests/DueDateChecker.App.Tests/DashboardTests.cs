@@ -287,6 +287,72 @@ public sealed class DashboardTests : IDisposable
         public override DateTimeOffset GetUtcNow() => Now;
     }
 
+    // UX36 (decided 2026-12-14, option A): the loading row shows on the first load only; returning refreshes in place.
+    [Fact]
+    public async Task Loading_row_shows_on_the_first_load_only()
+    {
+        await SeedAsync();
+        var reads = new ReadOnlyRepository(_repository) { BlockReads = true };
+        var vm = Dashboard(reads);
+        Assert.False(vm.ShowLoading);
+        var load = vm.LoadCommand.ExecuteAsync(null);
+        await reads.ReadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.True(vm.ShowLoading);
+        reads.ReleaseRead.TrySetResult();
+        await load;
+        Assert.False(vm.ShowLoading);
+
+        var busy = new List<bool>();
+        var loading = new List<bool>();
+        var emptyOrSummaryChanged = false;
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(DashboardViewModel.IsBusy)) busy.Add(vm.IsBusy);
+            if (e.PropertyName == nameof(DashboardViewModel.ShowLoading)) loading.Add(vm.ShowLoading);
+            if (e.PropertyName == nameof(DashboardViewModel.IsEmpty) && vm.IsEmpty) emptyOrSummaryChanged = true;
+        };
+        await vm.LoadCommand.ExecuteAsync(null);
+        Assert.Equal(new[] { true, false }, busy);
+        Assert.DoesNotContain(true, loading);
+        Assert.False(emptyOrSummaryChanged, "a refresh with dues never shows the empty state");
+    }
+
+    [Fact]
+    public async Task Empty_state_stays_in_place_while_refreshing()
+    {
+        var reads = new ReadOnlyRepository(_repository) { BlockReads = true };
+        var vm = Dashboard(reads);
+        var first = vm.LoadCommand.ExecuteAsync(null);
+        await reads.ReadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.False(vm.IsEmpty);
+        reads.ReleaseRead.TrySetResult();
+        await first;
+        Assert.True(vm.IsEmpty);
+        var hidden = false;
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(DashboardViewModel.IsEmpty) && !vm.IsEmpty) hidden = true; };
+        await vm.LoadCommand.ExecuteAsync(null);
+        Assert.False(hidden, "the first-run card does not blink on a refresh");
+        Assert.True(vm.IsEmpty);
+    }
+
+    [Fact]
+    public async Task Retry_after_a_failed_first_load_shows_the_loading_row_again()
+    {
+        await SeedAsync();
+        var reads = new ReadOnlyRepository(_repository) { FailReads = true };
+        var vm = Dashboard(reads);
+        await vm.LoadCommand.ExecuteAsync(null);
+        Assert.True(vm.HasError);
+        Assert.False(vm.ShowLoading);
+        var loading = new List<bool>();
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(DashboardViewModel.ShowLoading)) loading.Add(vm.ShowLoading); };
+        reads.FailReads = false;
+        await vm.LoadCommand.ExecuteAsync(null);
+        Assert.Contains(true, loading);
+        Assert.False(vm.ShowLoading);
+        Assert.True(vm.HasLoaded);
+    }
+
     private sealed class ReadOnlyRepository(IDueRepository inner) : IDueRepository
     {
         public bool FailReads { get; set; }

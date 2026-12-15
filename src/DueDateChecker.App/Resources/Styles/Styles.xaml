@@ -34,7 +34,8 @@
         <Setter Property="LineHeight" Value="1.5" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
     </Style>
-    <Style TargetType="Label" BasedOn="{StaticResource BodyLabel}">
+    <!-- ApplyToDerivedTypes: AmountLabel (DG3) is a Label and takes the same default text style. -->
+    <Style TargetType="Label" BasedOn="{StaticResource BodyLabel}" ApplyToDerivedTypes="True">
     </Style>
     <Style TargetType="Label" x:Key="Heading1" BasedOn="{StaticResource BodyLabel}">
         <Setter Property="FontFamily" Value="JakartaBold" />
@@ -305,7 +306,12 @@
         <Setter Property="StrokeShape" Value="RoundRectangle 12" />
         <Setter Property="Padding" Value="12" />
     </Style>
-    <Style TargetType="Border" x:Key="SettingsRow" BasedOn="{StaticResource SurfaceCard}">
+    <!-- UX38 (decided 2026-12-14, option A): a card that opens something gets the stronger edge;
+         information-only cards keep Border. -->
+    <Style TargetType="Border" x:Key="TappableCard" BasedOn="{StaticResource SurfaceCard}">
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderStrongLight}, Dark={StaticResource BorderStrongDark}}" />
+    </Style>
+    <Style TargetType="Border" x:Key="SettingsRow" BasedOn="{StaticResource TappableCard}">
         <Setter Property="Padding" Value="14" />
         <Setter Property="MinimumHeightRequest" Value="58" />
     </Style>
@@ -316,10 +322,10 @@
         <Setter Property="StrokeShape" Value="RoundRectangle 10" />
         <Setter Property="Padding" Value="3" />
     </Style>
-    <Style TargetType="Border" x:Key="CounterCard" BasedOn="{StaticResource SurfaceCard}">
+    <Style TargetType="Border" x:Key="CounterCard" BasedOn="{StaticResource TappableCard}">
         <Setter Property="StrokeShape" Value="RoundRectangle 11" />
         <Setter Property="Padding" Value="5,8" />
-        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
     </Style>
     <!-- UX10: an invisible native button over a CounterCard. It supplies the tap, focus and "button" role;
          the card underneath supplies the look. -->
@@ -329,19 +335,35 @@
         <Setter Property="BorderWidth" Value="0" />
         <Setter Property="CornerRadius" Value="11" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
         <Setter Property="MinimumWidthRequest" Value="0" />
     </Style>
     <!-- Prototype alignment: a transparent native Button laid over a drawn icon or card, so screen readers
-         announce a button while the drawing underneath stays decorative (same idea as CounterButton). -->
+         announce a button while the drawing underneath stays decorative (same idea as CounterButton).
+         UX56 (2026-12-14): 48 dp minimum. UX37 (2026-12-14): it tints what it covers while pressed. -->
     <Style TargetType="Button" x:Key="OverlayButton">
         <Setter Property="Text" Value="" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="BorderWidth" Value="0" />
         <Setter Property="CornerRadius" Value="12" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="MinimumHeightRequest" Value="44" />
-        <Setter Property="MinimumWidthRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+        <Setter Property="MinimumWidthRequest" Value="48" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PressedTintLight}, Dark={StaticResource PressedTintDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="PointerOver" />
+                    <VisualState x:Name="Focused" />
+                    <VisualState x:Name="Disabled" />
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
     </Style>
     <Style TargetType="Button" x:Key="FilterChip" BasedOn="{StaticResource SecondaryButton}">
         <Setter Property="FontFamily" Value="JakartaMedium" />
@@ -349,7 +371,7 @@
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
         <Setter Property="CornerRadius" Value="9" />
         <Setter Property="Padding" Value="11,8" />
-        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
         <Setter Property="MinimumWidthRequest" Value="0" />
     </Style>
     <Style TargetType="Button" x:Key="FilterChipSelected" BasedOn="{StaticResource FilterChip}">
@@ -377,7 +399,17 @@
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="MinimumWidthRequest" Value="0" />
-        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+    </Style>
+    <!-- UX02 Dues "Show earlier paid dues" row, moved from local values so GlyphButton can carry it (UX42). -->
+    <Style TargetType="Button" x:Key="FoldButton" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceMutedLight}, Dark={StaticResource SurfaceMutedDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
     </Style>
     <Style TargetType="Button" x:Key="SegmentButton" BasedOn="{StaticResource SecondaryButton}">
         <Setter Property="BackgroundColor" Value="Transparent" />

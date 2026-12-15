@@ -22,6 +22,8 @@ On 2026-11-16, [012: Two reminder channels, overdue reminders by date, and a wai
 
 On 2026-11-18, [013: Automatic release on every merge to main](013-automatic-release.md) records the user's choice of automatic, immediately published releases and the version, build-number and pull-request gate details. The user decided the trigger and publication; the other details are marked as not separately approved. The number is new.
 
+On 2026-12-15, [014: Update check against GitHub Releases](014-update-check.md) records the user's acceptance of the recommended choices for an in-app update check: a daily check of the public latest-release API, on by default; a Settings card and a dismissible Dues banner; and Get update opening the release page. The reasons are Claude's, accepted without additions. The number is new.
+
 ## Recording a decision
 
 Create an ADR for a significant architecture choice or change, using `NNN-short-title.md`. Check the historical number references before assigning an ID; reconcile them explicitly rather than silently reusing them.

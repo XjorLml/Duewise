@@ -38,6 +38,13 @@ public static class MauiProgram
 #endif
 
 		var databasePath = Path.Combine(FileSystem.AppDataDirectory, "dues.db");
+		// specs/f06-onboarding OB06: read before anything opens SQLite. An existing database means an upgrade,
+		// which never sees the first-run introduction.
+		var existingInstall = File.Exists(databasePath);
+		builder.Services.AddSingleton<IOnboardingStorage, MauiOnboardingStorage>();
+		builder.Services.AddSingleton(services => new OnboardingState(services.GetRequiredService<IOnboardingStorage>(), existingInstall));
+		builder.Services.AddTransient<OnboardingViewModel>();
+		builder.Services.AddTransient<OnboardingPage>();
 		builder.Services.AddSingleton<IAppPreferencesStorage, MauiAppPreferencesStorage>();
 		builder.Services.AddSingleton<AppPreferencesService>();
 		builder.Services.AddTransient<SettingsViewModel>();
@@ -62,6 +69,11 @@ public static class MauiProgram
         builder.Services.AddTransient<ReminderSettingsPage>();
 		builder.Services.AddSingleton<DatabaseDispatcher>();
 		builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
+		// specs/update-check: the app's only network use, kept apart from dues, reminders and preferences.
+		builder.Services.AddSingleton<IUpdateStateStorage, MauiUpdateStateStorage>();
+		builder.Services.AddSingleton(services => new UpdateCheckService(new HttpClient(),
+			services.GetRequiredService<IUpdateStateStorage>(), services.GetRequiredService<TimeProvider>(), AppInfo.Current.VersionString));
+		builder.Services.AddSingleton<UpdateViewModel>();
 		builder.Services.AddTransient<DuesListViewModel>();
 		builder.Services.AddTransient<DueEditViewModel>();
 		builder.Services.AddTransient<DueDetailViewModel>();
@@ -114,6 +126,14 @@ public static class MauiProgram
 					handler.PlatformView.InputType = Android.Text.InputTypes.ClassNumber | Android.Text.InputTypes.NumberFlagDecimal;
 			});
 		}
+
+		// DG3 (specs/distinctive-design): amounts always use tabular figures, so digits line up and a
+		// total keeps its width when it changes. Plus Jakarta Sans includes the "tnum" feature.
+		Microsoft.Maui.Handlers.LabelHandler.Mapper.AppendToMapping("DuewiseTabularAmount", (handler, view) =>
+		{
+			if (view is Pages.AmountLabel)
+				handler.PlatformView.FontFeatureSettings = "tnum";
+		});
 #endif
 	}
 }

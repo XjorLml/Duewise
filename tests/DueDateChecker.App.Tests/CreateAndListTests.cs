@@ -93,8 +93,10 @@ public sealed class CreateAndListTests : IDisposable
     [Theory]
     [InlineData("")]
     [InlineData("-1")]
-    [InlineData("1,000")]
-    [InlineData("₱10")]
+    // "1,000" and "₱10" are accepted since UX57 (2026-12-14); ambiguous grouping and a trailing or unspaced code are not.
+    [InlineData("1,00")]
+    [InlineData("10₱")]
+    [InlineData("PHP10")]
     [InlineData("1e3")]
     [InlineData("abc")]
     [InlineData("92233720368547758.08")]
@@ -128,7 +130,7 @@ public sealed class CreateAndListTests : IDisposable
     {
         var editor = NewEditor();
         editor.Title = "   ";
-        editor.AmountText = "1,000";
+        editor.AmountText = "1,00";
         editor.SelectedDate = null;
         editor.Notes = "  keep this note  ";
         editor.ValidateTitle();
@@ -138,7 +140,7 @@ public sealed class CreateAndListTests : IDisposable
         Assert.True(editor.HasAmountError);
         Assert.True(editor.HasDateError);
         Assert.Equal("   ", editor.Title);
-        Assert.Equal("1,000", editor.AmountText);
+        Assert.Equal("1,00", editor.AmountText);
         Assert.Equal("  keep this note  ", editor.Notes);
         Assert.False(File.Exists(_path));
 

@@ -5,8 +5,9 @@ namespace DueDateChecker.App.Pages;
 /// <summary>
 /// An in-page outline glyph from the live prototype's icon set (prototypes/design-exploration/app.js),
 /// drawn as a vector path so it takes any theme colour without per-theme image files. 24-unit
-/// geometry, 1.8 stroke, round caps and joins (DESIGN §6). Decorative: the control that hosts it
-/// carries the accessible name.
+/// geometry, round caps and joins, and a stroke that stays 2 dp at every <see cref="Size"/>
+/// (DESIGN §6; UX42 option A, 2026-12-14). Decorative: the control that hosts it carries the
+/// accessible name.
 /// </summary>
 public sealed class Glyph : ContentView
 {
@@ -17,7 +18,11 @@ public sealed class Glyph : ContentView
         ["back"] = "M14 6L8 12L14 18",
         ["next"] = "M9 6L15 12L9 18",
         ["arrow"] = "M5 12H19M14 7L19 12L14 17",
-        ["check"] = "M5 12L9 16L19 6",
+        ["check"] = "M20 6L9 17L4 12",
+        // Status marks (asset refresh, UX42): drawn instead of the typed ✓ ! ● ○, which the app font lacks or draws unevenly.
+        ["alert"] = "M12 5V14M11.5 19A0.5 0.5 0 1 0 12.5 19A0.5 0.5 0 1 0 11.5 19Z",
+        ["dot"] = "M7 12A5 5 0 1 0 17 12A5 5 0 1 0 7 12Z",
+        ["ring"] = "M7 12A5 5 0 1 0 17 12A5 5 0 1 0 7 12Z",
         ["edit"] = "M15 5L19 9M4 20L9 19L21 7A2.8 2.8 0 0 0 17 3L5 15Z",
         ["trash"] = "M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17",
         ["repeat"] = "M17 2L21 6L17 10M3 11V8A2 2 0 0 1 5 6H21M7 22L3 18L7 14M21 13V16A2 2 0 0 1 19 18H3",
@@ -46,20 +51,26 @@ public sealed class Glyph : ContentView
         ["other"] = "M9 4H15A5 5 0 0 1 20 9V15A5 5 0 0 1 15 20H9A5 5 0 0 1 4 15V9A5 5 0 0 1 9 4ZM8 12H16M12 8V16",
     };
 
+    /// <summary>Glyphs drawn filled as well as stroked.</summary>
+    private static readonly HashSet<string> Filled = new(StringComparer.Ordinal) { "dot" };
+
+    /// <summary>The stroke every glyph keeps on screen, in dp.</summary>
+    public const double StrokeDp = 2;
+
     private static readonly PathGeometryConverter Converter = new();
 
     public static readonly BindableProperty KindProperty = BindableProperty.Create(
         nameof(Kind), typeof(string), typeof(Glyph), "", propertyChanged: (view, _, _) => ((Glyph)view).UpdateGeometry());
 
     public static readonly BindableProperty ColorProperty = BindableProperty.Create(
-        nameof(Color), typeof(Color), typeof(Glyph), Colors.Black, propertyChanged: (view, _, value) => ((Glyph)view)._path.Stroke = new SolidColorBrush((Color)value));
+        nameof(Color), typeof(Color), typeof(Glyph), Colors.Black, propertyChanged: (view, _, _) => ((Glyph)view).UpdateBrush());
 
     public static readonly BindableProperty SizeProperty = BindableProperty.Create(
         nameof(Size), typeof(double), typeof(Glyph), 24d, propertyChanged: (view, _, _) => ((Glyph)view).UpdateSize());
 
     private readonly Microsoft.Maui.Controls.Shapes.Path _path = new()
     {
-        StrokeThickness = 1.8,
+        StrokeThickness = StrokeDp,
         StrokeLineCap = PenLineCap.Round,
         StrokeLineJoin = PenLineJoin.Round,
         Aspect = Stretch.None,
@@ -96,6 +107,15 @@ public sealed class Glyph : ContentView
         if (!Paths.TryGetValue(Kind ?? "", out var data)) { _path.Data = null; return; }
         // A fresh geometry per glyph: shapes do not share Geometry instances.
         _path.Data = (Geometry)Converter.ConvertFromInvariantString(data)!;
+        UpdateBrush();
+    }
+
+    private void UpdateBrush()
+    {
+        var brush = new SolidColorBrush(Color);
+        _path.Stroke = brush;
+        // Fill is declared non-nullable, but null (no fill, the shape default) is what outline glyphs need.
+        _path.Fill = Filled.Contains(Kind ?? "") ? brush : null!;
     }
 
     private void UpdateSize()
@@ -103,5 +123,7 @@ public sealed class Glyph : ContentView
         WidthRequest = HeightRequest = Size;
         _path.WidthRequest = _path.HeightRequest = 24;
         _path.Scale = Size / 24d;
+        // The scale also thins the stroke, so widen it in path units to keep 2 dp on screen.
+        _path.StrokeThickness = Size > 0 ? StrokeDp * 24d / Size : StrokeDp;
     }
 }

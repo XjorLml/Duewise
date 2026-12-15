@@ -186,6 +186,8 @@ On a phone, preserve existing dues and use only uniquely named zero-amount task 
 
 Exercise month/Today/selection/empty-date/agenda/Add Cancel in Light/Dark at 100%/200% text; keep controls and bottom tabs reachable. Restore original theme/font/radio settings. Never log private counts/titles or capture a live global calendar; assert in memory. Date bounds/clock boundaries and controlled storage/navigation failures remain automated-only unless separately executed natively. Record artifact/source identity and the exact observed checks in STATUS/evidence. Full TalkBack/keyboard/switch/other-width and intended-key gates remain separate; release remains held.
 
+**Calendar rendering performance ([CP01–CP06](../../specs/calendar-performance/spec.md#change)).** CalendarTests cover the view-model side: an unchanged reload, a selection changing exactly two days, and the first-load-only loading row. The grid reuse itself exists only on a device. Install a **Release** build (a Debug build's speed is not evidence). Run `adb shell dumpsys gfxinfo com.lem.duedatechecker reset`, then switch Dues → Calendar ten times, tap five dates and move two months forward and back. Run `adb shell dumpsys gfxinfo com.lem.duedatechecker` and record the total frames, the janky-frame percentage and the 90th/95th percentile frame times. Compare against the previous Release build with the same steps and data, and record the user's own impression separately. Then confirm the selection fill, today outline, "N dues" counts, Light/Dark, a week-start change (the same date moves; `CalendarDay-yyyy-MM-dd` ids still resolve) and TalkBack day descriptions. Record build identity, device and observer in the evidence.
+
 ## F07 category verification
 
 Run Core [CategoryTests](../../tests/DueDateChecker.Core.Tests/CategoryTests.cs) for legacy schema-1 active/paid/deleted preservation, all category round trips, invalid domain/SQL values, corrupt-read rejection and controlled migration conflict with unchanged version/data. F05 subsequently advances current schema assertions to version 3; immutable category migration 002 remains unchanged. App [CategoryTests](../../tests/DueDateChecker.App.Tests/CategoryTests.cs) cover native-independent draft/default/required-selection rules, Save/failure/retry/delete, saved labels on every projection, title AND status AND category, global-summary independence, stable collections, clear/session reset and category edits refreshing Dashboard/Calendar. Run Core/App sequentially, then Android Release build.
@@ -229,6 +231,48 @@ Use the [scenarios](../../specs/ux-improvements-3/spec.md#acceptance-scenarios),
 5. Check "Before payday" on the Dashboard against the temporary dues, and change the paydays in Settings.
 6. Save a repeating bill with "Amount changes each month" and no amount, then mark it paid and check that the next one shows "Amount needed".
 7. Check dark mode and 200% text, then remove the temporary dues and restore the reminder settings.
+
+## Update check verification (UC01–UC10)
+
+Use the [scenarios](../../specs/update-check/spec.md#acceptance-scenarios), the [PRD rule](../PRD.md#update-check-2026-12-15), the [SDD contract](../SDD.md#update-check-contract) and [ADR 014](../adr/014-update-check.md).
+
+**Automated tests**, with no network access:
+- Core [UpdateCheckTests](../../tests/DueDateChecker.Core.Tests/UpdateCheckTests.cs) cover version parsing and comparison, reading a reply, and refusing drafts, prereleases, bad tags and foreign pages. They also cover the trusted-page rules and the 24-hour and banner rules.
+- App [UpdateCheckTests](../../tests/DueDateChecker.App.Tests/UpdateCheckTests.cs) drive the service and view model through a stub `HttpMessageHandler` covering every reply and failure listed in the [plan](../../specs/update-check/plan.md#tests).
+- Run an Android Release build to compile the XAML and the trimmed JSON reading.
+
+**On the emulator or phone**, with network access:
+1. Install a release APK older than the latest release, signed with the release key. A Debug build reports `1.0` and only tests UC09.
+2. Open the app. Within a few seconds Dues shows "Duewise X.Y.Z is available"; Settings shows the same with Get update (UC01).
+3. Tap Get update on both pages. The browser opens `https://github.com/XjorLml/Duewise/releases/tag/vX.Y.Z` (UC02).
+4. Tap Not now. The banner goes and stays gone after leaving and resuming the app; Settings still offers the version (UC04).
+5. Turn off "Check for updates automatically". The banner stays hidden. Tap Check now: the status updates (UC07).
+6. In airplane mode, tap Check now and see "Couldn't check for updates. Try again later.". Then add, edit, pay and delete a temporary due, and confirm nothing else reports an error (UC05, R07).
+7. Install the latest release over it. Settings says "Up to date. Last checked … Manila" after the next check or Check now (UC03).
+8. Check both themes and 200% text for the card and the banner. With TalkBack, find the banner's heading and both buttons. Remove the temporary due.
+
+The 24-hour limit (UC06) is covered by the automated tests; it is not practical to observe on a device without changing the clock.
+
+## F06 onboarding verification (OB01–OB09)
+
+Use the [scenarios](../../specs/f06-onboarding/spec.md#acceptance-scenarios), the [PRD rule](../PRD.md#f06-onboarding-2026-12-15) and the [SDD contract](../SDD.md#f06-onboarding-contract).
+
+**Automated tests:** App [OnboardingTests](../../tests/DueDateChecker.App.Tests/OnboardingTests.cs) cover the flag decisions (fresh, pending, upgrade, seen, unreadable, failed write), step movement, finishing once, and the F05 wording of the reminder step. Run an Android Release build to compile the XAML and the startup wiring.
+
+**On the emulator or phone:**
+1. Uninstall, or clear the app's data, then install and open. The introduction shows "Step 1 of 4" with Skip and Next and no Back (OB01).
+2. Tap Next, then Back, then swipe left and right. On step 2 use system Back. On step 1, system Back leaves the app (OB02). Reopen it: step 1 shows again (OB05).
+3. Go to step 4. Skip is gone, the button reads Get started, and swiping left does nothing. Tap Get started: Dues opens with the bottom bar. Close and reopen, resume, and switch the theme. The introduction does not return (OB03).
+4. Check that no permission dialog appeared at any point, and that Settings → Reminders reads Off (OB04).
+5. Clear data again and tap Skip on step 1: Dues opens, and the introduction stays gone after relaunch (OB03).
+6. With dues saved, install a newer build over the existing install. Dues opens directly, with dues, preferences and the reminder state unchanged (OB06).
+7. Check both themes, 200 % text (the copy scrolls and the buttons stay visible) and TalkBack. The heading is announced on each step, and the dots read "Step n of 4" (OB08).
+
+OB09 (storage failures) is covered by the automated tests only.
+
+**Prototype:** `node prototypes/design-exploration/tests/browser-check.cjs --onboarding` (set `EDGE_PATH` to a Chromium browser) steps through the introduction over the live phone. It runs in light and dark at 390 and 320 px and checks the pictures, focus, dots, Skip, Back, Get started and the `#a/onboarding` link. It is part of the full suite too. A prototype pass is not device evidence.
+
+On the phone, also check that the hero pictures are sharp enough at the device's density and that the light panel looks right in dark theme (OD9).
 
 ## UX Wave 3 verification: export and import (UX05)
 

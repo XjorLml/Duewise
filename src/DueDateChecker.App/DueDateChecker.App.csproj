@@ -26,8 +26,12 @@
 
 	<ItemGroup>
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#253C20" />
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#253C20" BaseSize="128,128" />
+		<!-- Light splash: the ink tile on the light background. Dark: values-night maui_splash_color and
+		     drawable-night(-v31)/maui_splash_image under Platforms/Android/Resources (specs/asset-refresh). -->
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#F8F9F5" BaseSize="128,128" />
 		<MauiImage Include="Resources\Images\*" />
+		<!-- specs/f06-onboarding: 768×576 raster heroes drawn at 384×288 dp, so density variants are scaled from that base. -->
+		<MauiImage Update="Resources\Images\onboarding_step_*.png" BaseSize="384,288" />
 		<MauiFont Include="Resources\Fonts\PlusJakartaSans-*.ttf" />
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>

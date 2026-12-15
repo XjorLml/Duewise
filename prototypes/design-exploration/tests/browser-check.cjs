@@ -9,7 +9,7 @@ let server,browser,ws;
 async function run(){
   const executable=process.env.EDGE_PATH||['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Google/Chrome/Application/chrome.exe'].find(p=>fs.existsSync(p));
   assert.ok(executable,'Set EDGE_PATH to an installed Chromium browser.');fs.mkdirSync(qa,{recursive:true});
-  const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.md':'text/plain'};
+  const mime={'.png':'image/png','.html':'text/html','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.md':'text/plain'};
   server=http.createServer((req,res)=>{let file;try{file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));}catch{res.writeHead(400).end();return;}if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end();return;}res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'}).end(data);});});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const url=`http://127.0.0.1:${server.address().port}/prototypes/design-exploration/index.html`;
@@ -33,16 +33,33 @@ async function run(){
   const shot=async name=>{await evaluate('document.fonts.ready');const image=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});fs.writeFileSync(path.join(qa,name+'.png'),Buffer.from(image.data,'base64'));};
   const noOverflow=async label=>{const result=await evaluate("({body:document.documentElement.scrollWidth>innerWidth+1,app:!document.querySelector('#explore-view').hidden&&document.querySelector('#app-body').scrollWidth>document.querySelector('#app-body').clientWidth+1})");assert.deepEqual(result,{body:false,app:false},'Overflow '+label+' '+JSON.stringify(result));};
   await send('Runtime.enable');await send('Page.enable');await send('Page.navigate',{url});
-  const decisionsOnly=process.argv.includes('--decisions'),notificationsOnly=process.argv.includes('--notifications');
+  const decisionsOnly=process.argv.includes('--decisions'),notificationsOnly=process.argv.includes('--notifications'),glassOnly=process.argv.includes('--glass-nav'),navTabsOnly=process.argv.includes('--nav-tabs'),brandOnly=process.argv.includes('--brand'),onboardingOnly=process.argv.includes('--onboarding');
+  // The flows below check today's Focus bottom bar; the glass proposal (specs/glass-nav-transitions)
+  // and the selected-tab proposal (specs/nav-selected-state) are the live phone's default previews,
+  // so pin the stored style to today's bar, lime marker and icons before they run.
+  await waitFor("document.readyState==='complete'");
+  await evaluate("localStorage.setItem('duewise.glass-nav.v1',JSON.stringify({style:'bar'}));localStorage.setItem('duewise.nav-tabs.v1',JSON.stringify({tab:'lime',icons:'today'}))");await reloadAndWait("typeof GlassNav==='object'&&typeof NavTabs==='object'");
+  // DG5 brand and status marks (specs/distinctive-design); `--brand` runs only this flow.
+  if(brandOnly){await require('./brand-marks-browser-flows.cjs')({evaluate,waitFor,click,page,dims,shot,noOverflow,delay});assert.deepEqual(errors,[],'Browser runtime errors');return;}
+  // F06 onboarding (specs/f06-onboarding); `--onboarding` runs only this flow.
+  if(onboardingOnly){await require('./onboarding-browser-flows.cjs')({url,send,evaluate,waitFor,click,page,dims,shot,noOverflow,delay});assert.deepEqual(errors,[],'Browser runtime errors');return;}
+  if(navTabsOnly){await require('./nav-tabs-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,page,dims,shot,noOverflow,delay});assert.deepEqual(errors,[],'Browser runtime errors');return;}
+  if(glassOnly){await require('./glass-nav-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,page,dims,shot,noOverflow,delay});assert.deepEqual(errors,[],'Browser runtime errors');return;}
   if(!decisionsOnly&&!notificationsOnly&&!process.argv.includes('--essential')){
     await require('./ph-browser-flows.cjs')({fs,path,folder,qa,url,send,evaluate,waitFor,reloadAndWait,click,input,page,dims,shot,noOverflow,delay,pathToFileURL});
     await require('./interaction-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,input,page,dims,shot,noOverflow,delay});
   }
+  if(!decisionsOnly&&!notificationsOnly)await require('./brand-marks-browser-flows.cjs')({evaluate,waitFor,click,page,dims,shot,noOverflow,delay});
+  if(!decisionsOnly&&!notificationsOnly)await require('./onboarding-browser-flows.cjs')({url,send,evaluate,waitFor,click,page,dims,shot,noOverflow,delay});
   if(!decisionsOnly&&!notificationsOnly)await require('./essential-browser-flows.cjs')({send,evaluate,waitFor,click,input,page,dims,shot,noOverflow,delay});
   // UX decision lab (specs/ux-improvements); `--decisions` runs only this flow.
   if(!notificationsOnly)await require('./decision-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,dims,shot,delay});
   // Notification lab (specs/notification-lab); `--notifications` runs only this flow.
   if(!decisionsOnly)await require('./notification-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,dims,shot,delay});
+  // Glass bar and transitions proposal (specs/glass-nav-transitions); `--glass-nav` runs only this flow.
+  if(!decisionsOnly&&!notificationsOnly)await require('./glass-nav-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,page,dims,shot,noOverflow,delay});
+  // Selected-tab and icon proposal (specs/nav-selected-state); `--nav-tabs` runs only this flow.
+  if(!decisionsOnly&&!notificationsOnly)await require('./nav-tabs-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,page,dims,shot,noOverflow,delay});
   assert.deepEqual(errors,[],'Browser runtime errors');
 
 }

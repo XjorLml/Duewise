@@ -78,6 +78,8 @@ public sealed class PrototypeAlignmentTests : IDisposable
         await editor.SaveCommand.ExecuteAsync(null);
         Assert.True(editor.HasCompleted);
         Assert.False(editor.HasChanges); // saved: nothing to discard
+        Assert.Equal("Go back", editor.SaveLabel);
+        Assert.Equal("", editor.SaveGlyph); // UX42: no drawn check on "Go back"
 
         var missing = NewEditor();
         missing.PrepareForEdit(Guid.NewGuid().ToString());
@@ -106,7 +108,9 @@ public sealed class PrototypeAlignmentTests : IDisposable
         Assert.Equal("Optional", editor.NotesSummary);
         editor.Notes = "Account 42";
         Assert.Equal("Notes added", editor.NotesSummary);
-        Assert.Equal("✓  Save", editor.SaveLabel);
+        // UX42 (2026-12-14): the check is drawn by GlyphButton, not typed into the text.
+        Assert.Equal("Save", editor.SaveLabel);
+        Assert.Equal("check", editor.SaveGlyph);
 
         editor.SelectedCategory = DueCategory.Task;
         editor.AmountText = "";

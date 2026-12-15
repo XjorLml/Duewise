@@ -48,12 +48,15 @@ public partial class CalendarViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanNavigate))]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     [NotifyPropertyChangedFor(nameof(IsDayEmpty))]
+    [NotifyPropertyChangedFor(nameof(ShowLoading))]
     [NotifyCanExecuteChangedFor(nameof(LoadCommand))]
     private bool _isBusy;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     [NotifyPropertyChangedFor(nameof(IsDayEmpty))]
+    [NotifyPropertyChangedFor(nameof(ShowLoading))]
+    [NotifyPropertyChangedFor(nameof(HeadingFactText))]
     private bool _hasLoaded;
 
     [ObservableProperty]
@@ -74,10 +77,20 @@ public partial class CalendarViewModel : ObservableObject
     public string MonthText => Month.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
     public string SelectedDateText => SelectedDate.ToString("dddd, dd MMM yyyy", CultureInfo.InvariantCulture);
     public string TodayDescription => $"Return to today, {Today.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)}, Asia/Manila";
+    /// <summary>DG1 (specs/distinctive-design, option A): the plain "Calendar" title's live fact, the viewed month
+    /// and its unpaid dues.</summary>
+    public string HeadingFactText => HasLoaded
+        ? $"{MonthText} · {_dues.Count(due => due.DueDate.Year == Month.Year && due.DueDate.Month == Month.Month && !due.IsPaid).ToString(CultureInfo.InvariantCulture)} unpaid"
+        : MonthText;
+    /// <summary>DG1: an empty day states the fact ("Nothing due on 16 Dec") instead of a tagline.</summary>
+    public string DayEmptyText => $"Nothing due on {SelectedDate.ToString("d MMM", CultureInfo.InvariantCulture)}";
     public string AgendaSummary => $"{Agenda.Count} saved {(Agenda.Count == 1 ? "due" : "dues")}";
     public bool CanGoPrevious => Month > DateOnly.MinValue;
     public bool CanGoNext => Month < new DateOnly(9999, 12, 1);
     public bool CanNavigate => IsReady && !IsBusy;
+    /// <summary>CP05 (specs/calendar-performance), within CA04's "first loading": the loading row shows only until
+    /// the first successful load. Later reloads (CA06, every tab switch) keep the grid and agenda on screen.</summary>
+    public bool ShowLoading => IsBusy && !HasLoaded;
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
     public bool IsEmpty => HasLoaded && _dues.Count == 0 && !IsBusy && !HasError;
     public bool IsDayEmpty => HasLoaded && _dues.Count > 0 && Agenda.Count == 0 && !IsBusy && !HasError;
@@ -155,13 +168,16 @@ public partial class CalendarViewModel : ObservableObject
         var counts = _dues.GroupBy(due => due.DueDate).ToDictionary(group => group.Key, group => group.Count());
         var offset = ((int)Month.DayOfWeek + (WeekStart == WeekStartPreference.Monday ? 6 : 0)) % 7;
         var length = DateTime.DaysInMonth(Month.Year, Month.Month);
-        Days = Array.AsReadOnly(Enumerable.Range(0, 42).Select(index =>
+        var days = Enumerable.Range(0, 42).Select(index =>
         {
             var day = index - offset + 1;
             if (day < 1 || day > length) return new CalendarDay(null, 0, false, false);
             var date = new DateOnly(Month.Year, Month.Month, day);
             return new CalendarDay(date, counts.GetValueOrDefault(date), date == SelectedDate, date == Today);
-        }).ToArray());
+        }).ToArray();
+        // CP02: announce Days only when a day differs, so an unchanged reload (every Calendar visit) redraws nothing.
+        var daysChanged = !Days.SequenceEqual(days);
+        if (daysChanged) Days = Array.AsReadOnly(days);
         // Retain the CollectionView/header instance when selecting an empty day.
         var matching = _dues.Where(due => due.DueDate == SelectedDate)
             .Select(due => new DashboardItem(due, DueStatusCalculator.Calculate(due, Today)!.Value)).ToArray();
@@ -171,8 +187,9 @@ public partial class CalendarViewModel : ObservableObject
             else if (_agenda[index] != matching[index]) _agenda[index] = matching[index];
         }
         while (_agenda.Count > matching.Length) _agenda.RemoveAt(_agenda.Count - 1);
-        foreach (var property in new[] { nameof(Today), nameof(TodayDescription), nameof(Month), nameof(MonthText),
-            nameof(SelectedDate), nameof(SelectedDateText), nameof(Days), nameof(AgendaSummary),
+        if (daysChanged) OnPropertyChanged(nameof(Days));
+        foreach (var property in new[] { nameof(Today), nameof(TodayDescription), nameof(Month), nameof(MonthText), nameof(HeadingFactText), nameof(DayEmptyText),
+            nameof(SelectedDate), nameof(SelectedDateText), nameof(AgendaSummary),
             nameof(IsEmpty), nameof(IsDayEmpty), nameof(CanGoPrevious), nameof(CanGoNext),
             nameof(WeekStart), nameof(Weekdays), nameof(WeekStartDescription) })
             OnPropertyChanged(property);

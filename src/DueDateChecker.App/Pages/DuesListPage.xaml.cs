@@ -5,13 +5,15 @@ namespace DueDateChecker.App.Pages;
 public partial class DuesListPage : ContentPage
 {
     private readonly DuesListViewModel _viewModel;
+    private readonly UpdateViewModel _updates;
     private Task? _refreshTask;
     private bool _navigating;
 
-    public DuesListPage(DuesListViewModel viewModel)
+    public DuesListPage(DuesListViewModel viewModel, UpdateViewModel updates)
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
+        UpdateBanner.BindingContext = _updates = updates;
         PageLayout.Connect(this, PageContent, heading: Heading, scrollsInside: true);
         Appearing += async (_, _) => await RefreshAsync();
         _viewModel.PropertyChanged += (_, args) =>
@@ -45,6 +47,9 @@ public partial class DuesListPage : ContentPage
             SemanticProperties.SetDescription(button, $"{button.Text} saved dues, {(selected ? "selected" : "not selected")} filter");
         }
     }
+
+    // specs/update-check UC02. A failure to open shows on Settings' App updates card.
+    private async void OnGetUpdateClicked(object? sender, EventArgs e) => await ReleasePageLauncher.OpenAsync(_updates);
 
     private async void OnRemindersClicked(object? sender, EventArgs e)
         => await OpenPageAsync(nameof(ReminderSettingsPage));

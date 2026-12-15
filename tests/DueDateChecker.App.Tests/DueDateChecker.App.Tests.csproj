@@ -24,6 +24,8 @@
     <Compile Include="../../src/DueDateChecker.App/Services/IDueFileService.cs" Link="App/IDueFileService.cs" />
     <Compile Include="../../src/DueDateChecker.App/Services/IMessageHost.cs" Link="App/IMessageHost.cs" />
     <Compile Include="../../src/DueDateChecker.App/Services/DeletionUndo.cs" Link="App/DeletionUndo.cs" />
+    <Compile Include="../../src/DueDateChecker.App/Services/UpdateCheckService.cs" Link="App/UpdateCheckService.cs" />
+    <Compile Include="../../src/DueDateChecker.App/Services/OnboardingState.cs" Link="App/OnboardingState.cs" />
     <Compile Include="../../src/DueDateChecker.App/ViewModels/*.cs" Link="App/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

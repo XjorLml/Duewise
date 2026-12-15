@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DueDateChecker.App.Services;
@@ -57,7 +58,17 @@ public partial class DuesListViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     [NotifyPropertyChangedFor(nameof(IsAllFolded))]
     [NotifyPropertyChangedFor(nameof(IsNoMatches))]
+    [NotifyPropertyChangedFor(nameof(ShowLoading))]
     private bool _isBusy;
+
+    /// <summary>True after the first successful read; later reads refresh in place (UX36).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HeadingFactText))]
+    [NotifyPropertyChangedFor(nameof(ShowLoading))]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    [NotifyPropertyChangedFor(nameof(IsAllFolded))]
+    [NotifyPropertyChangedFor(nameof(IsNoMatches))]
+    private bool _hasLoaded;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
@@ -71,6 +82,7 @@ public partial class DuesListViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(EarlierPaidText))]
     [NotifyPropertyChangedFor(nameof(EarlierPaidDescription))]
     [NotifyPropertyChangedFor(nameof(EarlierPaidLabel))]
+    [NotifyPropertyChangedFor(nameof(EarlierPaidGlyph))]
     private bool _showEarlierPaid;
 
     [ObservableProperty]
@@ -78,6 +90,7 @@ public partial class DuesListViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(EarlierPaidText))]
     [NotifyPropertyChangedFor(nameof(EarlierPaidDescription))]
     [NotifyPropertyChangedFor(nameof(EarlierPaidLabel))]
+    [NotifyPropertyChangedFor(nameof(EarlierPaidGlyph))]
     private int _earlierPaidCount;
 
     [ObservableProperty]
@@ -85,20 +98,40 @@ public partial class DuesListViewModel : ObservableObject
     private int _matchCount;
 
     public bool CanAdd => IsReady && !IsBusy;
+    /// <summary>UX36 (decided 2026-12-14, option A): the loading row shows only before the first successful load
+    /// (and on Retry after a failed first load). Returning to the tab refreshes the list in place.</summary>
+    public bool ShowLoading => IsBusy && !HasLoaded;
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
     public bool HasFilters => !string.IsNullOrWhiteSpace(Query) || Filter != "All" || TypeFilter != AllTypes;
     /// <summary>No active dues at all (the first-run empty state).</summary>
-    public bool IsEmpty => IsReady && !IsBusy && !HasError && _all.Count == 0;
+    public bool IsEmpty => IsReady && !ShowLoading && !HasError && _all.Count == 0;
     /// <summary>Active dues exist, no search or filter is active, and all of them are folded earlier paid dues.</summary>
-    public bool IsAllFolded => IsReady && !IsBusy && !HasError && _all.Count > 0 && !HasFilters && _visible.Count == 0;
+    public bool IsAllFolded => IsReady && !ShowLoading && !HasError && _all.Count > 0 && !HasFilters && _visible.Count == 0;
     /// <summary>Active dues exist but none matches the search and filters.</summary>
-    public bool IsNoMatches => IsReady && !IsBusy && !HasError && _all.Count > 0 && HasFilters && MatchCount == 0;
+    public bool IsNoMatches => IsReady && !ShowLoading && !HasError && _all.Count > 0 && HasFilters && MatchCount == 0;
+    /// <summary>DG1 (specs/distinctive-design, option A): the plain "Dues" title's live fact, from every active due
+    /// whatever the filters: unpaid and overdue counts.</summary>
+    public string HeadingFactText
+    {
+        get
+        {
+            if (!HasLoaded) return "";
+            if (_all.Count == 0) return "No dues yet";
+            var unpaid = _all.Count(item => item.Status != DueStatus.Paid);
+            var overdue = _all.Count(item => item.Status == DueStatus.Overdue);
+            if (unpaid == 0) return "All paid";
+            var text = $"{unpaid.ToString(CultureInfo.InvariantCulture)} unpaid";
+            return overdue == 0 ? text : $"{text} · {overdue.ToString(CultureInfo.InvariantCulture)} overdue";
+        }
+    }
     public string MatchCountText => MatchCount == 1 ? "1 matching due" : $"{MatchCount} matching dues";
     public bool HasEarlierPaid => EarlierPaidCount > 0;
     public string EarlierPaidText => ShowEarlierPaid ? "Hide earlier paid dues"
         : EarlierPaidCount == 1 ? "Show 1 earlier paid due" : $"Show {EarlierPaidCount} earlier paid dues";
-    /// <summary>Button text: a chevron invites expanding; the expanded state reads as plain text.</summary>
-    public string EarlierPaidLabel => ShowEarlierPaid ? EarlierPaidText : $"{EarlierPaidText}  ›";
+    /// <summary>Button text. A drawn chevron (<see cref="EarlierPaidGlyph"/>) invites expanding.</summary>
+    public string EarlierPaidLabel => EarlierPaidText;
+    /// <summary>The <c>Glyph</c> drawn after the label (UX42): a chevron while folded, none once expanded.</summary>
+    public string EarlierPaidGlyph => ShowEarlierPaid ? "" : "next";
     private string PaidDuesPhrase => EarlierPaidCount == 1 ? "1 paid due" : $"{EarlierPaidCount} paid dues";
     public string EarlierPaidDescription => ShowEarlierPaid
         ? $"Hide {PaidDuesPhrase} dated before today"
@@ -147,6 +180,7 @@ public partial class DuesListViewModel : ObservableObject
             _all = dues.Select(due => DueListItem.Create(due, _today))
                 .OrderBy(item => item.Due.DueDate).ThenBy(item => item.Due.CreatedAt).ToArray();
             Apply();
+            HasLoaded = true;
         }
         catch (Exception)
         {
@@ -186,6 +220,7 @@ public partial class DuesListViewModel : ObservableObject
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(IsAllFolded));
         OnPropertyChanged(nameof(IsNoMatches));
+        OnPropertyChanged(nameof(HeadingFactText));
     }
 
     // Move, insert and remove in place, so the bound collection never resets.

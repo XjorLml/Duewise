@@ -1,6 +1,6 @@
 # Duewise — Product Design System
 
-**Version:** 2.4.0 · **Status:** Normative · **Platforms:** Android (v1) · **Baseline:** 2026-11-05 (Focus adoption; supersedes 1.0.0 indigo baseline of 2026-10-16)
+**Version:** 2.6.0 · **Status:** Normative · **Platforms:** Android (v1) · **Baseline:** 2026-11-05 (Focus adoption; supersedes 1.0.0 indigo baseline of 2026-10-16)
 
 All dimensions are logical **dp** (Android) unless marked `px` (asset pixels), `sp` (scalable type), or `ms`. At 1× density, 1 dp corresponds to one reference pixel. Never hardcode physical pixels for layouts. Token paths in prose use `colors.light.text`; generated implementation constants may use camelCase.
 
@@ -8,6 +8,8 @@ All dimensions are logical **dp** (Android) unless marked `px` (asset pixels), `
 
 | Version | Date | Change |
 |---|---|---|
+| 2.6.0 | 2026-12-15 | [Onboarding (as built, 2026-12-15)](#onboarding-as-built-2026-12-15): the F06 introduction is built natively. It has four steps on one page, 3D hero pictures on a light `hero` panel cut from the user's Gemini mockups ([OD9](../specs/f06-onboarding/spec.md#decisions)), a fixed brand and Skip bar, step dots in which the current dot is wider, and equal-width Back/Next. The copy is rewritten to describe shipped behavior. |
+| 2.5.0 | 2026-12-15 | [Distinctive design decisions (2026-12-15)](#distinctive-design-decisions-2026-12-15): plain root titles with live facts (DG1 A), coral as the due-date marker and smaller tabular centavos (DG3 A), the logo's dot as the due date (DG4 A1), and a plain prototype review page (DG2 A). |
 | 2.4.0 | 2026-11-16 | [UX review decisions (2026-11-16)](#ux-review-decisions-2026-11-16): Reminders gains a Sound & alert style card, an "Also when overdue" switch and corrected privacy text; Settings gains Paydays; the Dashboard headline becomes "Before payday"; the editor gains "Amount changes each month"; "Amount needed" joins "No amount". Behavior is owned by the [PRD](PRD.md#ux-review-decisions-2026-11-16). |
 | 2.3.0 | 2026-11-16 | [Twice-a-month repeat](#twice-a-month-repeat-2026-11-16): the editor's Repeat row adds "Twice a month" with First day / Second day pickers; rows, Details and spoken text name it. Behavior is owned by [PRD TM](PRD.md#twice-a-month-repeat-2026-11-16). |
 | 2.2.0 | 2026-11-07 | [Prototype alignment](#prototype-alignment-2026-11-07): every page takes the live prototype's look and layout (headers, rows, Dashboard sections, search on Dues, Calendar counts, Details, editor, Settings, Reminders); new prototype features stay deferred. |
@@ -20,7 +22,7 @@ All dimensions are logical **dp** (Android) unless marked `px` (asset pixels), `
 
 This document owns UI/UX standards, brand, tokens, components, interaction, accessibility, and theme behavior. The [PRD](PRD.md) owns approved product scope and business behavior; the [SDD](SDD.md) owns the .NET MAUI implementation. Design specifications are not evidence that the current app implements or passes them. See [STATUS](delivery/STATUS.md) for delivery evidence.
 
-The baseline below is the **Focus** system, the Minimal Fintech refinement from the HTML exploration, adopted on 2026-11-05 as the production visual and navigation system for the native Android app. The adoption changes look and navigation only; it adds no product features and replaces the 1.0.0 indigo baseline. The document still retains broader future concepts, and the previously listed ones remain outside approved scope: onboarding, categories, calendar/dashboard, timed/recurring items, reminders, notifications, widgets, export, sync, iOS, and settings concepts are authorized only where a scoped adaptation below (F01–F05, F07) says so. Their appearance here does not authorize implementation.
+The baseline below is the **Focus** system, the Minimal Fintech refinement from the HTML exploration, adopted on 2026-11-05 as the production visual and navigation system for the native Android app. The adoption changes look and navigation only; it adds no product features and replaces the 1.0.0 indigo baseline. The document still retains broader future concepts, and the previously listed ones remain outside approved scope: onboarding, categories, calendar/dashboard, timed/recurring items, reminders, notifications, widgets, export, sync, iOS, and settings concepts are authorized only where a scoped adaptation below (F01–F05, F07, and since 2026-12-15 the [F06 onboarding](#onboarding-as-built-2026-12-15) introduction) says so. Their appearance here does not authorize implementation.
 
 The subsequent 2026-10-17 request authorizes [dashboard/calendar mock previews](../specs/future-pages/spec.md#mock-acceptance-scenarios) only. They adapt §8 summary/filter and calendar/agenda layouts to native MAUI using read-only sample cards, a fixed sample date and Monday week start. Explicit preview labels and working navigation distinguish them from saved dues. Omit settings/FAB/mutation controls until those real actions ship; the mock does not approve future product rules or establish full accessibility acceptance.
 
@@ -48,6 +50,12 @@ HTML explorations under `prototypes/` are sample-data review artifacts. Browsing
 | 2026-11-06 | [UX decision lab](../prototypes/design-exploration/index.html#ux-decisions), in the same mockup ("UX decisions" tab) | Drawings of the native app as built next to each option for UX01–UX16, browser-local choices and notes, copy/export for the chat | Decision aid; choosing there records a browser preference only. Round 1 was decided from it on 2026-11-06 (see the [decision log](../specs/ux-improvements/spec.md#decision-log)). Drawings use the native light tokens, not the Focus HTML concept | [DL01–DL08](../specs/ux-improvements/spec.md#html-decision-lab), [evidence](../specs/ux-improvements/tasks.md#html-decision-lab--2026-11-06) |
 | 2026-11-07 | Round 2 of the same [UX decision lab](../prototypes/design-exploration/index.html#ux-decisions) | UX17–UX27 drawn against the app as built after Waves 1–5, in light theme except the UX25 theme options; round 1 kept as a decided record | Decision aid; no option chosen | [DL09–DL13](../specs/ux-improvements-2/spec.md#html-decision-lab), [evidence](../specs/ux-improvements-2/tasks.md#html-decision-lab--2026-11-07) |
 | 2026-11-07 | [Notification lab](../prototypes/design-exploration/index.html#notifications), in the same mockup ("Notifications" tab) | Each sample due's reminder the day before and on the day, on the shade and lock screen, in three privacy modes; a Mark as paid action with Undo | Decision aid; nothing chosen. Today's F05 generic text stays in force | [NL01–NL10](../specs/notification-lab/spec.md#acceptance-lab), [tasks](../specs/notification-lab/tasks.md) |
+| 2026-12-14 | [Glass tab bar and transitions](../prototypes/design-exploration/index.html#a/dashboard), in the same mockup ("Navigation style" control) | The same Focus bar as frosted glass floating over the content, a sliding active highlight, and iOS-style tab cross-slides and push/pop page transitions; from 2026-12-15 the same frosted pill also slides inside the phone's segmented switches (Calendar Month/Week, Settings Appearance and Start of week); today's bar kept for comparison | Proposal for review; nothing chosen. The native [bottom bar](#bottom-bar-with-add-action) is unchanged | [GN01–GN13](../specs/glass-nav-transitions/spec.md#acceptance-prototype), [tasks](../specs/glass-nav-transitions/tasks.md) |
+| 2026-12-14 | Round 4 of the same [UX decision lab](../prototypes/design-exploration/index.html#ux-decisions) | UX36–UX54 from the [craft review](delivery/UX-REVIEW-2026-12-14.md) drawn against the app as built, with actual-size close-ups in the app font for digits, icon lines, focus rings, radii and heading breaks | Proposal; none decided | [Spec](../specs/ux-improvements-4/spec.md), [DL14–DL18](../specs/ux-improvements-4/spec.md#html-decision-lab), [tasks](../specs/ux-improvements-4/tasks.md) |
+| 2026-12-14 | Round 5 of the same [UX decision lab](../prototypes/design-exploration/index.html#ux-decisions) (the default round) | The top five fixes from the [Laws of UX audit](delivery/UX-AUDIT-LAWS-2026-12-14.md). UX36–UX38 are shared with round 4. UX56 draws 44 versus 48 dp tap areas. UX57 has a "Try it" amount field for pasted values. The loading jump replays and the fixed row responds to press | All five recommended options (A) chosen 2026-12-14 ("implement all recommended options") and implemented the same day: `borderStrong` and `pressedTint` tokens (§3), `TappableCard` and `OverlayButton` (§13), and the code now meets the 48 dp [touch-target rule](#5-layout-and-spacing), which is unchanged. Not built for Android or checked on a phone yet | [DL19–DL23](../specs/ux-improvements-5/spec.md#html-decision-lab), [tasks](../specs/ux-improvements-5/tasks.md) |
+| 2026-12-14 | [Selected tab marker and icons](../prototypes/design-exploration/index.html#a/dashboard), in the same mockup ("Selected tab · proposal" panel under the phone) | Four ways to mark the current tab (today's lime tile, a filled icon with a bold caption, a soft tinted pill, a dot), in light and dark side by side. Also a Home/receipt/gear icon set with the first tab captioned Home. Captions stay on every option | Proposal; nothing chosen. Today's [bottom bar](#bottom-bar-with-add-action) stays in force. "Home" conflicts with Dues being the start tab (NQ3) | [NS01–NS08](../specs/nav-selected-state/spec.md#observable-acceptance-prototype), [tasks](../specs/nav-selected-state/tasks.md) |
+| 2026-12-15 | Round 6 of the same [UX decision lab](../prototypes/design-exploration/index.html#ux-decisions) (the default round) | DG1–DG4 from the [distinctive-design spec](../specs/distinctive-design/spec.md): plain titles with live facts, a coral due-date dot with smaller centavos, three logo concepts at 16–192 px in both themes, and a plain review page | Decision aid. **Decided 2026-12-15:** DG1 A, DG3 A, DG4 A1 and DG2 A, the recommended options, now [rules](#distinctive-design-decisions-2026-12-15) | [DG01, DG05](../specs/distinctive-design/spec.md#acceptance-scenarios) |
+| 2026-12-14 | Gemini concept images for the brand assets (user-supplied JPGs, kept outside the repository) | A refined calendar-check mark, launcher, monochrome, splash and dark-mode options, and status-mark concepts | Glyph-only dark option and a heavier check adopted and redrawn natively as SVG; status marks and notification icon drawn natively (UX42 A); skeletons not adopted | [AR01–AR07](../specs/asset-refresh/spec.md#acceptance-scenarios), [tasks](../specs/asset-refresh/tasks.md) |
 
 **Deviations from this baseline.** The exploration's [scope definitions](../prototypes/design-exploration/SYSTEM.md#calculation-and-scope-definitions) and [audit](../prototypes/design-exploration/AUDIT.md#scope-conflicts-resolved-for-this-artifact) list what differed from the 1.0.0 baseline and the PRD. At the 2026-11-05 adoption the following remained proposals (the [2026-11-07 prototype alignment](#prototype-alignment-2026-11-07) later adopted the lowercase in-app lockup and the remaining page layouts, but none of the features below): Dashboard-first entry (Dues remains the start tab), the accent serif, amount totals and charts, the weekly Calendar, repeat controls, multiple reminder offsets, quick-paid confirmation and the Philippine catalog. Each later adoption needs its own spec, PRD review for behavior changes and SDD review for navigation or data changes; the exploration itself does not authorize implementation. The explicit 2026-11-08 [Philippine preset adaptation](#philippine-preset-category-adaptation) supersedes the catalog deferral for presets only. Custom categories and billers/providers remain deferred. Other later approvals are owned by the PRD and their linked feature specs.
 
@@ -79,7 +87,7 @@ F01 adaptation, authorized 2026-10-18: [saved due details](../specs/f01-item-det
 
 The existing list/editor map semantic colors to `Resources/Styles/Colors.xaml`, and type/component roles to `Styles.xaml`. Four unmodified, licensed static Plus Jakarta Sans weights are bundled and registered locally. Duewise display/icon/splash branding retains the existing Android package/data identity.
 
-V1 keeps native Android controls/dialogs and a single-column form/card layout at every text scale. Margins follow §5; wide views center bounded content rather than adding the future two-pane navigation. List headings/actions scroll with the CollectionView to remain reachable at large text sizes. Amounts have a dedicated wrapping line. Paid/Unpaid retain literal text with a textual status symbol; future lifecycle statuses and category icons are not introduced. Native pressed feedback uses a brief opacity state, with disabled opacity and focus/error outlines; no custom motion dependency is added. Platform input metrics provide vertical field padding; the minimum outlined field height is 48 logical units. Validation on blur shares Save's rules and does not write or normalize input.
+V1 keeps native Android controls/dialogs and a single-column form/card layout at every text scale. Margins follow §5; wide views center bounded content rather than adding the future two-pane navigation. List headings/actions scroll with the CollectionView to remain reachable at large text sizes. Amounts have a dedicated wrapping line. Paid/Unpaid retain literal text with a textual status symbol; future lifecycle statuses and category icons are not introduced. Native pressed feedback uses a brief opacity state, with disabled opacity and focus/error outlines; no custom motion dependency is added. Platform input metrics provide vertical field padding; the minimum outlined field height is 48 logical units. Validation on blur shares Save's rules and does not write. Since UX57 (2026-12-14) blur also shows a valid amount written with a leading ₱ or "PHP " or thousands commas as the plain number ("₱1,250.00" → "1250.00"); every other input, valid or not, is left as typed.
 
 These are scoped native adaptations, not a claim of full compliance. Test theme changes, 200% text, TalkBack/keyboard focus, wrapping and native picker/action behavior using [DA01–DA10](../specs/design-adoption/spec.md#acceptance-scenarios). Remaining gaps and observed devices belong in delivery evidence. Future screens and the authorized mock milestone are mapped in the [roadmap](../specs/future-pages/plan.md).
 
@@ -123,6 +131,7 @@ UX03 (shipped) adds a Repeat picker to the editor, a "Repeats" fact row and a "N
 | Direct | “Choose a due date.” | “Please proceed to configure the relevant temporal parameter.” |
 | Supportive | “Marked complete.” | “Finally, you did it!” |
 | Specific | “Couldn’t save. Try again.” | “Something went wrong.” |
+| Plain (titles, since [DG1 A](#distinctive-design-decisions-2026-12-15), 2026-12-15) | “Dues” over “4 unpaid · 1 overdue” | “Your dues.” |
 
 ### Prototype alignment (2026-11-07)
 
@@ -168,9 +177,20 @@ Presentation for the [PRD decisions](PRD.md#ux-review-decisions-2026-11-16) from
 | Editor · Repeat row | For a repeating Bill or Subscription a check row "Amount changes each month" appears, captioned "The next one starts as “Amount needed” for you to fill in.". While it is ticked the Amount tag reads "optional", the hint "Optional: fill it in when the bill arrives." and a blank preview "Will save as “Amount needed” until you add it.". |
 | Rows and Details | A due waiting for its amount shows "Amount needed" in the quiet absent-amount style used for "No amount". |
 
+### Distinctive design decisions (2026-12-15)
+
+From the [distinctive-design spec](../specs/distinctive-design/spec.md). The user chose the recommended options in the [round 6 decision lab](../prototypes/design-exploration/index.html#ux-decisions) on 2026-12-15 ("go with the recommended options"). Their aim is a less generic app. The details below are the rules; §2–§4, §7 and §8 link here.
+
+| ID | Decision | Presentation rule |
+|---|---|---|
+| DG1 A | Plain titles, live facts below | Root titles are nouns with no full stop: "Today" (Dashboard), "Dues", "Calendar", "Settings", "Reminders". The caption under each states a fact from the page's own data: Dashboard "Thu 05 Nov · ₱4,000.00 before payday" (the date alone before any due is saved); Dues "4 unpaid · 1 overdue" (also "1 unpaid", "All paid", "No dues yet"; counted over every active due, whatever the filters); Calendar "November 2026 · 3 unpaid" (the viewed month); Settings "Saved on this device"; Reminders "On" or "Off" (the saved state). An empty Calendar day reads "Nothing due on 16 Dec". The two-fragment tagline pattern ("Nothing due. A little breathing room.") is not used for titles or empty states. |
+| DG3 A | One owned signature | `colors.accent.coral` becomes the due-date marker, the `DueMarker` token: a 6 dp dot at the top right of a calendar day's number when the day has dues, and before the Dashboard's next due date. The count or date is always beside it, so it is never the only cue and never a status. On a selected day it sits in a 9 dp `onPrimary` ring. Wherever an amount is a figure (Dashboard and Details heroes, row amounts), centavos are 62 % of the amount's size, in JakartaMedium and `textSecondary`, and digits are tabular (Android `tnum`). Amounts inside sentences stay plain. |
+| DG4 A1 | The dot is the due date | The mark keeps its calendar outline and binding rings. The check is smaller, at the left, and a larger coral dot sits where a date would be (radius 54 in the 1024 grid, against 23 before). Still three principal shapes. The launcher, monochrome layer, splash (both themes) and in-app marks are redrawn from the same geometry. |
+| DG2 A | Plain review page | Prototype only: the HTML review page has a functional title, sentence-case section labels and no eyebrows, serif accent, giant letter or brand comparison. |
+
 ## 2. Brand Identity
 
-**Wordmark:** `Duewise` in Plus Jakarta Sans Bold 700, title case; use `colors.light.text` on light and `colors.dark.text` on dark. Since 2026-11-07 the in-app root header uses the prototype's lowercase `duewise` beside the brand mark ([prototype alignment](#prototype-alignment-2026-11-07)); the launcher label, notifications and store name stay `Duewise`. Icon is a `colors.brand.ink` rounded square carrying a white calendar-check glyph and one small `colors.accent.coral` dot (`Resources/Images/brand_mark.svg`); maximum three principal shapes. No words or numbers inside the app icon.
+**Wordmark:** `Duewise` in Plus Jakarta Sans Bold 700, title case; use `colors.light.text` on light and `colors.dark.text` on dark. Since 2026-11-07 the in-app root header uses the prototype's lowercase `duewise` beside the brand mark ([prototype alignment](#prototype-alignment-2026-11-07)); the launcher label, notifications and store name stay `Duewise`. Icon is a `colors.brand.ink` rounded square carrying a white calendar-check glyph and one small `colors.accent.coral` dot (`Resources/Images/brand_mark.svg`); maximum three principal shapes. No words or numbers inside the app icon. Since the [asset refresh](../specs/asset-refresh/spec.md) (2026-12-14) the glyph has looped binding rings, a round dot and a check heavier than its outline; in dark theme the in-app mark and the splash show the glyph **without the tile** (`brand_mark_dark.svg`), because the ink tile is 1.51:1 on `dark.background`. Omitting the tile is the only dark-theme treatment: the forbidden list below still applies. Since [DG4 A1](#distinctive-design-decisions-2026-12-15) (2026-12-15) the coral dot is the due date, larger and set where a date would be, with a smaller check to its left.
 
 | Rule | Specification |
 |---|---|
@@ -186,6 +206,8 @@ Presentation for the [PRD decisions](PRD.md#ux-review-decisions-2026-11-16) from
 
 The launcher keeps the same brand-ink background in both app appearances. Its full-bleed `Resources/AppIcon/appicon.svg` fill must match the project's `MauiIcon` background metadata; changing the in-app Light/Dark preference does not select different launcher artwork. The 2026-11-08 correction brought the previously overlooked purple SVG fill into this existing palette ([verification](delivery/evidence/ICON-PALETTE-2026-11-08.md)).
 
+The splash, unlike the launcher, follows the system night mode (2026-12-14, UX65): light shows the ink tile on `light.background` #F8F9F5; dark shows the tile-less glyph on `dark.background` #111710, so neither launch flashes a different colour into the first page. Both icons stay inside the Android 12+ circular crop. The splash cannot follow the app's own Light/Dark override, which is an [open question](../specs/asset-refresh/spec.md#open-questions).
+
 ## 3. Color System
 
 The semantic foreground tokens are deliberately darker in light mode and lighter in dark mode than decorative accents. Use theme tokens, never raw accent colors for text. Light and dark are two tunings of one green-on-paper palette: in light mode `primary` is the deep ink and the lime `accent` is reserved for the Add disc; in dark mode the lime becomes `primary` and the ink becomes its `onPrimary`.
@@ -199,6 +221,8 @@ The semantic foreground tokens are deliberately darker in light mode and lighter
 | `colors.{mode}.text` | #18201E | #F4F5F3 | Primary copy |
 | `colors.{mode}.textSecondary` | #53605B | #B8C3BE | Supporting copy; live field outlines |
 | `colors.{mode}.border` | #C9D0CC | #64716B | Decorative dividers and card edges only; field outlines use `textSecondary` |
+| `colors.{mode}.borderStrong` | #848E88 | #64716B | Since UX38 (2026-12-14): the edge of a card that opens something (Dashboard counters, the Settings Reminders row, category rows). Passes 3:1 against `surface` and `background` |
+| `colors.{mode}.pressedTint` | `text` at 10 % (#1A18201E) | `text` at 10 % (#1AF4F5F3) | Since UX37 (2026-12-14): laid over a row or card while its overlay button is pressed |
 | `colors.{mode}.primary` | #253C20 | #D9F27E | Primary actions, selected controls, active bar item |
 | `colors.{mode}.onPrimary` | #FFFFFF | #203019 | Text on solid primary fill |
 | `colors.{mode}.accent` | #D9F27E | #D9F27E | Add action disc fill |
@@ -217,7 +241,7 @@ The semantic foreground tokens are deliberately darker in light mode and lighter
 |---|---|---|
 | `colors.brand.ink` | #253C20 | Brand mark body; equals light `primary` |
 | `colors.brand.lime` | #D9F27E | Brand highlight; equals `accent` and dark `primary` |
-| `colors.accent.coral` | #E85D5D | Brand mark dot only; never a status or text color |
+| `colors.accent.coral` | #E85D5D | Brand mark dot and, since [DG3 A](#distinctive-design-decisions-2026-12-15) (2026-12-15), the due-date marker (`DueMarker` in `Colors.xaml`, same hex in both themes). Never a status or text color, never the only cue. As a 3:1 graphic: 3.41:1 on `light.surface`, 3.23:1 on `light.background`, 4.63:1 on `dark.surface`, 5.33:1 on `dark.background`; on a selected day (`dark.primary` lime, 2.75:1; `light.primary`, 3.53:1) it sits in an `onPrimary` ring |
 
 There is no brand gradient in 2.0.0. Neutrals are the semantic surface and border tokens above; no separate neutral ramp is defined.
 
@@ -239,6 +263,8 @@ There is no brand gradient in 2.0.0. Neutrals are the semantic surface and borde
 | `light.completed` / `light.paidSurface` | 6.54:1 | 4.5 | Pass |
 | `light.textSecondary` / `light.surface` (field outline, non-text) | 6.58:1 | 3.0 | Pass |
 | `light.border` / `light.surface` (decorative only) | 1.57:1 | none | Not a control boundary |
+| `light.borderStrong` / `light.surface` (tappable card edge, non-text) | 3.38:1 | 3.0 | Pass |
+| `light.borderStrong` / `light.background` (tappable card edge, non-text) | 3.20:1 | 3.0 | Pass |
 | `dark.text` / `dark.background` | 16.64:1 | 4.5 | Pass |
 | `dark.textSecondary` / `dark.background` | 10.04:1 | 4.5 | Pass |
 | `dark.text` / `dark.surface` | 14.45:1 | 4.5 | Pass |
@@ -253,8 +279,9 @@ There is no brand gradient in 2.0.0. Neutrals are the semantic surface and borde
 | `dark.completed` / `dark.paidSurface` | 9.39:1 | 4.5 | Pass |
 | `dark.textSecondary` / `dark.surface` (field outline, non-text) | 8.72:1 | 3.0 | Pass |
 | `dark.border` / `dark.surface` (decorative only) | 3.10:1 | none | Not a control boundary |
+| `dark.borderStrong` / `dark.surface` and `dark.background` (tappable card edge, non-text) | 3.10:1 and 3.57:1 | 3.0 | Pass |
 
-If any combination is marked Fail, it is prohibited for that use. `border` is below 3:1 on light surfaces by design, so it never carries meaning on its own: field edges use `textSecondary`, and focus/error states use 3 dp `focus`/`overdue` outlines. Non-text controls and focus indicators require ≥3:1 against adjacent colors; the Add disc's `onAccent` glyph is tested against `accent`, and its surface-coloured ring separates the lime disc from the bar rather than relying on the disc's own edge.
+If any combination is marked Fail, it is prohibited for that use. `border` is below 3:1 on light surfaces by design, so it never carries meaning on its own: field edges use `textSecondary`, cards you can tap use `borderStrong` (UX38, 2026-12-14), and focus/error states use 3 dp `focus`/`overdue` outlines. Non-text controls and focus indicators require ≥3:1 against adjacent colors; the Add disc's `onAccent` glyph is tested against `accent`, and its surface-coloured ring separates the lime disc from the bar rather than relying on the disc's own edge.
 
 ## 4. Typography
 
@@ -271,6 +298,8 @@ If any combination is marked Fail, it is prohibited for that use. `border` is be
 | `typography.bodyS` | 14 | 400 | 20 | 0 | Supporting copy, errors |
 | `typography.caption` | 12 | 500 | 16 | 0 | Captions, bar labels |
 | `typography.button` | 16 | 600 | 24 | 0 | Button labels |
+
+**Amounts:** since [DG3 A](#distinctive-design-decisions-2026-12-15) (2026-12-15) a figure amount sets its centavos at 62 % of its size in JakartaMedium and `textSecondary`, with tabular digits (`Pages/AmountLabel.cs`). UX39, tabular figures for every number, is still undecided.
 
 **Scaling:** honor system text scale up to 200% minimum; allow vertical reflow and multi-line labels. At 130% and above, keep a single column, permit button text to wrap to two lines, and let button height grow to fit content (minimum 48). Never truncate due date, amount, error, or primary action. Use baseline alignment rather than fixed text containers. Use `sp` and do not disable font scaling; the bottom bar grows with its captions. Exception (UX13, 2026-11-07): bottom-bar captions stop growing at 130%, because each slot has a fixed width and its icon and TalkBack name still identify it.
 
@@ -311,7 +340,9 @@ Scroll bars: none. Pages and lists scroll without a visible scroll bar or scroll
 
 Bar and action glyphs are app-owned 24-unit outline SVGs under `Resources/Images` (`nav_dashboard`, `nav_calendar`, `nav_add`, `nav_dues`, `nav_settings`), Lucide-style with 2 dp stroke and round caps/joins (the plus glyph uses 2.2 for optical weight on the lime disc). Since 2026-11-07, Dashboard (two tiles, a tall tile and a short bar) and Dues (a sheet with three lines) use the Focus prototype's shapes. They are tinted by the bar: `onAccent` on the selected tab's lime pill, `textSecondary` inactive, `onAccent` on the disc. Standard size 24, compact 20, large 32; a glyph sits within a 44×44 minimum hit box. Optical adjustment ≤1 dp. Mirror directional arrows in RTL; never mirror calendar numerals or checkmarks.
 
-**Brand mark:** a `colors.brand.ink` rounded square carrying a white calendar-check glyph and one `colors.accent.coral` dot (`Resources/Images/brand_mark.svg`). Launcher, splash and the monochrome notification icon derive from it.
+**In-page glyphs and status marks (UX42 A, 2026-12-14):** icons inside pages are vector paths in `Pages/Glyph.cs` on the same 24-unit grid, tinted with semantic colours. Their stroke stays **2 dp at every size** (the path stroke is `2 × 24 / size` units), so a 14 dp status mark has the same line as a 24 dp icon. The check, alert (!), filled dot, ring and chevron are drawn as glyphs (`check`, `alert`, `dot`, `ring`, `next`), never typed: Plus Jakarta Sans has no ✓, and typed marks fell back to another font. A native button that needs a mark beside its label uses `GlyphButton` (§7 Buttons). The status-bar notification icon (`notification_due.xml`) is the same calendar-check outline at 24 units, white, without the dot.
+
+**Brand mark:** a `colors.brand.ink` rounded square carrying a white calendar-check glyph and one `colors.accent.coral` dot (`Resources/Images/brand_mark.svg`; dark theme `brand_mark_dark.svg`, the glyph alone, see §2). Launcher, splash and the monochrome notification icon derive from it; since [DG4 A1](#distinctive-design-decisions-2026-12-15) the dot is the due date. The launcher foreground (`Resources/AppIcon/appiconfg.svg`) also serves as the Android 13 themed-icon (monochrome) layer; the notification icon has not yet been redrawn.
 
 **3D hero recipe:** 30° three-quarter view, 45° elevation; key light top-left at azimuth −45°, elevation 55°, softbox area 60% object width; fill light from front-right at 25% key intensity; ambient occlusion radius 18 px at 1024 px render; clay roughness 0.32, clearcoat 0.18, transmission 0.12 on glass details; bevel 12 px at 1024 px; contact shadow y=20 px blur=44 px opacity=0.16. Ink/lime body, coral ≤8% image area, green only for completed states. Export WebP 2× and 3× with transparent background.
 
@@ -319,13 +350,13 @@ Bar and action glyphs are app-owned 24-unit outline SVGs under `Resources/Images
 
 ## 7. Components
 
-**Universal state contract:** every interactive component supports default, pressed, disabled, focused, error (when applicable), and loading (when asynchronous). Pressed: native pressed state with a brief opacity change over `motion.duration-standard`; disabled: 40% foreground opacity with no action; focused: 3 dp `colors.{mode}.focus` outline (fields thicken their own outline in place; buttons get an outer ring); error: 3 dp `overdue` outline plus semantic overdue foreground and a descriptive message; loading: preserve width and label accessible name, show 20 dp spinner, block duplicate actions. Error/loading are inapplicable to purely decorative status indicators. Touch targets ≥44×44 for bottom-bar actions; buttons and fields ≥48×48.
+**Universal state contract:** every interactive component supports default, pressed, disabled, focused, error (when applicable), and loading (when asynchronous). Pressed: native pressed state with a brief opacity change over `motion.duration-standard`; a drawn row or card covered by an `OverlayButton` takes the `pressedTint` instead ([UX37](../specs/ux-improvements-4/spec.md#decision-log), 2026-12-14); disabled: 40% foreground opacity with no action; focused: 3 dp `colors.{mode}.focus` outline (fields thicken their own outline in place; buttons get an outer ring); error: 3 dp `overdue` outline plus semantic overdue foreground and a descriptive message; loading: preserve width and label accessible name, show 20 dp spinner, block duplicate actions. Error/loading are inapplicable to purely decorative status indicators. Touch targets ≥44×44 for bottom-bar actions; buttons and fields ≥48×48.
 
 ### Buttons
 
 | Property | Specification |
 |---|---|
-| Anatomy | Primary, secondary, ghost, destructive; leading icon optional, label required |
+| Anatomy | Primary, secondary, ghost, destructive; leading icon optional, label required. Since 2026-12-14 a mark beside a label is a drawn glyph (`GlyphButton`: a styled native button with the glyph and label drawn over it in the style's text colour, font and padding; leading check on Save actions, trailing chevron on "All dues" and the Dues fold), never a typed character |
 | Dimensions | Height 48, min width 96, padding 16 horizontal / 10 vertical, icon 20, gap 8, radius-md; full width in forms, or equal columns in the sticky footer |
 | Colors | Primary: `primary/onPrimary`; secondary: `surface` with 1 dp `border` and `text`; ghost: transparent with `primary`; destructive: `overdue` on `surface`, 1 dp overdue outline. Focused: 3 dp `focus` outline |
 | States | Universal state contract applies; for non-input components error shows adjacent inline error, and loading only if action awaits completion. |
@@ -381,7 +412,7 @@ Bar and action glyphs are app-owned 24-unit outline SVGs under `Resources/Images
 | Dimensions | Min height 28, padding 8 horizontal/4 vertical, radius-pill |
 | Anatomy | One pill per due: glyph plus the status word (`StatusBadge` control); used on the shared ledger row (Dues, Dashboard, Calendar) and on Details |
 | Dimensions | Padding 10 × 4, radius-pill, glyph gap 6, medium weight word |
-| Colors | Paid `completed` on `paidSurface` with ✓; Overdue `overdue` on `overdueSurface` (#FFF0F0 / #3B202B) with !; Due today `dueSoon` on `dueSoonSurface` (#FFF6E9 / #362B21) with ●; Upcoming `text` on `surfaceMuted` with ○ |
+| Colors | Paid `completed` on `paidSurface` with ✓; Overdue `overdue` on `overdueSurface` (#FFF0F0 / #3B202B) with !; Due today `dueSoon` on `dueSoonSurface` (#FFF6E9 / #362B21) with ●; Upcoming `text` on `surfaceMuted` with ○ Marks are drawn glyphs since 2026-12-14 (`check`, `alert`, `dot`, `ring`; §6), 14 dp with a 2 dp line. |
 | States | Universal state contract applies; for non-input components error shows adjacent inline error, and loading only if action awaits completion. |
 | Behavior | Never use hue alone; the word is always present and the pill's accessible description is "Status: word"; the glyph is hidden from assistive technology |
 
@@ -444,7 +475,7 @@ Bar and action glyphs are app-owned 24-unit outline SVGs under `Resources/Images
 
 | Property | Specification |
 |---|---|
-| Anatomy | A floating card holding Dashboard, Calendar, Add, Dues, Settings; icon and caption per slot. The selected slot's icon sits on a lime pill. The third slot is a disabled placeholder captioned "Add" that reserves space beneath the Add action disc and serves as the disc's label |
+| Anatomy | A floating card holding Dashboard, Calendar, Add, Dues, Settings; icon and caption per slot. The selected slot's icon sits on a lime pill. The third slot is a disabled placeholder captioned "Add" that reserves space beneath the Add action disc and serves as the disc's visible label. It is hidden from assistive technology, so the disc, named "Add due", is the only Add control. The caption was dropped earlier on 2026-12-14 ("keep the labels, just drop the Add caption") and restored the same day ("add label for the add button in the nav") |
 | Dimensions | Card height 64, grows with font scale (up to the 130% caption cap, UX13) to keep icons and captions apart; radius 22; 10 dp margin left, right and below, plus the system navigation inset below it, so the inset never pads the inside of the card; 4 dp inner side padding; elevation 6 with the soft `shadow` colour; icon 24, caption `typography.caption`; five equal slots; slot actions ≥44; selected pill 36 × 32, radius 11 |
 | Colors | Card `surface` with a 1 dp `border` all round, on the page `background`; selected: pill `accent`, icon `onAccent` (in dark theme `primary` is lime too, so the icon must not use it), caption `primary` in Plus Jakarta Sans Bold; unselected: icon and caption `textSecondary`, caption Medium; the Add caption `text` in SemiBold. Only the pill and the bold `primary` caption mark the selected tab |
 | States | Universal state contract applies; for non-input components error shows adjacent inline error, and loading only if action awaits completion. |
@@ -464,7 +495,7 @@ Bar and action glyphs are app-owned 24-unit outline SVGs under `Resources/Images
 
 ### Calendar grid
 
-> **Since 2026-11-07:** superseded in part by the [prototype alignment](#prototype-alignment-2026-11-07): the count reads "1 due" / "2 dues" under the number (round 2 UX24), and Today moves under the grid (PA06).
+> **Since 2026-11-07:** superseded in part by the [prototype alignment](#prototype-alignment-2026-11-07): the count reads "1 due" / "2 dues" under the number (round 2 UX24), and Today moves under the grid (PA06). **Since 2026-12-15** ([DG3 A](#distinctive-design-decisions-2026-12-15)): a day with dues also shows the coral due-date dot at its number's top right.
 
 | Property | Specification |
 |---|---|
@@ -569,6 +600,8 @@ Bar and action glyphs are app-owned 24-unit outline SVGs under `Resources/Images
 
 These include future screen concepts. Apply the scope notice above before using their behavior rules for v1; they do not establish additional release acceptance gates.
 
+> **Since 2026-12-15:** the root titles and their captions follow [DG1 A](#distinctive-design-decisions-2026-12-15). The quoted titles in the as-built blocks below ("A clear plan for today.", "A date for everything.", "Make it feel like you.") are the earlier copy.
+
 ### Onboarding 1 — Welcome
 
 ```text
@@ -600,6 +633,30 @@ Skip → 3D bell/clock → “Get nudged at the right time.” → “Choose rem
 ```
 
 **Behavior:** Get Started marks onboarding seen and opens Home; permission request only after user enables reminders.
+
+### Onboarding (as built, 2026-12-15)
+
+Authorized as [F06](../specs/f06-onboarding/spec.md); behavior is owned by the [PRD](PRD.md#f06-onboarding-2026-12-15). It adapts Onboarding 1–4 above. Where they differ, this section applies.
+
+```text
+Brand mark 32 + "duewise" 22 … Skip (link, steps 1–3)
+→ hero panel: full width × 240, light `hero` fill (#EAF1D8) in both themes, radius 14, the step's 4:3 picture fitted inside
+→ H1 centred → bodyM centred in `textSecondary`
+→ fixed footer: 4 dots (8 dp, 8 gap; current 24×8 in `primary`, others `borderStrong`) → [Back secondary | Next / Get started primary], equal halves; Next alone spans the row on step 1
+```
+
+| Step | Picture | Heading | Body |
+|---|---|---|---|
+| 1 | `onboarding_step_1.png`: calendar with rings, a check and a coral due-date dot | Every due date in one place | Bills, subscriptions and tasks, each with its date and amount. Saved on this phone, with no account to create. |
+| 2 | `onboarding_step_2.png`: receipt, task card and subscription card | Add a due in a few taps | Tap + in the bar, then enter a title, amount and date. Pick a category, and let bills that come back repeat on their own. |
+| 3 | `onboarding_step_3.png`: bell with a clock | Reminders when you want them | Reminders start off. Turn them on in Settings for a nudge the day before and on the due date. Android may deliver them a little late. |
+| 4 | `onboarding_step_4.png`: progress ring with a check | See what's due and what's paid | Today shows what you owe before your next payday, and Calendar shows each day's dues. Mark a due paid once you've paid it. |
+
+**Layout and rules:**
+- **Layout:** the page has no bottom bar and uses `background`. The side margins and readable width follow §5, through `PageLayout` with a header row. The content scrolls, and the top bar and footer stay fixed, so at 200 % text the heading and body scroll while the actions stay reachable.
+- **Accessibility:** the hero is decorative and excluded from the accessibility tree. The dots row is announced as "Step n of 4". The current dot differs in width as well as colour, so colour is never the only cue.
+- **Gestures:** a left swipe advances, but never past step 4, and a right swipe or system Back goes back.
+- **Hero art:** 3D clay pictures, as §6 permits for onboarding. They were cut from the user's Gemini mockups and colour-matched to `hero` ([OD9](../specs/f06-onboarding/spec.md#decisions)): 768×576 PNG at a 384×288 dp base. They are static, with no animation. Gemini drew a calendar whose coral dot marks one date, which is consistent with [DG3 A](#distinctive-design-decisions-2026-12-15); nothing else uses coral. The panel stays light in dark theme because only light-panel art exists. Dark versions and sharper renders are open (Prompt B of the [Gemini prompt](../specs/f06-onboarding/gemini-prompt.md)).
 
 ### Home / dashboard
 
@@ -648,6 +705,20 @@ Brand lockup → "Your dues." heading + caption → Reminders chip → error car
 ```
 
 **Behavior:** F04 rules unchanged; the Reminders row is navigation and its subtitle is read-only. UX05 (2026-11-06): both data actions are secondary so they do not compete with Save preferences, and they never touch the preference draft. Export opens Android's save dialog with the suggested name; Import opens Android's file picker, then a native alert "Import dues?" with the counts, Cancel and Import. Each result (counts, cancel, refusal with its reason) appears in the card and is announced. Import is refused before the picker while dues show.
+
+### App updates (2026-12-15)
+
+Decided by the user 2026-12-15 ([update-check spec](../specs/update-check/spec.md#decisions), UQ2 B). The product rule is in the [PRD](PRD.md#update-check-2026-12-15), the behavior in the [SDD](SDD.md#update-check-contract). Layout and text were proposed by Claude and use existing styles only. As built in source; not yet seen on a device.
+
+```text
+Settings: … "Your data" card → "App updates" card: Heading2 "App updates" → SupportingLabel "You have Duewise 1.0.2." (Development build: "Development build (1.0). Automatic checks are off for this build.") → status line → busy indicator (only while checking) → primary "Get update" (only when a newer version is known) → row "Check for updates automatically" + CheckBox (as the Reminders checkbox rows) → caption "Once a day, Duewise asks GitHub for the newest version. GitHub sees your internet address; your dues never leave this phone. Applies at once." → secondary "Check now" → local-data notice → Save caption …
+
+Dues header: title + live fact → update banner (SurfaceCard, only while ShowsBanner): Heading3 "Duewise 1.0.3 is available" (heading level 2) → SupportingLabel "Get update opens the release page, where you can download and install it." → primary "Get update" + link "Not now" → search …
+```
+
+**Status lines:** "Checking for updates…", "Duewise 1.0.3 is available.", "Up to date. Last checked 15 Dec 2026, 09:00 Manila.", "Not checked yet.", or "Not checked yet. Tap Check now to check." when the switch is off or for a Development build. A Development build that has checked reads "The latest release is Duewise 1.0.3. Last checked …". Only Check now can lead to "Couldn't check for updates. Try again later.". "Couldn't open the release page. Try again, or open GitHub in your browser." appears after a failed Get update from either page.
+
+**Behavior:** the switch applies at once and is not part of the Save draft. The Save caption still names only appearance, week start and paydays. The banner is not announced when it appears, since it would repeat on every return to Dues; its heading makes it easy to find. Not now hides the banner for that version; Settings keeps offering it. No Android notification is posted for a new version.
 
 ### Item detail (as built, 2026-11-05)
 
@@ -725,7 +796,7 @@ Centered icon/illustration → short heading → one explanatory sentence → pr
 | Interaction | Motion | Haptic | Reduced motion |
 |---|---|---|---|
 | Push / pop screen | Native Shell transition; no custom tween | None | Native reduced-motion behavior |
-| Press | Native pressed state; brief opacity change, 160 ms standard | None | Same static pressed state |
+| Press | Native pressed state; brief opacity change, 160 ms standard. Rows and cards under an `OverlayButton`: `pressedTint` while pressed (UX37) | None | Same static pressed state |
 | Focus / error outline | Outline thickens in place, 160 ms standard | None | Instant |
 | Add disc, bottom bar | Static; no entrance, pulse or ripple beyond the native control | None | Static |
 
@@ -801,6 +872,7 @@ This JSON is canonical. Keys are case-sensitive; consumers should generate platf
       "text": "#18201E",
       "textSecondary": "#53605B",
       "border": "#C9D0CC",
+      "borderStrong": "#848E88",
       "primary": "#253C20",
       "onPrimary": "#FFFFFF",
       "accent": "#D9F27E",
@@ -823,6 +895,7 @@ This JSON is canonical. Keys are case-sensitive; consumers should generate platf
       "text": "#F4F5F3",
       "textSecondary": "#B8C3BE",
       "border": "#64716B",
+      "borderStrong": "#64716B",
       "primary": "#D9F27E",
       "onPrimary": "#203019",
       "accent": "#D9F27E",
@@ -899,10 +972,10 @@ The native .NET MAUI Android app is the only consumer of these tokens; the [SDD]
 
 | Token or role | Resource / file |
 |---|---|
-| `colors.light.*` / `colors.dark.*` | `Resources/Styles/Colors.xaml`, keys `<Name>Light` / `<Name>Dark`: `background` → `BackgroundLight/Dark`, `surface` → `SurfaceLight/Dark`, `surfaceRaised` → `SurfaceRaisedLight/Dark`, `surfaceMuted` → `SurfaceMutedLight/Dark`, `text` → `TextLight/Dark`, `textSecondary` → `TextSecondaryLight/Dark`, `border` → `BorderLight/Dark`, `primary` → `PrimaryLight/Dark`, `onPrimary` → `OnPrimaryLight/Dark`, `accent` → `AccentLight/Dark`, `onAccent` → `OnAccentLight/Dark`, `hero` → `HeroLight/Dark`, `heroText` → `HeroTextLight/Dark`, `overdue` → `DestructiveLight/Dark`, `dueSoon` → `DueSoonLight/Dark`, `completed` → `CompletedLight/Dark`, `info` → `InfoLight/Dark`, `focus` → `FocusLight/Dark`, `disabled` → `DisabledLight/Dark`, `paidSurface` → `PaidSurfaceLight/Dark` |
-| Brand and platform colors | `Resources/Images/brand_mark.svg` (ink, white, coral). Android `Platforms/Android/Resources/values/colors.xml` and `values-night/colors.xml` mirror `primary` and `background` (plus accent/onAccent/surface for the bar renderer) so the system window and bar ring match the theme |
+| `colors.light.*` / `colors.dark.*` | `Resources/Styles/Colors.xaml`, keys `<Name>Light` / `<Name>Dark`: `background` → `BackgroundLight/Dark`, `surface` → `SurfaceLight/Dark`, `surfaceRaised` → `SurfaceRaisedLight/Dark`, `surfaceMuted` → `SurfaceMutedLight/Dark`, `text` → `TextLight/Dark`, `textSecondary` → `TextSecondaryLight/Dark`, `border` → `BorderLight/Dark`, `borderStrong` → `BorderStrongLight/Dark`, `pressedTint` → `PressedTintLight/Dark`, `primary` → `PrimaryLight/Dark`, `onPrimary` → `OnPrimaryLight/Dark`, `accent` → `AccentLight/Dark`, `onAccent` → `OnAccentLight/Dark`, `hero` → `HeroLight/Dark`, `heroText` → `HeroTextLight/Dark`, `overdue` → `DestructiveLight/Dark`, `dueSoon` → `DueSoonLight/Dark`, `completed` → `CompletedLight/Dark`, `info` → `InfoLight/Dark`, `focus` → `FocusLight/Dark`, `disabled` → `DisabledLight/Dark`, `paidSurface` → `PaidSurfaceLight/Dark` |
+| Brand and platform colors | `Resources/Images/brand_mark.svg` (ink, white, coral) and `brand_mark_dark.svg` (glyph alone, chosen by `AppThemeBinding`). Splash: `MauiSplashScreen` colour `light.background`; `values-night` overrides `maui_splash_color` and `drawable-night(-v31)` overrides `maui_splash_image` with `drawable/splash_night.xml` ([asset refresh](../specs/asset-refresh/plan.md)). Android `Platforms/Android/Resources/values/colors.xml` and `values-night/colors.xml` mirror `primary` and `background` (plus accent/onAccent/surface for the bar renderer) so the system window and bar ring match the theme |
 | Type roles | `Resources/Styles/Styles.xaml`: `Heading1` (h1), `Heading2` (h2), `Heading3` (h3), `BodyLabel` (bodyM), `SupportingLabel` (bodyS), `CaptionLabel` (caption), `FieldLabel` (semibold field label), `ErrorLabel` (bodyS in `overdue`); fonts registered as `JakartaRegular`, `JakartaMedium`, `JakartaSemibold`, `JakartaBold` |
-| Components | `SurfaceCard` (card), `FieldBorder` (text-input outline, `textSecondary` stroke), `DueCard` (due-item card with Selected state), `BaseButton` (primary; implicit `Button` style), `SecondaryButton`, `DestructiveButton` |
+| Components | `SurfaceCard` (card), `TappableCard` (card with a `borderStrong` edge; `CounterCard` and `SettingsRow` build on it), `OverlayButton` (transparent native button over a drawn row, card or icon: 48 dp minimum, `pressedTint` while pressed), `FieldBorder` (text-input outline, `textSecondary` stroke), `DueCard` (due-item card with Selected state), `BaseButton` (primary; implicit `Button` style), `SecondaryButton`, `DestructiveButton` |
 | Bottom bar and Add disc | `AppShell.xaml` `TabBar` with five `Tab`s (`AppShell.AddSlot = 2`) plus `Platforms/Android/DuewiseShellRenderer.cs`, which disables slot 2, keeps the 64 dp bar growing with text, and floats the 56 dp disc with its ring and 6 dp elevation; `AppShell.OpenAddAsync` pushes the editor on the current root |
 | Sticky form actions | `Pages/DueEditPage.xaml` outer `Grid` rows `*,Auto` (scrolling fields, footer) with footer rows `1,Auto` (divider, Cancel/Save); Delete `ToolbarItem` managed in `DueEditPage.xaml.cs`. Since 2026-11-06 the footer stays above the on-screen keyboard (the interaction lab's reserved-space choice): `Resize` soft-input mode while the editor is visible plus a bottom `SoftInput` safe-area edge; emulator-verified, phone pending |
 | Insets and readable width | `Pages/PageLayout.cs` |
