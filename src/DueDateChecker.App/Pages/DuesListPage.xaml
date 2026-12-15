@@ -20,6 +20,23 @@
                         <Label Text="Date order · all active saved dues" Style="{StaticResource CaptionLabel}" />
                     </VerticalStackLayout>
 
+                    <!-- specs/update-check UC01/UC04 (UQ2 B, decided 2026-12-15): a newer GitHub release, until dismissed.
+                         Its BindingContext is the shared UpdateViewModel, set in code-behind. -->
+                    <Border x:Name="UpdateBanner" Style="{StaticResource SurfaceCard}" x:DataType="vm:UpdateViewModel"
+                            IsVisible="{Binding ShowsBanner}" AutomationId="DuesUpdateBanner">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{Binding AvailableText}" Style="{StaticResource Heading3}" SemanticProperties.HeadingLevel="Level2" />
+                            <Label Text="Get update opens the release page, where you can download and install it."
+                                   Style="{StaticResource SupportingLabel}" />
+                            <FlexLayout Wrap="Wrap" AlignItems="Center">
+                                <Button Text="Get update" Clicked="OnGetUpdateClicked" Margin="0,0,8,0" AutomationId="DuesGetUpdate"
+                                        SemanticProperties.Hint="Opens the release page in your browser" />
+                                <Button Text="Not now" Command="{Binding DismissCommand}" Style="{StaticResource LinkButton}" AutomationId="DuesDismissUpdate"
+                                        SemanticProperties.Hint="Hides this notice until a newer version comes out" />
+                            </FlexLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
                     <!-- Prototype alignment (PA04): search and filters, moved here from Dashboard. -->
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Find by title" Style="{StaticResource CaptionLabel}" />

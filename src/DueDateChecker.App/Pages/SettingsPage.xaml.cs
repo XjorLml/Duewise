@@ -6,13 +6,15 @@ public partial class SettingsPage : ContentPage
 {
     private readonly SettingsViewModel _viewModel;
     private readonly DataTransferViewModel _data;
+    private readonly UpdateViewModel _updates;
     private bool _navigating;
 
-    public SettingsPage(SettingsViewModel viewModel, DataTransferViewModel data)
+    public SettingsPage(SettingsViewModel viewModel, DataTransferViewModel data, UpdateViewModel updates)
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
         DataCard.BindingContext = _data = data;
+        UpdatesCard.BindingContext = _updates = updates;
         PageLayout.Connect(this, PageContent, SaveBar, heading: Heading);
         Appearing += async (_, _) => { Refresh(); await _viewModel.RefreshReminderSummaryAsync(); };
     }
@@ -46,6 +48,9 @@ public partial class SettingsPage : ContentPage
         }
         AnnounceDataMessage();
     }
+
+    // specs/update-check UC02: only the checked release page is opened.
+    private async void OnGetUpdateClicked(object? sender, EventArgs e) => await ReleasePageLauncher.OpenAsync(_updates);
 
     // The result appears in the card silently, so screen-reader users hear it.
     private void AnnounceDataMessage()

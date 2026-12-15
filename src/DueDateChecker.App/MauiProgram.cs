@@ -62,6 +62,11 @@ public static class MauiProgram
         builder.Services.AddTransient<ReminderSettingsPage>();
 		builder.Services.AddSingleton<DatabaseDispatcher>();
 		builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
+		// specs/update-check: the app's only network use, kept apart from dues, reminders and preferences.
+		builder.Services.AddSingleton<IUpdateStateStorage, MauiUpdateStateStorage>();
+		builder.Services.AddSingleton(services => new UpdateCheckService(new HttpClient(),
+			services.GetRequiredService<IUpdateStateStorage>(), services.GetRequiredService<TimeProvider>(), AppInfo.Current.VersionString));
+		builder.Services.AddSingleton<UpdateViewModel>();
 		builder.Services.AddTransient<DuesListViewModel>();
 		builder.Services.AddTransient<DueEditViewModel>();
 		builder.Services.AddTransient<DueDetailViewModel>();

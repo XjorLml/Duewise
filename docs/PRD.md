@@ -8,7 +8,7 @@ Baseline: the approved 2026-10-10 local CRUD re-scope in the [historical plan](P
 
 Duewise helps students and employees in the Philippines keep track of amounts they owe and their calendar due dates. Users can record an obligation, find it in date order, correct its details, track payment, and remove it from the active list. Successful changes must survive restarting the app.
 
-The v1 deliverable is an Android app distributed as a sideloaded Release APK. It works locally without an internet connection or account. PHP is the only currency; Asia/Manila is the product timezone, independent of the developer's or device's timezone. No usage targets or performance thresholds have been approved.
+The v1 deliverable is an Android app distributed as a sideloaded Release APK. It works locally without an internet connection or account. Since the [update check](#update-check-2026-12-15) (2026-12-15) its one optional network use asks GitHub for the newest release; every due operation still works offline. PHP is the only currency; Asia/Manila is the product timezone, independent of the developer's or device's timezone. No usage targets or performance thresholds have been approved.
 
 ## Approved requirements
 
@@ -203,6 +203,14 @@ Still deferred from that review: "Remind me later" (UX31), calendar status marks
 |---|---|---|
 | PY | Marking a **credit card** due (category Credit Card Bills) paid asks "How much did you pay?", prefilled with its minimum (the amount). A blank answer records "amount not recorded". The due stores that one payment and the date it was marked paid; Mark as unpaid clears it. A repeating card's Details shows its Payment history with a count, total and average. Notification Mark as paid records the minimum. **All other dues keep today's behavior.** | For credit cards only: R05 "Set paid/unpaid status" and F01 "writes only the payment status" (adds the amount paid); UX01 one tap (adds the dialog); N2 confirmation text; UX35 deferral (in part); F02 "not … payment history" (for Details only — the Dashboard figures are unchanged) |
 
+### Update check (2026-12-15)
+
+The user asked whether the app could announce a new version when it is distributed only through GitHub Releases. After reading the proposal they answered "go with the recommendations", deciding the four [spec choices](../specs/update-check/spec.md#decisions) (UQ1 A, UQ2 B, UQ3 A, UQ4 A) and authorizing implementation. Details Claude proposed that were not separately reviewed are listed there. **Status: implemented in source 2026-12-15 with automated tests ([tasks](../specs/update-check/tasks.md)); Android build and phone checks pending.** Scenarios: [UC01–UC10](../specs/update-check/spec.md#acceptance-scenarios).
+
+| ID | Approved behavior | Replaces when shipped |
+|---|---|---|
+| UC | At most once a day, while the app is open, Duewise asks GitHub for the latest published release. When it is newer than the installed version, Settings and a dismissible banner on Dues say so, and **Get update** opens the release page in the browser. A switch in Settings (on by default) turns the automatic check off; **Check now** stays available. A failed check shows nothing and affects no other feature; no dues or settings leave the phone. | Product and users: "works locally without an internet connection" (adds one optional network use; every due operation stays offline, and R07 is unchanged); [SDD §8](SDD.md#8-failure-handling-privacy-and-practical-limits) "no v1 functionality should make network calls" |
+
 ## Error and recovery requirements
 
 | Condition | Required user-visible result |
@@ -263,5 +271,6 @@ The 2026-11-04 HTML design exploration under `prototypes/design-exploration/` pr
 | F07 twice a month | [SDD twice-a-month contract](SDD.md#twice-a-month-repeat-contract) | [Twice-a-month spec](../specs/f07-twice-monthly/spec.md) | [TM verification](delivery/TEST-PLAN.md#twice-a-month-repeat-verification-tm01tm10); [evidence](delivery/evidence/TWICE-MONTHLY-2026-11-16.md); [tasks](../specs/f07-twice-monthly/tasks.md) |
 | UX review 2026-11-16 | [SDD UX 2026-11-16 contract](SDD.md#ux-review-2026-11-16-contract) | [UX improvements 3 spec](../specs/ux-improvements-3/spec.md) | [Verification](delivery/TEST-PLAN.md#ux-wave-6-verification-ux28ux33); [evidence](delivery/evidence/UX-WAVE6-2026-11-16.md); [tasks](../specs/ux-improvements-3/tasks.md) |
 | Credit card payment history (proposed) | Native contract not written (proposal) | [Payment history spec](../specs/payment-history/spec.md) | Prototype checks in [tasks](../specs/payment-history/tasks.md); native verification after approval |
+| Update check | [SDD update-check contract](SDD.md#update-check-contract) | [Update check spec](../specs/update-check/spec.md) | [Update check verification](delivery/TEST-PLAN.md#update-check-verification-uc01uc10); [tasks](../specs/update-check/tasks.md) |
 | F05 reminders | [SDD reminder contract](SDD.md#f05-reminder-contract) | [Reminders spec](../specs/f05-reminders/spec.md) | [Reminder verification](delivery/TEST-PLAN.md#f05-reminder-verification); [tasks](../specs/f05-reminders/tasks.md) |
 | F04 preferences | [SDD preference contract](SDD.md#f04-preference-contract) | [Preferences spec](../specs/f04-preferences/spec.md) | [Preference verification](delivery/TEST-PLAN.md#f04-preference-verification); [tasks](../specs/f04-preferences/tasks.md) |

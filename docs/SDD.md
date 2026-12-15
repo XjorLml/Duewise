@@ -369,6 +369,18 @@ If confirmation display throws, the page reports an error without calling storag
 
 Back/Cancel discards unsaved fields without writing. A deleted or unknown navigation target displays “This due is no longer available” with a return-to-list action. v1 has no recycle bin or restore command.
 
+### Update check contract
+
+**Since 2026-12-15 ([PRD](PRD.md#update-check-2026-12-15), [UC01–UC10](../specs/update-check/spec.md#acceptance-scenarios), [ADR 014](adr/014-update-check.md)).** This is the app's only network use. It is independent of SQLite, the dispatcher, reminders and F04 preferences, and none of them waits for it.
+
+- **Version.** Core [`ReleaseVersion`](../src/DueDateChecker.Core/Updates/ReleaseVersion.cs) parses exactly three non-negative integers with an optional leading `v` and compares them by number. The installed version is `AppInfo.Current.VersionString`, which the release workflow sets to `X.Y.Z`. Any other value, such as the project default `1.0`, makes a Development build: no automatic check and no banner, but Check now works.
+- **Request.** [`UpdateCheckService`](../src/DueDateChecker.App/Services/UpdateCheckService.cs) sends `GET https://api.github.com/repos/XjorLml/Duewise/releases/latest` (the repository's current name; it was renamed from `due-date-checker`), without a token, with `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28` and `User-Agent: Duewise/X.Y.Z` (`Duewise/dev` for a Development build). It has a 10-second timeout and ignores a reply over 1 MiB. The endpoint never returns drafts or prereleases.
+- **Reply.** [`LatestRelease.Parse`](../src/DueDateChecker.Core/Updates/LatestRelease.cs) uses `JsonDocument`, so trimming needs no reflection metadata. It reads only `tag_name`, `html_url`, `draft` and `prerelease`. It rejects a draft or prerelease, a tag that is not a release version, and a page that fails `TrustedPage`. That check requires https, host `github.com`, the default port, no user info, and a path `/XjorLml/<any repository>/releases/<more>`, so a later rename of the repository does not stop the check.
+- **Failure.** A non-success status (404, 403/429 rate limit, 5xx), an exception (no connection, DNS, TLS, timeout) or an unusable reply ends as `Failed`. Nothing is thrown, and the previously found release is kept.
+- **State.** [`UpdateCheckState`](../src/DueDateChecker.Core/Updates/UpdateCheckState.cs) holds the switch (default on), the last attempt, the last success, the latest release and the dismissed version. [`MauiUpdateStateStorage`](../src/DueDateChecker.App/Services/MauiUpdateStateStorage.cs) keeps them in MAUI Preferences under `duewise.update.*`. Each value that can't be read falls back to its default. A stored page must pass `TrustedPage` again. A failed write keeps the new state for the session.
+- **Timing.** The window's `Created` and `Resumed` handlers call `CheckAutomaticallyAsync` after reconciling reminders and routing reminder taps, and do not await it. It runs only with the switch on, in a release build, and when the last attempt was at least 24 hours ago or is in the future. Failed attempts count too. Check now always runs. Concurrent callers share the running task.
+- **Presentation.** One singleton [`UpdateViewModel`](../src/DueDateChecker.App/ViewModels/UpdateViewModel.cs) serves Settings' "App updates" card and the Dues banner. The banner shows when the switch is on, the latest release is newer than the installed one, and that version was not dismissed. Settings shows an available version even after it is dismissed or with the switch off. Only a failed Check now is reported. Get update passes the checked page to `Launcher.Default.OpenAsync`; a failure to open is reported on Settings. [DESIGN](DESIGN.md#app-updates-2026-12-15) owns the layout and text.
+
 ## 7. Dependency lifetimes and startup
 
 | Registration | Lifetime | Reason |
@@ -380,6 +392,7 @@ Back/Cancel discards unsaved fields without writing. A deleted or unknown naviga
 | IReminderStore, IReminderPlatform, ReminderCoordinator, ReminderTapRouter | Singleton | Shared file/platform state, serialized reconciliation and one pending tap per app process. |
 | ReminderSettingsPage/ViewModel | Transient | Separate settings draft for each visit; saved preferences remain in SQLite. |
 | AppPreferencesService / IAppPreferencesStorage | Singleton | UI-thread current preferences and one MAUI Preferences value; independent of the SQLite dispatcher. |
+| UpdateCheckService (with its HttpClient), IUpdateStateStorage, UpdateViewModel | Singleton | One running check at a time, one HttpClient for the process, and one state shared by Settings and the Dues banner ([update-check contract](#update-check-contract)). |
 | SettingsPage/ViewModel | Transient | New draft per Settings visit; successful saves publish theme/week-start together. |
 | AppShell | Transient registration; resolved after app resources load and retained by the single Window | Root navigation container. |
 | CRUD pages and view models | Transient DI registrations | Separate form state per navigation. |
@@ -403,7 +416,7 @@ The [PRD error/recovery requirements](PRD.md#error-and-recovery-requirements) ow
 
 SQLite is the source of truth. There is no account restore or server backup in v1; since UX05 the user can export every row to an unencrypted JSON file they choose and import it into an app with no dues showing ([contract](#ux05-export-and-import-contract)). App-private storage and `android:allowBackup="false"` are configured, but this is ordinary SQLite without application-level encryption. Uninstalling or clearing app data loses dues; soft deletion preserves a row only while the database remains present.
 
-Do not log titles, amounts, notes, raw SQL parameters, or signing passwords. Keep keystores outside the repository and local.signing.props ignored. The existing Android manifest retains template INTERNET and ACCESS_NETWORK_STATE permissions; no v1 functionality should make network calls. Removing unused permissions can be considered during release cleanup.
+Do not log titles, amounts, notes, raw SQL parameters, or signing passwords. Keep keystores outside the repository and local.signing.props ignored. The existing Android manifest retains template INTERNET and ACCESS_NETWORK_STATE permissions. Since 2026-12-15 the [update check](#update-check-contract) uses INTERNET, and it is the only network call. It sends no dues, settings or device identifiers, and it neither logs nor stores the reply beyond the version and page it keeps. No other v1 functionality should make network calls. ACCESS_NETWORK_STATE remains unused, and removing it can be considered during release cleanup.
 
 ## Requirement-to-component mapping
 
@@ -429,6 +442,7 @@ Requirement definitions and product acceptance outcomes remain in the [PRD](PRD.
 | UX05 export and import | DueRecord/DueArchive/SqliteDueArchive, IDueFileService and its Android SAF implementation, DataTransferViewModel, Settings "Your data" card, ReminderCoordinator.AfterImport | [EX01–EX08](../specs/f04-export-import/spec.md#acceptance-scenarios), Core/App ExportImportTests, Android build and emulator export/restore checks; phone pending. |
 | UX06 messages and Undo | IMessageHost/AndroidMessageHost, DeletionUndo, RestoreAsync and its reminder-aware forwarder, editor CompletionMessage/Deletion, Details payment message, AppShell refresh after restore | [CM01–CM08](../specs/ux06-confirmations-undo/spec.md#acceptance-scenarios), Core RestoreTests, App ConfirmationUndoTests, Android build and emulator message/Undo checks; phone and TalkBack pending. |
 | UX07, UX08, UX10–UX12 | Editor DatePicker format and mapping, Numeric entry mapping, Dashboard counter buttons, editor field order, Details Manila timestamps | App ConfirmationUndoTests and DueDetailTests (UX12); emulator checks for the rest; the keyboard needs a phone check. |
+| Update check | ReleaseVersion, LatestRelease, UpdateCheckState, UpdateCheckService, MauiUpdateStateStorage, UpdateViewModel, Settings "App updates" card, Dues banner, window Created/Resumed | [UC01–UC10](../specs/update-check/spec.md#acceptance-scenarios), Core/App UpdateCheckTests with a stubbed handler; Android build, emulator and phone checks pending. |
 | UX13–UX16 | LayoutRules (caption scale, day cell width, root heading size), DuewiseShellRenderer CaptionFitter, CalendarPage cell sizing, PageLayout heading, DueListItem.HasAmount and the Details amount labels | App LayoutRulesTests; emulator checks at 411 and 320 dp, 100% and 200% text, and landscape; phone pending. |
 
 ## Verification strategy

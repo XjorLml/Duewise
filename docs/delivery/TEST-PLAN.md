@@ -232,6 +232,27 @@ Use the [scenarios](../../specs/ux-improvements-3/spec.md#acceptance-scenarios),
 6. Save a repeating bill with "Amount changes each month" and no amount, then mark it paid and check that the next one shows "Amount needed".
 7. Check dark mode and 200% text, then remove the temporary dues and restore the reminder settings.
 
+## Update check verification (UC01–UC10)
+
+Use the [scenarios](../../specs/update-check/spec.md#acceptance-scenarios), the [PRD rule](../PRD.md#update-check-2026-12-15), the [SDD contract](../SDD.md#update-check-contract) and [ADR 014](../adr/014-update-check.md).
+
+**Automated tests**, with no network access:
+- Core [UpdateCheckTests](../../tests/DueDateChecker.Core.Tests/UpdateCheckTests.cs) cover version parsing and comparison, reading a reply, and refusing drafts, prereleases, bad tags and foreign pages. They also cover the trusted-page rules and the 24-hour and banner rules.
+- App [UpdateCheckTests](../../tests/DueDateChecker.App.Tests/UpdateCheckTests.cs) drive the service and view model through a stub `HttpMessageHandler` covering every reply and failure listed in the [plan](../../specs/update-check/plan.md#tests).
+- Run an Android Release build to compile the XAML and the trimmed JSON reading.
+
+**On the emulator or phone**, with network access:
+1. Install a release APK older than the latest release, signed with the release key. A Debug build reports `1.0` and only tests UC09.
+2. Open the app. Within a few seconds Dues shows "Duewise X.Y.Z is available"; Settings shows the same with Get update (UC01).
+3. Tap Get update on both pages. The browser opens `https://github.com/XjorLml/Duewise/releases/tag/vX.Y.Z` (UC02).
+4. Tap Not now. The banner goes and stays gone after leaving and resuming the app; Settings still offers the version (UC04).
+5. Turn off "Check for updates automatically". The banner stays hidden. Tap Check now: the status updates (UC07).
+6. In airplane mode, tap Check now and see "Couldn't check for updates. Try again later.". Then add, edit, pay and delete a temporary due, and confirm nothing else reports an error (UC05, R07).
+7. Install the latest release over it. Settings says "Up to date. Last checked … Manila" after the next check or Check now (UC03).
+8. Check both themes and 200% text for the card and the banner. With TalkBack, find the banner's heading and both buttons. Remove the temporary due.
+
+The 24-hour limit (UC06) is covered by the automated tests; it is not practical to observe on a device without changing the clock.
+
 ## UX Wave 3 verification: export and import (UX05)
 
 Use [EX01–EX08](../../specs/f04-export-import/spec.md#acceptance-scenarios), [PRD UX05](../PRD.md#ux-review-decisions-2026-11-06), the [SDD contract](../SDD.md#ux05-export-and-import-contract) and [ADR 010](../adr/010-export-import-file.md). Automated: Core [ExportImportTests](../../tests/DueDateChecker.Core.Tests/ExportImportTests.cs) cover the format, round trip, every refusal, the empty rule with tombstone replacement and the single transaction. App [ExportImportTests](../../tests/DueDateChecker.App.Tests/ExportImportTests.cs) cover the Settings flow with a fake file service, messages, cancels, races and reminder refresh. The Android file dialogs exist only on a device. Executed 2026-11-06 on the emulator: [evidence](evidence/UX-WAVE3-2026-11-06.md).

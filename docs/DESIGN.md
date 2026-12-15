@@ -663,6 +663,20 @@ Brand lockup → "Your dues." heading + caption → Reminders chip → error car
 
 **Behavior:** F04 rules unchanged; the Reminders row is navigation and its subtitle is read-only. UX05 (2026-11-06): both data actions are secondary so they do not compete with Save preferences, and they never touch the preference draft. Export opens Android's save dialog with the suggested name; Import opens Android's file picker, then a native alert "Import dues?" with the counts, Cancel and Import. Each result (counts, cancel, refusal with its reason) appears in the card and is announced. Import is refused before the picker while dues show.
 
+### App updates (2026-12-15)
+
+Decided by the user 2026-12-15 ([update-check spec](../specs/update-check/spec.md#decisions), UQ2 B). The product rule is in the [PRD](PRD.md#update-check-2026-12-15), the behavior in the [SDD](SDD.md#update-check-contract). Layout and text were proposed by Claude and use existing styles only. As built in source; not yet seen on a device.
+
+```text
+Settings: … "Your data" card → "App updates" card: Heading2 "App updates" → SupportingLabel "You have Duewise 1.0.2." (Development build: "Development build (1.0). Automatic checks are off for this build.") → status line → busy indicator (only while checking) → primary "Get update" (only when a newer version is known) → row "Check for updates automatically" + CheckBox (as the Reminders checkbox rows) → caption "Once a day, Duewise asks GitHub for the newest version. GitHub sees your internet address; your dues never leave this phone. Applies at once." → secondary "Check now" → local-data notice → Save caption …
+
+Dues header: title + live fact → update banner (SurfaceCard, only while ShowsBanner): Heading3 "Duewise 1.0.3 is available" (heading level 2) → SupportingLabel "Get update opens the release page, where you can download and install it." → primary "Get update" + link "Not now" → search …
+```
+
+**Status lines:** "Checking for updates…", "Duewise 1.0.3 is available.", "Up to date. Last checked 15 Dec 2026, 09:00 Manila.", "Not checked yet.", or "Not checked yet. Tap Check now to check." when the switch is off or for a Development build. A Development build that has checked reads "The latest release is Duewise 1.0.3. Last checked …". Only Check now can lead to "Couldn't check for updates. Try again later.". "Couldn't open the release page. Try again, or open GitHub in your browser." appears after a failed Get update from either page.
+
+**Behavior:** the switch applies at once and is not part of the Save draft. The Save caption still names only appearance, week start and paydays. The banner is not announced when it appears, since it would repeat on every return to Dues; its heading makes it easy to find. Not now hides the banner for that version; Settings keeps offering it. No Android notification is posted for a new version.
+
 ### Item detail (as built, 2026-11-05)
 
 > **Since 2026-11-07:** superseded in part by the [prototype alignment](#prototype-alignment-2026-11-07): the header pencil replaces Edit due, Back to list shows only for an unavailable due, and the page adds the type icon, a Currency / timezone fact and a Notes card (PA08).

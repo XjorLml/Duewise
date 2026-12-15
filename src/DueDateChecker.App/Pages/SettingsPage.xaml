@@ -83,6 +83,29 @@
                         <Label Text="{Binding Message}" IsVisible="{Binding HasMessage}" AutomationId="SettingsDataMessage" />
                     </VerticalStackLayout>
                 </Border>
+                <!-- specs/update-check (UQ1–UQ4 decided 2026-12-15): the app's version, the latest GitHub release,
+                     the automatic-check switch and Check now. Its BindingContext is the shared UpdateViewModel, set
+                     in code-behind; the switch applies at once and is not part of the Save draft. -->
+                <Border x:Name="UpdatesCard" Style="{StaticResource SurfaceCard}" x:DataType="vm:UpdateViewModel">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="App updates" Style="{StaticResource Heading2}" />
+                        <Label Text="{Binding VersionText}" Style="{StaticResource SupportingLabel}" AutomationId="SettingsUpdateVersion" />
+                        <Label Text="{Binding StatusText}" AutomationId="SettingsUpdateStatus" />
+                        <ActivityIndicator IsRunning="{Binding IsChecking}" IsVisible="{Binding IsChecking}" SemanticProperties.Description="Checking for updates" />
+                        <Button Text="Get update" Clicked="OnGetUpdateClicked" IsVisible="{Binding IsAvailable}" AutomationId="SettingsGetUpdate"
+                                SemanticProperties.Hint="Opens the release page in your browser" />
+                        <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
+                            <Label Text="Check for updates automatically" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            <CheckBox Grid.Column="1" IsChecked="{Binding AutomaticChecks}" AutomationId="SettingsAutomaticUpdates"
+                                      Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                                      SemanticProperties.Description="Check for updates automatically" />
+                        </Grid>
+                        <Label Text="Once a day, Duewise asks GitHub for the newest version. GitHub sees your internet address; your dues never leave this phone. Applies at once."
+                               Style="{StaticResource CaptionLabel}" />
+                        <Button Text="Check now" Command="{Binding CheckNowCommand}" Style="{StaticResource SecondaryButton}"
+                                AutomationId="SettingsCheckNow" SemanticProperties.Hint="Asks GitHub for the newest version" />
+                    </VerticalStackLayout>
+                </Border>
                 <Border Style="{StaticResource NoticeCard}">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                         <pages:Glyph Kind="shield" Size="20" VerticalOptions="Start"

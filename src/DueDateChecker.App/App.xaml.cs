@@ -31,8 +31,10 @@ public partial class App : Application
 		var window = new Window(shell);
 		var reminders = _services.GetRequiredService<Services.ReminderCoordinator>();
         var taps = _services.GetRequiredService<Services.ReminderTapRouter>();
-        window.Created += async (_, _) => { await reminders.ReconcileAsync(); await taps.TryOpenAsync(shell); };
-        window.Resumed += async (_, _) => { await reminders.ReconcileAsync(); await shell.RefreshCurrentPageAsync(); await taps.TryOpenAsync(shell); };
+        // specs/update-check UC06: after the reminder work, without waiting; it checks at most once a day and never throws.
+        var updates = _services.GetRequiredService<Services.UpdateCheckService>();
+        window.Created += async (_, _) => { await reminders.ReconcileAsync(); await taps.TryOpenAsync(shell); _ = updates.CheckAutomaticallyAsync(); };
+        window.Resumed += async (_, _) => { await reminders.ReconcileAsync(); await shell.RefreshCurrentPageAsync(); await taps.TryOpenAsync(shell); _ = updates.CheckAutomaticallyAsync(); };
 		return window;
 	}
 }

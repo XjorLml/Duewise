@@ -6,6 +6,14 @@ Last documentation/source inspection: **2026-11-08**. See the native notificatio
 
 ## Current focus
 
+**Update check implemented, 2026-12-15 (committed; Android build and phone checks pending).** The user asked whether the app could announce new versions while it is distributed only on GitHub Releases, asked for the spec first, then answered "go with the recommendations" ([spec](../../specs/update-check/spec.md), [PRD](../PRD.md#update-check-2026-12-15), [SDD](../SDD.md#update-check-contract), [ADR 014](../adr/014-update-check.md)).
+- The app asks GitHub's public latest-release API at most once a day while it is open, with a Settings switch that is on by default.
+- Settings gets an "App updates" card and Dues a dismissible banner. Get update opens the release page.
+- This is the app's first network use; every due operation stays offline.
+- The live reply showed the repository is now `XjorLml/Duewise`; the app uses that name.
+- Evidence, agent-observed on Linux/WSL2 on a snapshot of the tree that includes another session's uncommitted onboarding work: Core 265/265, App 403/403, and an Android Release build with 0 warnings and 0 errors ([tasks](../../specs/update-check/tasks.md#evidence-2026-12-15)).
+- **Not done:** emulator and phone checks (UC01–UC10), including a release-signed install and airplane mode.
+
 **Drawn marks placed, 2026-12-14 (latest source, not built for Android):** after the user's "go with A for both" (UX42 option A and the button option A in the [asset-refresh plan](../../specs/asset-refresh/plan.md#placing-the-remaining-assets-proposed-2026-12-14)):
 - **Status marks:** rows, the Details badge and the category picker draw check, alert, dot and ring glyphs instead of typed ✓ ! ● ○.
 - **Chevrons:** "All dues" and the Dues fold draw a chevron instead of a typed ›.
