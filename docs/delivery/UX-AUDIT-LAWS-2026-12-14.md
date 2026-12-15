@@ -20,7 +20,7 @@ The user supplied a structured audit brief on 2026-12-14 (Laws of UX, visual fou
 
 - **The brief's first rule could not be met.** The primary tasks were not performed on a Release build, and no screenshots of the native app were taken in either mode, at either size or at the largest font. Every number below is therefore **computed from code or tokens** (with `file:line`) or **inferred**; nothing is **measured** on a device. Timings (Doherty) are all "not measured".
 - Contrast and colour-vision values are computed from the token hex values (WCAG 2.x luminance; Machado 2009 matrices at full severity for deuteranopia and protanopia).
-- Observer: agent, 2026-12-14, source at branch `calendar-perf-glass-nav` (`3e30f1b` plus uncommitted prototype work, which does not touch the app).
+- Observer: agent, 2026-12-14, source at branch `calendar-perf-glass-nav` (`0f725df` plus uncommitted prototype work, which does not touch the app).
 
 ## 1. Summary
 

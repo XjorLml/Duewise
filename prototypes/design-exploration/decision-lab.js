@@ -391,7 +391,7 @@ const D2=[
 const WAVES2={6:'Wave 6 · never miss a payment',7:'Wave 7 · more dues, plainer words',8:'Wave 8 · protect data and typing',9:'Wave 9 · small'};
 
 /* ---- Round 4 drawings (docs/delivery/UX-REVIEW-2026-12-14.md): the app as built on branch
-   calendar-perf-glass-nav (3e30f1b), with no Add caption. Sample date Monday 14 Dec 2026, paydays 15
+   calendar-perf-glass-nav (0f725df), with no Add caption. Sample date Monday 14 Dec 2026, paydays 15
    and 30. Close-ups (.m-crop) are drawn at actual size, 1 dp = 1 CSS px, in the app's own Plus Jakarta
    Sans, so digit widths, strokes and line breaks follow the phone closely (the browser's line breaking
    is close to Android's, not identical). ---- */
