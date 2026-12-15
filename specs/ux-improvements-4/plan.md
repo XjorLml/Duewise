@@ -1,6 +1,6 @@
 # UX improvements plan, round 4
 
-Order and approach for the [round 4 options](spec.md). Findings and evidence: [UX review 2026-12-14](../../docs/delivery/UX-REVIEW-2026-12-14.md); approaches: its [recommendations](../../docs/delivery/UX-REVIEW-2026-12-14.md#recommendations-by-value). Nothing starts until the user decides.
+Order and approach for the [round 4 options](spec.md). Findings and evidence: [UX review 2026-12-14](../../docs/delivery/UX-REVIEW-2026-12-14.md); approaches: its [recommendations](../../docs/delivery/UX-REVIEW-2026-12-14.md#recommendations-by-value). The user took option A for every open item on 2026-12-15; see the [decision log](spec.md#decision-log).
 
 ## Ranking
 

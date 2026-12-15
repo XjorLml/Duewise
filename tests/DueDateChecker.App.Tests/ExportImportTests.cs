@@ -39,6 +39,43 @@ public sealed class ExportImportTests : IDisposable
         new(_database, archive ?? new SqliteDueArchive(_path), _files, new FixedClock(Now),
             new ReminderCoordinator(_database, _repository, new SqliteReminderStore(_path), _platform, new FixedClock(Now)));
 
+    private DataTransferViewModel NewViewModel(IBackupStateStorage backups) =>
+        new(_database, new SqliteDueArchive(_path), _files, new FixedClock(Now),
+            new ReminderCoordinator(_database, _repository, new SqliteReminderStore(_path), _platform, new FixedClock(Now)), backups);
+
+    // ---- UX21 (decided 2026-12-15): the last export time ----
+
+    [Fact]
+    public async Task A_saved_export_records_its_time_and_Settings_shows_the_Manila_date()
+    {
+        await _repository.AddAsync(Bill("Rent", 30));
+        var backups = new MemoryBackupStateStorage();
+        var vm = NewViewModel(backups);
+        Assert.Equal("Not exported yet", vm.LastExportText);
+
+        await vm.ExportCommand.ExecuteAsync(null);
+
+        Assert.Equal(Now, backups.Read().LastExportUtc);
+        Assert.Equal("Last exported 06 Nov 2026", vm.LastExportText); // 17:00 UTC on 05 Nov is 06 Nov in Manila
+    }
+
+    [Theory]
+    [InlineData(false, false)] // cancelled in the save dialog
+    [InlineData(true, false)]  // the save failed
+    public async Task A_cancelled_or_failed_export_does_not_count(bool fail, bool saveResult)
+    {
+        await _repository.AddAsync(Bill("Rent", 30));
+        _files.FailSave = fail;
+        _files.SaveResult = saveResult;
+        var backups = new MemoryBackupStateStorage();
+        var vm = NewViewModel(backups);
+
+        await vm.ExportCommand.ExecuteAsync(null);
+
+        Assert.Null(backups.Read().LastExportUtc);
+        Assert.Equal("Not exported yet", vm.LastExportText);
+    }
+
     private static Due Bill(string title, int day) => Due.Create(title, Money.FromCentavos(150000), new DateOnly(2026, 11, day), Now, null, DueCategory.Bill);
 
     // A file made by the real exporter from another database: two showing dues and one deleted.

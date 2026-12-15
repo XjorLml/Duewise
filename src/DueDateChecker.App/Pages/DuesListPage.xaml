@@ -13,9 +13,9 @@
                         SelectionMode="Single" SelectionChanged="OnDueSelected"
                         SemanticProperties.Description="Your saved dues; select a due to view its details">
             <CollectionView.Header>
-                <VerticalStackLayout Spacing="16" Padding="0,8,0,0">
+                <VerticalStackLayout Spacing="20" Padding="0,8,0,0">
                     <pages:RootHeader RemindersClicked="OnRemindersClicked" />
-                    <VerticalStackLayout Spacing="6">
+                    <VerticalStackLayout Spacing="8">
                         <!-- DG1 (specs/distinctive-design, option A, chosen 2026-12-15): a plain noun title, a live fact below. -->
                         <Label x:Name="Heading" Text="Dues" Style="{StaticResource Heading1}" />
                         <Label Text="{Binding HeadingFactText}" Style="{StaticResource CaptionLabel}" AutomationId="DuesHeadingFact" />
@@ -25,7 +25,7 @@
                          Its BindingContext is the shared UpdateViewModel, set in code-behind. -->
                     <Border x:Name="UpdateBanner" Style="{StaticResource SurfaceCard}" x:DataType="vm:UpdateViewModel"
                             IsVisible="{Binding ShowsBanner}" AutomationId="DuesUpdateBanner">
-                        <VerticalStackLayout Spacing="10">
+                        <VerticalStackLayout Spacing="12">
                             <Label Text="{Binding AvailableText}" Style="{StaticResource Heading3}" SemanticProperties.HeadingLevel="Level2" />
                             <Label Text="Get update opens the release page, where you can download and install it."
                                    Style="{StaticResource SupportingLabel}" />
@@ -64,7 +64,7 @@
                             <Grid ColumnDefinitions="*,Auto">
                                 <Picker Title="Type" ItemsSource="{Binding TypeFilters}" SelectedItem="{Binding TypeFilter}"
                                         AutomationId="DuesType" SemanticProperties.Description="Filter saved dues by type" />
-                                <pages:Glyph Grid.Column="1" Kind="next" Size="20" VerticalOptions="Center" Margin="0,0,4,0"
+                                <pages:Glyph Grid.Column="1" Kind="down" Size="20" VerticalOptions="Center" Margin="0,0,4,0"
                                              Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
                             </Grid>
                         </Border>
@@ -72,8 +72,15 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="{Binding MatchCountText}" Style="{StaticResource Heading3}" VerticalOptions="Center"
                                AutomationId="DuesMatchCount" SemanticProperties.HeadingLevel="Level2" />
+                        <!-- UX52 (decided 2026-12-15, option A): one Reset filters at a time; the no-match card carries it. -->
                         <Button Grid.Column="1" Text="Reset filters" Command="{Binding ClearFiltersCommand}" IsEnabled="{Binding HasFilters}"
-                                Style="{StaticResource LinkButton}" AutomationId="DuesReset" />
+                                Style="{StaticResource LinkButton}" AutomationId="DuesReset">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsNoMatches}" Value="True">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
                     </Grid>
 
                     <Border Style="{StaticResource SurfaceCard}" IsVisible="{Binding HasError}">
@@ -91,8 +98,10 @@
                             <Image Source="{AppThemeBinding Light=brand_mark.png, Dark=brand_mark_dark.png}" WidthRequest="56" HeightRequest="56" HorizontalOptions="Start"
                                    AutomationProperties.IsInAccessibleTree="False" />
                             <Label Text="Room for your first due." Style="{StaticResource Heading2}" />
-                            <Label Text="No dues yet. Tap Add in the bottom bar to add a bill, subscription or task."
-                                   Style="{StaticResource SupportingLabel}" />
+                            <Label Text="No dues yet. Add a bill, subscription or task." Style="{StaticResource SupportingLabel}" />
+                            <!-- UX46 (decided 2026-12-15, option A): the same editor as the bar's Add disc. -->
+                            <pages:GlyphButton Text="Add a due" Glyph="plus" Clicked="OnAddClicked" HorizontalOptions="Start" ButtonPadding="20,0"
+                                               AutomationId="DuesAddFirst" Description="Add a due" />
                         </VerticalStackLayout>
                     </Border>
                     <Border Style="{StaticResource SurfaceCard}" IsVisible="{Binding IsNoMatches}">

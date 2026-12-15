@@ -10,7 +10,7 @@
         <Grid>
             <Border x:Name="Pill" Style="{StaticResource SegmentPill}" HorizontalOptions="Start" IsVisible="False"
                     InputTransparent="True" AutomationProperties.IsInAccessibleTree="False" />
-            <Grid x:Name="Host" ColumnSpacing="3" />
+            <Grid x:Name="Host" ColumnSpacing="4" />
         </Grid>
     </Border>
 </ContentView>

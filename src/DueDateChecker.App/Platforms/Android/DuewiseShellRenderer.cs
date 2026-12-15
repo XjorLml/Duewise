@@ -371,12 +371,17 @@ public sealed class DuewiseShellRenderer : ShellRenderer
                     var page = new PageFrame(bar.Context!);
                     page.AddView(content, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
                     var frame = new FrameLayout(bar.Context!);
-                    // The dock is added first so it receives window insets before the page can consume them
-                    // (Android 8–10 stop at the first consumer); a raised Z still draws it, and routes taps to
-                    // it, above the page.
-                    frame.AddView(dock, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent, GravityFlags.Bottom));
+                    // The page must come first. Shell places each page by finding its navigation area by view ID,
+                    // and the bar's menu items reuse small IDs: the Add slot is 2, like the navigation area. With
+                    // the dock first, that search found the Add slot and the whole page was drawn inside it
+                    // (seen on the user's phone, 2026-12-15). The dock, added last, draws and takes taps on top.
                     frame.AddView(page, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
+                    frame.AddView(dock, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent, GravityFlags.Bottom));
                     dock.TranslationZ = dock.Dp(1);
+                    // Android 8–10 stop handing out window insets at the first child that consumes them, which
+                    // could be the page. The frame gives both children the same insets, so the card still
+                    // floats above the system navigation bar.
+                    ViewCompat.SetOnApplyWindowInsetsListener(frame, new InsetsToEachChild());
                     parent.AddView(frame, contentIndex, contentParams);
                     if (OperatingSystem.IsAndroidVersionAtLeast(31))
                     {
@@ -423,6 +428,21 @@ public sealed class DuewiseShellRenderer : ShellRenderer
                     view.SetPadding(view.PaddingLeft, view.PaddingTop, view.PaddingRight, 0);
                     dock.PlaceCard(bars?.Left ?? 0, bars?.Right ?? 0, bars?.Bottom ?? 0);
                     return insets;
+                }
+            }
+
+            /// <summary>Hands the same window insets to every child, then reports them consumed so the frame's
+            /// own dispatch does not deliver them a second time.</summary>
+            private sealed class InsetsToEachChild : Java.Lang.Object, AndroidX.Core.View.IOnApplyWindowInsetsListener
+            {
+                public WindowInsetsCompat? OnApplyWindowInsets(AView? view, WindowInsetsCompat? insets)
+                {
+                    if (view is not ViewGroup group || insets is null) return insets;
+                    for (var i = 0; i < group.ChildCount; i++)
+                    {
+                        if (group.GetChildAt(i) is { } child) ViewCompat.DispatchApplyWindowInsets(child, insets);
+                    }
+                    return WindowInsetsCompat.Consumed;
                 }
             }
 

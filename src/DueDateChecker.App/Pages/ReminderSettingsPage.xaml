@@ -11,7 +11,7 @@
         <pages:PushedHeader Title="Reminders" Padding="8,0" />
         <ScrollView Grid.Row="1">
             <VerticalStackLayout x:Name="PageContent" Spacing="16">
-                <VerticalStackLayout Spacing="6">
+                <VerticalStackLayout Spacing="8">
                     <!-- DG1 (specs/distinctive-design, option A, chosen 2026-12-15): a plain noun title, a live fact below. -->
                     <Label Text="Reminders" Style="{StaticResource Heading1}" />
                     <Label Text="{Binding HeadingFactText}" Style="{StaticResource CaptionLabel}" AutomationId="ReminderHeadingFact" />
@@ -20,7 +20,7 @@
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                         <pages:Glyph Kind="bell" VerticalOptions="Start"
                                      Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
-                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                        <VerticalStackLayout Grid.Column="1" Spacing="4">
                             <Label Text="{Binding StatusTitle}" FontFamily="JakartaBold" FontSize="16" AutomationId="ReminderEnabledState"
                                    SemanticProperties.Description="{Binding EnabledText}"
                                    TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
@@ -31,7 +31,7 @@
                 </Border>
 
                 <Border Style="{StaticResource SurfaceCard}">
-                    <VerticalStackLayout Spacing="10">
+                    <VerticalStackLayout Spacing="12">
                         <Label Text="Your schedule" Style="{StaticResource Heading2}" />
                         <Label Text="On each due date, with optional nudges the day before and while a due is overdue." Style="{StaticResource SupportingLabel}" />
                         <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
@@ -52,24 +52,39 @@
                         </Grid>
                         <Label Text="Time · Asia/Manila" Style="{StaticResource FieldLabel}" />
                         <Border Style="{StaticResource FieldBorder}">
-                            <TimePicker Time="{Binding ReminderTime}" Format="HH:mm" IsEnabled="{Binding CanEdit}" AutomationId="ReminderTime"
-                                        SemanticProperties.Description="Reminder time, Asia/Manila" />
+                            <!-- UX47: a down chevron marks every picker. -->
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TimePicker Time="{Binding ReminderTime}" Format="HH:mm" IsEnabled="{Binding CanEdit}" AutomationId="ReminderTime"
+                                            SemanticProperties.Description="Reminder time, Asia/Manila" />
+                                <pages:Glyph Grid.Column="1" Kind="down" Size="20" VerticalOptions="Center" Margin="0,0,4,0"
+                                             Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                            </Grid>
                         </Border>
                     </VerticalStackLayout>
                 </Border>
 
                 <Border Style="{StaticResource SurfaceCard}">
-                    <VerticalStackLayout Spacing="10">
+                    <VerticalStackLayout Spacing="12">
                         <Label Text="Quiet hours" Style="{StaticResource Heading2}" />
                         <Label Text="From" Style="{StaticResource FieldLabel}" />
                         <Border Style="{StaticResource FieldBorder}">
-                            <TimePicker Time="{Binding QuietStart}" Format="HH:mm" IsEnabled="{Binding CanEdit}" AutomationId="ReminderQuietStart"
-                                        SemanticProperties.Description="Quiet hours start, Asia/Manila" />
+                            <!-- UX47: a down chevron marks every picker. -->
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TimePicker Time="{Binding QuietStart}" Format="HH:mm" IsEnabled="{Binding CanEdit}" AutomationId="ReminderQuietStart"
+                                            SemanticProperties.Description="Quiet hours start, Asia/Manila" />
+                                <pages:Glyph Grid.Column="1" Kind="down" Size="20" VerticalOptions="Center" Margin="0,0,4,0"
+                                             Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                            </Grid>
                         </Border>
                         <Label Text="Until" Style="{StaticResource FieldLabel}" />
                         <Border Style="{StaticResource FieldBorder}">
-                            <TimePicker Time="{Binding QuietEnd}" Format="HH:mm" IsEnabled="{Binding CanEdit}" AutomationId="ReminderQuietEnd"
-                                        SemanticProperties.Description="Quiet hours end, Asia/Manila" />
+                            <!-- UX47: a down chevron marks every picker. -->
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TimePicker Time="{Binding QuietEnd}" Format="HH:mm" IsEnabled="{Binding CanEdit}" AutomationId="ReminderQuietEnd"
+                                            SemanticProperties.Description="Quiet hours end, Asia/Manila" />
+                                <pages:Glyph Grid.Column="1" Kind="down" Size="20" VerticalOptions="Center" Margin="0,0,4,0"
+                                             Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                            </Grid>
                         </Border>
                         <Label Text="Reminders move to the next allowed time, skipping dates that have passed. Equal times turn quiet hours off."
                                Style="{StaticResource CaptionLabel}" />
@@ -78,11 +93,11 @@
 
                 <!-- UX29 (2026-11-16): Android keeps each channel's sound and banner; these rows open them. -->
                 <Border Style="{StaticResource SurfaceCard}">
-                    <VerticalStackLayout Spacing="10">
+                    <VerticalStackLayout Spacing="12">
                         <Label Text="Sound &amp; alert style" Style="{StaticResource Heading2}" />
                         <Label Text="Android keeps a sound for each kind of reminder. Tap one to choose its ringtone, vibration or banner." Style="{StaticResource SupportingLabel}" />
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="56">
-                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <VerticalStackLayout Spacing="4" VerticalOptions="Center">
                                 <Label Text="Due today" Style="{StaticResource Heading3}" />
                                 <Label Text="On the due date and when overdue" Style="{StaticResource CaptionLabel}" />
                                 <Label Text="{Binding DueTodayStyle}" Style="{StaticResource SupportingLabel}" AutomationId="ReminderDueTodaySoundState" />
@@ -93,7 +108,7 @@
                                     SemanticProperties.Description="{Binding DueTodayStyle, StringFormat='Due today reminders, {0}. Opens Android sound settings'}" />
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="56">
-                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <VerticalStackLayout Spacing="4" VerticalOptions="Center">
                                 <Label Text="Coming up" Style="{StaticResource Heading3}" />
                                 <Label Text="The day before" Style="{StaticResource CaptionLabel}" />
                                 <Label Text="{Binding ComingUpStyle}" Style="{StaticResource SupportingLabel}" AutomationId="ReminderComingUpSoundState" />
@@ -114,15 +129,15 @@
                 <!-- Android's own status and tools (F05, UX04 maker steps), folded like the prototype's diagnostics. -->
                 <Border Style="{StaticResource SurfaceCard}" Padding="0">
                     <VerticalStackLayout>
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" MinimumHeightRequest="56" Padding="16,0">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="56" Padding="16,0">
                             <Label Text="Notification readiness &amp; privacy" FontFamily="JakartaSemibold" FontSize="16" VerticalOptions="Center"
                                    TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
-                            <pages:Glyph Grid.Column="1" x:Name="ReadinessGlyph" Kind="plus" Size="20" VerticalOptions="Center"
+                            <pages:Glyph Grid.Column="1" x:Name="ReadinessGlyph" Kind="down" Size="20" VerticalOptions="Center"
                                          Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
                             <Button Grid.ColumnSpan="2" Style="{StaticResource OverlayButton}" Clicked="OnReadinessToggled" AutomationId="ReminderReadiness"
                                     SemanticProperties.Description="Notification readiness and privacy. Shows Android status and settings" />
                         </Grid>
-                        <VerticalStackLayout x:Name="ReadinessBody" IsVisible="False" Spacing="10" Padding="16,0,16,16">
+                        <VerticalStackLayout x:Name="ReadinessBody" IsVisible="False" Spacing="12" Padding="16,0,16,16">
                             <Label Text="{Binding StatusText}" Style="{StaticResource SupportingLabel}" AutomationId="ReminderPermissionState" />
                             <Label Text="{Binding BackgroundText}" Style="{StaticResource SupportingLabel}" AutomationId="ReminderBackgroundState" />
                             <Label Text="{Binding MakerStepsText}" IsVisible="{Binding HasMakerSteps}" Style="{StaticResource SupportingLabel}" AutomationId="ReminderMakerSteps" />

@@ -62,6 +62,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<ReminderPaymentService>();
         builder.Services.AddSingleton<IDueArchiveStore>(new SqliteDueArchive(databasePath));
         builder.Services.AddSingleton<IDueFileService, Platforms.Android.AndroidDueFileService>();
+        // UX21: when the last export was saved, for Settings and the Dashboard's monthly suggestion.
+        builder.Services.AddSingleton<IBackupStateStorage, MauiBackupStateStorage>();
         builder.Services.AddTransient<DataTransferViewModel>();
         builder.Services.AddSingleton<IMessageHost, Platforms.Android.AndroidMessageHost>();
         builder.Services.AddSingleton<DeletionUndo>();
@@ -127,13 +129,43 @@ public static class MauiProgram
 			});
 		}
 
-		// DG3 (specs/distinctive-design): amounts always use tabular figures, so digits line up and a
-		// total keeps its width when it changes. Plus Jakarta Sans includes the "tnum" feature.
-		Microsoft.Maui.Handlers.LabelHandler.Mapper.AppendToMapping("DuewiseTabularAmount", (handler, view) =>
+		// DG3 (specs/distinctive-design) set tabular figures on amounts. UX39 (decided 2026-12-15, option A)
+		// extends them to every number: labels, the amount field and the date and time pickers, so digits
+		// line up in lists and a changing figure keeps its width. Plus Jakarta Sans includes "tnum"; it
+		// changes digits only.
+		Microsoft.Maui.Handlers.LabelHandler.Mapper.AppendToMapping("DuewiseTabularFigures", (handler, _) =>
+			handler.PlatformView.FontFeatureSettings = "tnum");
+		Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("DuewiseTabularFigures", (handler, _) =>
+			handler.PlatformView.FontFeatureSettings = "tnum");
+		Microsoft.Maui.Handlers.DatePickerHandler.Mapper.AppendToMapping("DuewiseTabularFigures", (handler, _) =>
+			handler.PlatformView.FontFeatureSettings = "tnum");
+		Microsoft.Maui.Handlers.TimePickerHandler.Mapper.AppendToMapping("DuewiseTabularFigures", (handler, _) =>
+			handler.PlatformView.FontFeatureSettings = "tnum");
+		Microsoft.Maui.Handlers.PickerHandler.Mapper.AppendToMapping("DuewiseTabularFigures", (handler, _) =>
+			handler.PlatformView.FontFeatureSettings = "tnum");
+
+		// UX48 (decided 2026-12-15, option A): headings break into balanced lines, so a large-text title
+		// never leaves one word alone on its last line. Body text keeps Android's default breaking.
+		Microsoft.Maui.Handlers.LabelHandler.Mapper.AppendToMapping("DuewiseBalancedHeadings", (handler, view) =>
 		{
-			if (view is Pages.AmountLabel)
-				handler.PlatformView.FontFeatureSettings = "tnum";
+			if (view is Label { Style: { } style } && IsHeading(style))
+				handler.PlatformView.BreakStrategy = Android.Text.BreakStrategy.Balanced;
 		});
+
+		// UX40 (decided 2026-12-15, option A): an outer focus ring with a gap, drawn for the focused state.
+		// Re-applied when the corner radius or the theme-bound background changes.
+		foreach (var key in new[] { nameof(Button.CornerRadius), nameof(IView.Background) })
+		{
+			Microsoft.Maui.Handlers.ButtonHandler.Mapper.AppendToMapping(key, (handler, view) =>
+				Platforms.Android.FocusRing.Apply(handler.PlatformView, view.CornerRadius));
+		}
 #endif
 	}
+
+#if ANDROID
+	private static readonly string[] HeadingStyles = ["Heading1", "Heading2", "Heading3"];
+
+	private static bool IsHeading(Style style) => Application.Current?.Resources is { } resources
+		&& HeadingStyles.Any(key => resources.TryGetValue(key, out var value) && ReferenceEquals(value, style));
+#endif
 }

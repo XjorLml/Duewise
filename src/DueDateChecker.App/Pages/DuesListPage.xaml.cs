@@ -78,4 +78,10 @@ public partial class DuesListPage : ContentPage
             _navigating = false;
         }
     }
+
+    // UX46: the first-run card's "Add a due" opens the same editor as the bar's Add disc.
+    private async void OnAddClicked(object? sender, EventArgs e)
+    {
+        if (Shell.Current is AppShell shell) await shell.OpenAddAsync();
+    }
 }

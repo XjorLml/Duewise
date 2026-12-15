@@ -14,12 +14,12 @@
         <ScrollView Grid.Row="1">
             <VerticalStackLayout x:Name="PageContent" Spacing="20">
                 <!-- Prototype Details (PA08): icon, title, amount, status, facts, payment action, notes, times. -->
-                <VerticalStackLayout Spacing="10" IsVisible="{Binding HasDetails}">
+                <VerticalStackLayout Spacing="12" IsVisible="{Binding HasDetails}">
                     <Border WidthRequest="48" HeightRequest="48" StrokeThickness="0" StrokeShape="Ellipse" HorizontalOptions="Start"
                             BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceMutedLight}, Dark={StaticResource SurfaceMutedDark}}"
                             AutomationProperties.ExcludedWithChildren="True">
                         <pages:Glyph Kind="{Binding Item.TypeGlyph}" HorizontalOptions="Center" VerticalOptions="Center"
-                                     Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                                     Color="{AppThemeBinding Light={StaticResource SoftAccentLight}, Dark={StaticResource SoftAccentDark}}" />
                     </Border>
                     <Label Text="{Binding Item.Title}" Style="{StaticResource Heading1}" FontSize="26" />
                     <pages:AmountLabel Amount="{Binding Item.AmountText}" Style="{StaticResource HeroAmount}" IsVisible="{Binding Item.HasAmount}" />
@@ -32,46 +32,49 @@
                             </DataTrigger>
                         </Label.Triggers>
                     </Label>
-                    <pages:StatusBadge Status="{Binding Item.StatusText}" AutomationId="DetailsStatus" />
+                    <!-- UX23 (decided 2026-12-15, option A): an overdue due says how late it is beside the badge;
+                         the badge keeps the word Overdue. -->
+                    <HorizontalStackLayout Spacing="12">
+                        <pages:StatusBadge Status="{Binding Item.StatusText}" AutomationId="DetailsStatus" VerticalOptions="Center" />
+                        <Label Text="{Binding Item.DaysLateText}" IsVisible="{Binding Item.IsLate}" Style="{StaticResource SupportingLabel}"
+                               VerticalOptions="Center" AutomationId="DetailsDaysLate"
+                               TextColor="{AppThemeBinding Light={StaticResource DestructiveLight}, Dark={StaticResource DestructiveDark}}" />
+                    </HorizontalStackLayout>
+                    <!-- UX52 (decided 2026-12-15, option A): the page's main action sits directly under the status. -->
+                    <!-- UX01 (decided 2026-11-06): one tap saves the payment status. -->
+                    <pages:GlyphButton Text="{Binding PaidActionText}" Glyph="check" Clicked="OnTogglePaidClicked" IsEnabled="{Binding CanTogglePaid}"
+                                       HorizontalOptions="Start" ButtonPadding="20,0" Margin="0,4,0,0" AutomationId="DetailsTogglePaid"
+                                       Description="{Binding PaidActionText}" Hint="{Binding PaidActionHint}" />
+                    <Label Text="{Binding PaymentError}" IsVisible="{Binding HasPaymentError}" Style="{StaticResource ErrorLabel}" />
+                    <Label Text="{Binding NextOccurrenceText}" IsVisible="{Binding HasNextOccurrenceText}" Style="{StaticResource SupportingLabel}"
+                           AutomationId="DetailsNextAdded" />
                     <BoxView Style="{StaticResource Divider}" Margin="0,8,0,0" />
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="0,10">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="0,12">
                         <Label Text="Due date" Style="{StaticResource SupportingLabel}" VerticalOptions="Center" />
                         <Label Grid.Column="1" Text="{Binding Item.DateText}" Style="{StaticResource FactValue}" VerticalOptions="Center" />
                     </Grid>
                     <BoxView Style="{StaticResource Divider}" />
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="0,10">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="0,12">
                         <Label Text="Due type" Style="{StaticResource SupportingLabel}" VerticalOptions="Center" />
                         <Label Grid.Column="1" Text="{Binding Item.CategoryText}" Style="{StaticResource FactValue}" VerticalOptions="Center"
                                AutomationId="DetailsCategory" />
                     </Grid>
                     <BoxView Style="{StaticResource Divider}" />
                     <!-- F07 recurrence (RC07): only repeating dues show this row. -->
-                    <VerticalStackLayout IsVisible="{Binding Item.IsRepeating}" Spacing="10">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="0,10">
+                    <VerticalStackLayout IsVisible="{Binding Item.IsRepeating}" Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="0,12">
                             <Label Text="Repeats" Style="{StaticResource SupportingLabel}" VerticalOptions="Center" />
                             <Label Grid.Column="1" Text="{Binding Item.RepeatFactText}" Style="{StaticResource FactValue}" VerticalOptions="Center"
                                    AutomationId="DetailsRepeat" />
                         </Grid>
                         <BoxView Style="{StaticResource Divider}" />
                     </VerticalStackLayout>
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="0,10">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="0,12">
                         <Label Text="Category" Style="{StaticResource SupportingLabel}" VerticalOptions="Center" />
                         <Label Grid.Column="1" Text="{Binding Item.DetailedCategoryText}" Style="{StaticResource FactValue}"
                                VerticalOptions="Center" AutomationId="DetailsPHCategory" />
                     </Grid>
                     <BoxView Style="{StaticResource Divider}" />
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="0,10">
-                        <Label Text="Currency / timezone" Style="{StaticResource SupportingLabel}" VerticalOptions="Center" />
-                        <Label Grid.Column="1" Text="PHP / Asia/Manila" Style="{StaticResource FactValue}" VerticalOptions="Center" />
-                    </Grid>
-                    <BoxView Style="{StaticResource Divider}" />
-                    <!-- UX01 (decided 2026-11-06): one tap saves the payment status. -->
-                    <pages:GlyphButton Text="{Binding PaidActionText}" Glyph="check" Clicked="OnTogglePaidClicked" IsEnabled="{Binding CanTogglePaid}"
-                                       HorizontalOptions="Start" ButtonPadding="20,0" Margin="0,8,0,0" AutomationId="DetailsTogglePaid"
-                                       Description="{Binding PaidActionText}" Hint="{Binding PaidActionHint}" />
-                    <Label Text="{Binding PaymentError}" IsVisible="{Binding HasPaymentError}" Style="{StaticResource ErrorLabel}" />
-                    <Label Text="{Binding NextOccurrenceText}" IsVisible="{Binding HasNextOccurrenceText}" Style="{StaticResource SupportingLabel}"
-                           AutomationId="DetailsNextAdded" />
                     <Border Style="{StaticResource SurfaceCard}" Margin="0,8,0,0">
                         <VerticalStackLayout Spacing="4">
                             <Label Text="Notes" Style="{StaticResource Heading3}" />

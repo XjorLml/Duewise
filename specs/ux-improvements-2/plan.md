@@ -1,6 +1,6 @@
 # UX improvements plan, round 2
 
-Order: highest impact first, as in round 1. Findings: [UX review 2026-11-07](../../docs/delivery/UX-REVIEW-2026-11-07.md). Options: [spec](spec.md). Progress: [tasks](tasks.md). None of the items is decided yet, so each approach below describes the **recommended** option. If the user picks another option, the matching approach is rewritten before work starts.
+Order: highest impact first, as in round 1. Findings: [UX review 2026-11-07](../../docs/delivery/UX-REVIEW-2026-11-07.md). Options: [spec](spec.md). Progress: [tasks](tasks.md). Each approach below describes the **recommended** option, which the user chose for every open item on 2026-12-15 ([decision log](spec.md#decision-log)); UX26 was adapted to the texts of that date ([as built](#ux26-as-built-2026-12-15)).
 
 ## Ranking
 
@@ -69,6 +69,23 @@ Proposed wording for option A. Each line can be adjusted when the user decides.
 | Settings caption | A few preferences. A clearer routine. Saved on this device. | Saved on this device. Amounts in PHP; dates and times in Asia/Manila. |
 | Editor amount | Bill and Subscription need an amount. Task and Other can leave it blank. · Required for Bill. · Use a decimal point, without commas or a peso symbol. Zero is allowed. · preview | Required for Bill. · preview (the format rule appears only as the error for an invalid amount) |
 | Reminders status | Battery optimization is active… · Newly elapsed times are skipped; delivery is not guaranteed. | Android may delay reminders to save battery. · A reminder time that has already passed is skipped, not sent late. |
+
+### UX26 as built (2026-12-15)
+
+The rewrites above were written before the prototype alignment and DG1 changed most captions, so option A was applied to the texts that existed on 2026-12-15:
+
+| Where | Before | After |
+|---|---|---|
+| Dashboard footer | Counts are global. The amount covers known unpaid dues before your next payday, overdue included. | Removed (the payday label and meta line already say it) |
+| Details | "Currency / timezone · PHP / Asia/Manila" fact row | Removed |
+| Settings fact | Saved on this device | Saved on this device · Amounts in PHP · Dates and times in Asia/Manila |
+| Settings Start of week | Your dates stay in Asia/Manila. | Removed |
+| Settings footer | Save applies appearance, week start and paydays. Leaving this page discards a draft; a Reminders visit keeps it. | Removed; "Unsaved changes" beside Save (UX52) |
+| Settings privacy note | Saved on this device. No account, bank connection or currency switch. | No account, bank connection or currency switch. |
+| Editor amount hint | Optional for Task. Blank means no amount; zero is a recorded amount. | Optional for Task. (the spoken description keeps the rest) |
+| Empty Dashboard and Dues | Tap Add in the bottom bar to add… | Add a bill, subscription or task. plus an "Add a due" button (UX46) |
+
+Details had no "Back to list" for a loaded due any more; the button remains only for an unavailable due, as the PRD requires. The Dues and Calendar captions had already become DG1 live facts.
 
 ## Dependencies and order constraints
 

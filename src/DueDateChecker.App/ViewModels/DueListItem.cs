@@ -4,12 +4,20 @@ using DueDateChecker.Core.Domain;
 namespace DueDateChecker.App.ViewModels;
 
 /// <summary>Row projection shared by Dues, Details, Dashboard and Calendar. Status is the F02
-/// date status (Paid / Overdue / Due today / Upcoming) computed against the product calendar date.</summary>
-public sealed record DueListItem(Due Due, DueStatus Status) : IDueRow
+/// date status (Paid / Overdue / Due today / Upcoming) computed against the product calendar date.
+/// <paramref name="Today"/> is that Manila date; without it an overdue row cannot say how late it is.</summary>
+public sealed record DueListItem(Due Due, DueStatus Status, DateOnly? Today = null) : IDueRow
 {
     /// <summary>Projects an active due for the given Manila date. A paid due is Paid regardless of date.</summary>
     public static DueListItem Create(Due due, DateOnly today)
-        => new(due, DueStatusCalculator.Calculate(due, today) ?? (due.IsPaid ? DueStatus.Paid : DueStatus.Upcoming));
+        => new(due, DueStatusCalculator.Calculate(due, today) ?? (due.IsPaid ? DueStatus.Paid : DueStatus.Upcoming), today);
+
+    /// <summary>UX23 (decided 2026-12-15, option A): how many Manila calendar days an overdue due is late.
+    /// Zero for every other status, or when the date is not known.</summary>
+    public int DaysLate => Status == DueStatus.Overdue && Today is { } today ? Math.Max(0, today.DayNumber - Due.DueDate.DayNumber) : 0;
+    /// <summary>"1 day late" or "N days late"; empty unless overdue. The badge keeps the word Overdue.</summary>
+    public string DaysLateText => DaysLate switch { 0 => "", 1 => "1 day late", var n => $"{n} days late" };
+    public bool IsLate => DaysLate > 0;
 
     public Guid Id => Due.Id;
     public string Title => Due.Title;
@@ -29,6 +37,8 @@ public sealed record DueListItem(Due Due, DueStatus Status) : IDueRow
     // prototype alignment (2026-11-07) rows show it on its own "⟲ Every month" line, not in the meta line.
     public bool IsRepeating => Due.Repeat != RepeatRule.Never;
     public string MetaText => $"{ShortDateText} · {(HasDetailedCategory ? DetailedCategoryText : CategoryText)}";
+    /// <summary>The row's date line after the status (UX20, UX23): "03 Nov · Bill · 4 days late".</summary>
+    public string LineText => IsLate ? $"{MetaText} · {DaysLateText}" : MetaText;
     /// <summary>The row's repeat line (prototype "⟲ Every month"); empty for a due that does not repeat.</summary>
     public string RepeatLineText => Due.Repeat switch
     {
@@ -63,9 +73,10 @@ public sealed record DueListItem(Due Due, DueStatus Status) : IDueRow
     internal string Spoken(string dueDate)
     {
         var category = HasDetailedCategory ? $"{CategoryText}, {DetailedCategoryText}" : CategoryText;
+        var status = IsLate ? $"{StatusText}, {DaysLateText}" : StatusText;
         return IsRepeating
-            ? $"{Title}, {category}, repeats {ReminderText.RepeatPhrase(Due.Repeat)}, {StatusText}, due {dueDate}, {AmountText}. Opens due details."
-            : $"{Title}, {category}, {StatusText}, due {dueDate}, {AmountText}. Opens due details.";
+            ? $"{Title}, {category}, repeats {ReminderText.RepeatPhrase(Due.Repeat)}, {status}, due {dueDate}, {AmountText}. Opens due details."
+            : $"{Title}, {category}, {status}, due {dueDate}, {AmountText}. Opens due details.";
     }
 
     public static string StatusLabel(DueStatus status) => status switch

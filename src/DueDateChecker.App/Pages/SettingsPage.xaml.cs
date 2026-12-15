@@ -16,7 +16,23 @@ public partial class SettingsPage : ContentPage
         DataCard.BindingContext = _data = data;
         UpdatesCard.BindingContext = _updates = updates;
         PageLayout.Connect(this, PageContent, SaveBar, heading: Heading, underBar: true);
-        Appearing += async (_, _) => { Refresh(); await _viewModel.RefreshReminderSummaryAsync(); };
+        Appearing += async (_, _) =>
+        {
+            Refresh();
+            _data.RefreshLastExport();
+            if (ScrollToDataOnAppear) await ScrollToDataAsync();
+            await _viewModel.RefreshReminderSummaryAsync();
+        };
+    }
+
+    /// <summary>UX21: set by the Dashboard's "Save a copy" so the next appearance shows Your data.</summary>
+    public static bool ScrollToDataOnAppear { get; set; }
+
+    public async Task ScrollToDataAsync()
+    {
+        ScrollToDataOnAppear = false;
+        try { await Scroller.ScrollToAsync(DataCard, ScrollToPosition.Start, Motion.Enabled); }
+        catch (Exception) { } // the page stays usable where it is
     }
 
     public void Refresh() => _viewModel.LoadCommand.Execute(null);

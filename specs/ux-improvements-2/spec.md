@@ -1,10 +1,12 @@
 # UX improvements from the 2026-11-07 review
 
-Status: **options recorded 2026-11-07. UX19, UX22, UX24 and UX25 were decided the same day through the [prototype alignment](../prototype-alignment/spec.md) and are built there; the other seven are open; nothing is implemented under this plan.** The user asked for a second audit on 2026-11-07 ("audit the ui/ux again"). Afterwards I offered to record the findings in the docs, plan them and add them to the decision lab, and the user answered "proceed". Findings and evidence: [UX review 2026-11-07](../../docs/delivery/UX-REVIEW-2026-11-07.md). Order and approach: [plan](plan.md). Progress: [tasks](tasks.md). The first round (UX01–UX16, all shipped) is in [UX improvements](../ux-improvements/spec.md).
+Status: **options recorded 2026-11-07. UX19, UX22, UX24 and UX25 were decided the same day through the [prototype alignment](../prototype-alignment/spec.md) and are built there; UX18 was settled by UX33 on 2026-11-16. The other six (UX17, UX20, UX21, UX23, UX26, UX27) took their recommended option on 2026-12-15 and are implemented natively, with phone checks pending.** The user asked for a second audit on 2026-11-07 ("audit the ui/ux again"). Afterwards I offered to record the findings in the docs, plan them and add them to the decision lab, and the user answered "proceed". Findings and evidence: [UX review 2026-11-07](../../docs/delivery/UX-REVIEW-2026-11-07.md). Order and approach: [plan](plan.md). Progress: [tasks](tasks.md). The first round (UX01–UX16, all shipped) is in [UX improvements](../ux-improvements/spec.md).
 
 Nothing here changes an approved rule. [PRD](../../docs/PRD.md) and [DESIGN](../../docs/DESIGN.md) change only after the user decides an item; until then the current rules stay in force. The column "Rule to update when decided" names the text a choice would touch.
 
 ## Decision log
+
+On 2026-12-15 the user asked "how about the Undecided options in the decision lab", saw the list of open items for rounds 2 and 4 with their recommendations, and answered "go with the recommendations". No lab export was pasted. The six open round 2 items below are recorded as option A.
 
 Four items were decided on 2026-11-07, when the user asked to align the app with the live prototype. For round 2 they chose "the prototype settles those three" (UX19, UX22, UX25), and for the calendar "use '2 dues'" (UX24). These four are built under the [prototype alignment spec](../prototype-alignment/spec.md), not this plan. The other seven are chosen in the [decision lab](#html-decision-lab), as in round 1.
 
@@ -14,6 +16,12 @@ Four items were decided on 2026-11-07, when the user asked to align the app with
 | UX22 | A — Ask before discarding | Yes | PRD workflow "Back/Cancel" ([PRD](../../docs/PRD.md#prototype-alignment-decisions-2026-11-07)) |
 | UX24 | The prototype's "1 due" / "2 dues" under the day number | Not one of the listed options (A was a corner badge) | DESIGN calendar grid |
 | UX25 | C — Keep: Save stays, drawn as the prototype's fixed bottom-right Save | No (A was recommended) | None; the PRD F04 draft rule stays |
+| UX17 | A — State on the header bell. The chip it names had become the root-header bell (PA01), so the bell shows the state; decided 2026-12-15 | Yes, adapted to the bell | PRD [recommended options](../../docs/PRD.md#recommended-ux-options-2026-12-15); DESIGN [UX17 A](../../docs/DESIGN.md#recommended-options-2026-12-15) |
+| UX20 | A — Compact rows: the status leads the date line and the amount stands alone. The header half was already met by PA01 and DG1; decided 2026-12-15 | Yes | DESIGN ledger row |
+| UX21 | A — "Last exported" in Settings plus a monthly, dismissible Dashboard suggestion; decided 2026-12-15 | Yes | PRD UX05 suggestion rule; SDD preference keys; DESIGN Settings and Dashboard |
+| UX23 | A — "N days late" beside the badge and on the row's date line; decided 2026-12-15 | Yes | PRD F02 status text note; DESIGN rows and Details |
+| UX26 | A — Plainer, fewer captions, adapted to the DG1 texts (list in the [plan](plan.md#ux26-as-built-2026-12-15)); decided 2026-12-15 | Yes | DESIGN voice and page anatomy; PRD Details row |
+| UX27 | A — Keep Delete in the editor; decided 2026-12-15 | Yes | None |
 | UX18 | Settled 2026-11-16 by UX33: the Dashboard headline now totals what is due before the next payday, overdue included, and states the overdue amount ([PRD](../../docs/PRD.md#ux-review-decisions-2026-11-16)) | Not one of the listed options | PRD F02 summary rule |
 
 ## Options

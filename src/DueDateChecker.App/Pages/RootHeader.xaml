@@ -13,9 +13,11 @@
                    AutomationProperties.IsInAccessibleTree="False" />
         </HorizontalStackLayout>
         <Grid Grid.Column="1" WidthRequest="48" HeightRequest="48">
-            <pages:Glyph Kind="bell" HorizontalOptions="Center" VerticalOptions="Center"
+            <!-- UX17 (decided 2026-12-15, option A, on the bell that replaced the Dues chip): the bell shows the saved
+                 reminder state. Off draws a struck-through bell in the due-soon (amber) colour; nothing prompts. -->
+            <pages:Glyph x:Name="Bell" Kind="bell" HorizontalOptions="Center" VerticalOptions="Center"
                          Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
-            <Button Style="{StaticResource OverlayButton}" Clicked="OnRemindersClicked" AutomationId="HeaderReminders"
+            <Button x:Name="BellButton" Style="{StaticResource OverlayButton}" Clicked="OnRemindersClicked" AutomationId="HeaderReminders"
                     SemanticProperties.Description="Reminders" SemanticProperties.Hint="Opens due-date reminders" />
         </Grid>
     </Grid>

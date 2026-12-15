@@ -1,6 +1,6 @@
 # UX improvements from the 2026-12-14 review
 
-Status: **options recorded and drawn in the decision lab on 2026-12-14. UX36–UX38 decided (option A) and implemented the same day through [round 5](../ux-improvements-5/spec.md); UX39–UX54 undecided.**
+Status: **options recorded and drawn in the decision lab on 2026-12-14. UX36–UX38 decided (option A) and implemented the same day through [round 5](../ux-improvements-5/spec.md); UX42 decided in the asset refresh; UX39–UX41 and UX43–UX54 took option A on 2026-12-15 and are implemented natively, with phone checks pending.**
 
 The user asked for a craft audit on 2026-12-14 ("now audit the entire for" eleven UI principles and seven details), then said "add to prototype first for review". The findings, evidence and limits are in the [UX review](../../docs/delivery/UX-REVIEW-2026-12-14.md). Each finding's approach is in its [recommendations](../../docs/delivery/UX-REVIEW-2026-12-14.md#recommendations-by-value). This spec lists the choices and how the lab presents them.
 
@@ -10,13 +10,30 @@ Nothing here changes an approved rule. [PRD](../../docs/PRD.md) and [DESIGN](../
 
 When the user pastes the lab export, record each choice here: ID, choice, whether it matches the recommendation, and the rule it changes.
 
-On 2026-12-14, after round 5 showed UX36–UX38 next to UX56 and UX57, the user wrote "implement all recommended options". It was taken to mean round 5's five recommendations, and the reply said so. No lab export was pasted. Round 4's other recommendations (UX39–UX54) were not taken as decided.
+On 2026-12-14, after round 5 showed UX36–UX38 next to UX56 and UX57, the user wrote "implement all recommended options". It was taken to mean round 5's five recommendations, and the reply said so. No lab export was pasted. Round 4's other recommendations (UX39–UX54) were not taken as decided then.
+
+On 2026-12-15 the user asked "how about the Undecided options in the decision lab", saw the open items of rounds 2 and 4 with their recommendations, and answered "go with the recommendations". No lab export was pasted. The rows for UX39–UX41 and UX43–UX54 record that answer.
 
 | ID | Choice | Matches the recommendation | Rule changed |
 |---|---|---|---|
 | UX36 | A. Loading row on first load only (Dashboard and Dues) | Yes | None; [SDD](../../docs/SDD.md) page table records `ShowLoading` |
 | UX37 | A. Native button over each row (Dashboard rows, Settings → Reminders) with a pressed tint; Dues selection tint restored | Yes | [DESIGN](../../docs/DESIGN.md) §7 state contract and §9 press: `pressedTint` under an `OverlayButton` |
 | UX38 | A. `borderStrong` (#848E88 light, #64716B dark) on tappable cards only | Yes | DESIGN §3 colour tokens and contrast table |
+| UX39 | A. Tabular figures for every number (labels, amount field, date, time and list pickers) | Yes | DESIGN §4 |
+| UX40 | A. Outer 2 dp focus ring with a 2 dp page-colour gap, drawn by an Android Button mapping | Yes | DESIGN §9 and §7 state contract |
+| UX41 | A. Overdue first as one tinted row ("N overdue · ₱x ›"); the tagline was already gone through DG1 | Yes | PRD recommended options; DESIGN Dashboard |
+| UX43 | A. Pressed 0.75, 160 ms disclosure motion, confirm haptic on Mark as paid | Yes | DESIGN §9 |
+| UX44 | A. 4-unit grid; 20 between root-page sections | Yes | DESIGN §5 and the UX44 row |
+| UX45 | A. 13 → 12 or 14, 15 → 16, 17 → 16 semibold, named 34 sp `typography.amount`, calendar count 12 sp | Yes | DESIGN §4 |
+| UX46 | A. "Add a due" in the Dashboard and Dues first-run cards; "Clear search" in the category picker | Yes | DESIGN empty states |
+| UX47 | A. Down chevrons on collapsible rows (turning up) and on every picker; the date keeps its calendar icon | Yes | DESIGN inputs and pickers |
+| UX48 | A. Balanced breaking for Heading1–3 | Yes | DESIGN §4 |
+| UX49 | A. Radii 10, 14, 22 and pill (computed), inner = outer − padding; the glass bar keeps its decided 26 | Yes | DESIGN §5 |
+| UX50 | A. Lime for actions and selection only; `softAccent` for links, selected segment text and icons; lighter dark `surfaceRaised` for the selected segment. Brand tile unchanged (needs the brand owner) | Yes | DESIGN §3 |
+| UX51 | A. Themed Material dialogs, red Delete and Discard, current type marked, true Delete wording | Yes | PRD recommended options; DESIGN Dialogs |
+| UX52 | A. Mark as paid under the status; Settings Save enabled only with changes plus "Unsaved changes"; one Reset filters | Yes | PRD F04 presentation; DESIGN Details and Settings |
+| UX53 | A. Bill glyph 16 units wide; counters baseline-aligned (drawn status marks came with UX42) | Yes | DESIGN §6 |
+| UX54 | A. Record the shipped shadows: bar card elevation 6, disc 12 | Yes | DESIGN §5 |
 | UX42 | A. 2 dp lines at every size and drawn check and status marks. Decided 2026-12-14 in the [asset refresh](../asset-refresh/spec.md#decision-log), where the user wrote "go with A for both" to the plan's two questions (this option and the button option) | Yes | [DESIGN](../../docs/DESIGN.md) §6 iconography and §7 buttons and status badges |
 
 

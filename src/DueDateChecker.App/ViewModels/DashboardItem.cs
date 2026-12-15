@@ -2,9 +2,9 @@ using DueDateChecker.Core.Domain;
 
 namespace DueDateChecker.App.ViewModels;
 
-public sealed record DashboardItem(Due Due, DueStatus Status) : IDueRow
+public sealed record DashboardItem(Due Due, DueStatus Status, DateOnly? Today = null) : IDueRow
 {
-    private DueListItem Row { get; } = new(Due, Status);
+    private DueListItem Row { get; } = new(Due, Status, Today);
     public Guid Id => Due.Id;
     public string Title => Row.Title;
     public string CategoryText => Row.CategoryText;
@@ -13,6 +13,8 @@ public sealed record DashboardItem(Due Due, DueStatus Status) : IDueRow
     public string DateText => Row.DateText;
     public string ShortDateText => Row.ShortDateText;
     public string MetaText => Row.MetaText;
+    public string LineText => Row.LineText;
+    public string DaysLateText => Row.DaysLateText;
     public bool IsRepeating => Row.IsRepeating;
     public string RepeatLineText => Row.RepeatLineText;
     public string TypeGlyph => Row.TypeGlyph;

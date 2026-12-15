@@ -9,4 +9,7 @@
     <color name="duewiseSurface">#FFFFFF</color>
     <color name="duewiseTextSecondary">#53605B</color>
     <color name="duewiseShadow">#26172719</color>
+    <!-- UX51 (decided 2026-12-15): dialog text and the destructive (Delete, Discard) button. -->
+    <color name="duewiseText">#18201E</color>
+    <color name="duewiseDestructive">#AE2638</color>
 </resources>

@@ -6,12 +6,12 @@
     <!-- Prototype pushed-page header (DESIGN prototype alignment): "‹ Back", a centred title and one
          trailing icon action. Replaces Android's title bar on Details, the editor and Reminders. -->
     <Grid ColumnDefinitions="Auto,*,Auto" MinimumHeightRequest="56" Padding="4,4">
-        <Label Grid.ColumnSpan="3" Text="{Binding Source={x:Reference Root}, Path=Title}" FontFamily="JakartaSemibold" FontSize="17"
+        <Label Grid.ColumnSpan="3" Text="{Binding Source={x:Reference Root}, Path=Title}" FontFamily="JakartaSemibold" FontSize="16"
                HorizontalOptions="Center" VerticalOptions="Center" HorizontalTextAlignment="Center" LineBreakMode="TailTruncation"
                Margin="96,0" SemanticProperties.HeadingLevel="Level1"
                TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
         <Grid IsVisible="{Binding Source={x:Reference Root}, Path=ShowBack}" MinimumWidthRequest="48" HeightRequest="48">
-            <HorizontalStackLayout Spacing="2" VerticalOptions="Center" InputTransparent="True">
+            <HorizontalStackLayout Spacing="4" VerticalOptions="Center" InputTransparent="True">
                 <pages:Glyph Kind="back" Size="20" VerticalOptions="Center"
                              Color="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
                 <Label Text="Back" FontFamily="JakartaMedium" FontSize="16" VerticalOptions="Center"

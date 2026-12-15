@@ -180,7 +180,7 @@ public partial class CalendarViewModel : ObservableObject
         if (daysChanged) Days = Array.AsReadOnly(days);
         // Retain the CollectionView/header instance when selecting an empty day.
         var matching = _dues.Where(due => due.DueDate == SelectedDate)
-            .Select(due => new DashboardItem(due, DueStatusCalculator.Calculate(due, Today)!.Value)).ToArray();
+            .Select(due => new DashboardItem(due, DueStatusCalculator.Calculate(due, Today)!.Value, Today)).ToArray();
         for (var index = 0; index < matching.Length; index++)
         {
             if (index >= _agenda.Count) _agenda.Add(matching[index]);

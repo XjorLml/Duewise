@@ -9,7 +9,7 @@
     <ScrollView>
         <VerticalStackLayout x:Name="PageContent" Spacing="20">
             <pages:RootHeader RemindersClicked="OnRemindersClicked" />
-            <VerticalStackLayout Spacing="6">
+            <VerticalStackLayout Spacing="8">
                 <!-- DG1 (specs/distinctive-design, option A, chosen 2026-12-15): a plain noun title, a live fact below. -->
                 <Label x:Name="Heading" Text="Today" Style="{StaticResource Heading1}" />
                 <Label Text="{Binding HeadingFactText}" Style="{StaticResource CaptionLabel}" AutomationId="DashboardHeadingFact" />
@@ -27,8 +27,46 @@
             <Border Style="{StaticResource SurfaceCard}" IsVisible="{Binding IsEmpty}">
                 <VerticalStackLayout Spacing="12">
                     <Label Text="Your first due starts here." Style="{StaticResource Heading2}" />
-                    <Label Text="Tap Add in the bottom bar to add a bill, subscription or task. Your saved information stays available offline." />
+                    <Label Text="Add a bill, subscription or task. Your saved information stays available offline." />
+                    <!-- UX46 (decided 2026-12-15, option A): the empty state offers the action itself; it opens the
+                         same editor as the bar's Add disc. -->
+                    <pages:GlyphButton Text="Add a due" Glyph="plus" Clicked="OnAddClicked" HorizontalOptions="Start" ButtonPadding="20,0"
+                                       AutomationId="DashboardAddFirst" Description="Add a due" />
                 </VerticalStackLayout>
+            </Border>
+
+            <!-- UX41 (decided 2026-12-15, option A): when anything is overdue it leads the page as one tinted row;
+                 tapping it opens Dues with Overdue selected. Otherwise the payday figure leads. -->
+            <Grid IsVisible="{Binding HasOverdue}" AutomationId="DashboardOverdueLead">
+                <Border StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="16,12" InputTransparent="True"
+                        AutomationProperties.ExcludedWithChildren="True"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource OverdueSurfaceLight}, Dark={StaticResource OverdueSurfaceDark}}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" MinimumHeightRequest="24">
+                        <pages:Glyph Kind="alert" Size="20" VerticalOptions="Center"
+                                     Color="{AppThemeBinding Light={StaticResource DestructiveLight}, Dark={StaticResource DestructiveDark}}" />
+                        <Label Grid.Column="1" Text="{Binding OverdueLeadText}" FontFamily="JakartaSemibold" FontSize="16" VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource DestructiveLight}, Dark={StaticResource DestructiveDark}}" />
+                        <pages:Glyph Grid.Column="2" Kind="next" Size="20" VerticalOptions="Center"
+                                     Color="{AppThemeBinding Light={StaticResource DestructiveLight}, Dark={StaticResource DestructiveDark}}" />
+                    </Grid>
+                </Border>
+                <Button Style="{StaticResource OverlayButton}" Clicked="OnCounterClicked" CommandParameter="Overdue"
+                        AutomationId="DashboardOverdueLeadButton" SemanticProperties.Description="{Binding OverdueLeadDescription}" />
+            </Grid>
+
+            <!-- UX21 (decided 2026-12-15, option A; PRD UX05): one quiet line, at most once a month. -->
+            <Border Style="{StaticResource NoticeCard}" IsVisible="{Binding ShowBackupSuggestion}" Padding="12,4,4,4" AutomationId="DashboardBackup">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                    <Label Text="Save a copy of your dues" Style="{StaticResource SupportingLabel}" VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="Export" Style="{StaticResource LinkButton}" Clicked="OnBackupClicked" Padding="8,0"
+                            AutomationId="DashboardBackupExport" SemanticProperties.Description="Save a copy of your dues. Opens Your data in Settings" />
+                    <Grid Grid.Column="2" WidthRequest="48" HeightRequest="48">
+                        <pages:Glyph Kind="plus" Size="20" Rotation="45" HorizontalOptions="Center" VerticalOptions="Center"
+                                     Color="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                        <Button Style="{StaticResource OverlayButton}" Command="{Binding DismissBackupSuggestionCommand}"
+                                AutomationId="DashboardBackupDismiss" SemanticProperties.Description="Hide this suggestion for 30 days" />
+                    </Grid>
+                </Grid>
             </Border>
 
             <!-- Summary: month total, its scope, and the next unpaid date. -->
@@ -38,10 +76,10 @@
                 <pages:AmountLabel Amount="{Binding PaydayTotalText}" Style="{StaticResource HeroAmount}" AutomationId="DashboardUpcomingTotal"
                        SemanticProperties.Description="{Binding PaydayDescription}" />
                 <Label Text="{Binding PaydayMetaText}" Style="{StaticResource SupportingLabel}" />
-                <BoxView Style="{StaticResource Divider}" Margin="0,10,0,0" />
+                <BoxView Style="{StaticResource Divider}" Margin="0,12,0,0" />
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" MinimumHeightRequest="52" IsVisible="{Binding HasNext}">
                     <!-- DG3: the coral due-date dot beside the next due's date; the date itself is the cue. -->
-                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
                         <BoxView WidthRequest="6" HeightRequest="6" CornerRadius="3" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False"
                                  Color="{AppThemeBinding Light={StaticResource DueMarkerLight}, Dark={StaticResource DueMarkerDark}}" />
                         <Label Text="{Binding NextDateText}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center" AutomationId="DashboardNextDate" />
@@ -54,38 +92,53 @@
                     <Button Grid.ColumnSpan="3" Style="{StaticResource OverlayButton}" Clicked="OnNextClicked" AutomationId="DashboardNext"
                             SemanticProperties.Description="{Binding NextDescription}" />
                 </Grid>
-                <Label Text="{Binding NextDateText}" Style="{StaticResource CaptionLabel}" Margin="0,10,0,0" IsVisible="{Binding ShowNoNext}" />
+                <Label Text="{Binding NextDateText}" Style="{StaticResource CaptionLabel}" Margin="0,12,0,0" IsVisible="{Binding ShowNoNext}" />
             </VerticalStackLayout>
 
             <!-- UX10: each counter is a native Button over its outline, so screen readers announce a button.
                  Counters open Dues with that status selected (prototype status links). -->
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8" IsVisible="{Binding HasSummary}">
                 <Border Style="{StaticResource CounterCard}" InputTransparent="True" AutomationProperties.ExcludedWithChildren="True">
-                    <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
-                        <Label Text="{Binding OverdueCount}" FontFamily="JakartaBold" FontSize="16" VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={StaticResource DestructiveLight}, Dark={StaticResource DestructiveDark}}" />
-                        <Label Text="Overdue" Style="{StaticResource CaptionLabel}" FontSize="14" VerticalOptions="Center" />
-                    </HorizontalStackLayout>
+                    <!-- UX53 (decided 2026-12-15): number and word are spans of one label, so they share a baseline. -->
+                    <Label HorizontalOptions="Center" VerticalOptions="Center" HorizontalTextAlignment="Center">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding OverdueCount}" FontFamily="JakartaBold" FontSize="16" TextColor="{AppThemeBinding Light={StaticResource DestructiveLight}, Dark={StaticResource DestructiveDark}}" />
+                                <Span Text="  Overdue" FontFamily="JakartaMedium" FontSize="14"
+                                      TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
                 </Border>
                 <Button Style="{StaticResource CounterButton}" Clicked="OnCounterClicked" CommandParameter="Overdue"
                         AutomationId="DashboardCounterOverdue"
                         SemanticProperties.Description="{Binding OverdueCount, StringFormat='{0} overdue. Shows overdue dues'}" />
                 <Border Grid.Column="1" Style="{StaticResource CounterCard}" InputTransparent="True" AutomationProperties.ExcludedWithChildren="True">
-                    <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
-                        <Label Text="{Binding TodayCount}" FontFamily="JakartaBold" FontSize="16" VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={StaticResource DueSoonLight}, Dark={StaticResource DueSoonDark}}" />
-                        <Label Text="Today" Style="{StaticResource CaptionLabel}" FontSize="14" VerticalOptions="Center" />
-                    </HorizontalStackLayout>
+                    <!-- UX53 (decided 2026-12-15): number and word are spans of one label, so they share a baseline. -->
+                    <Label HorizontalOptions="Center" VerticalOptions="Center" HorizontalTextAlignment="Center">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding TodayCount}" FontFamily="JakartaBold" FontSize="16" TextColor="{AppThemeBinding Light={StaticResource DueSoonLight}, Dark={StaticResource DueSoonDark}}" />
+                                <Span Text="  Today" FontFamily="JakartaMedium" FontSize="14"
+                                      TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
                 </Border>
                 <Button Grid.Column="1" Style="{StaticResource CounterButton}" Clicked="OnCounterClicked" CommandParameter="Due today"
                         AutomationId="DashboardCounterToday"
                         SemanticProperties.Description="{Binding TodayCount, StringFormat='{0} due today. Shows dues due today'}" />
                 <Border Grid.Column="2" Style="{StaticResource CounterCard}" InputTransparent="True" AutomationProperties.ExcludedWithChildren="True">
-                    <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
-                        <Label Text="{Binding PaidCounterText}" FontFamily="JakartaBold" FontSize="16" VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={StaticResource CompletedLight}, Dark={StaticResource CompletedDark}}" />
-                        <Label Text="Paid" Style="{StaticResource CaptionLabel}" FontSize="14" VerticalOptions="Center" />
-                    </HorizontalStackLayout>
+                    <!-- UX53 (decided 2026-12-15): number and word are spans of one label, so they share a baseline. -->
+                    <Label HorizontalOptions="Center" VerticalOptions="Center" HorizontalTextAlignment="Center">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding PaidCounterText}" FontFamily="JakartaBold" FontSize="16" TextColor="{AppThemeBinding Light={StaticResource CompletedLight}, Dark={StaticResource CompletedDark}}" />
+                                <Span Text="  Paid" FontFamily="JakartaMedium" FontSize="14"
+                                      TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
                 </Border>
                 <Button Grid.Column="2" Style="{StaticResource CounterButton}" Clicked="OnCounterClicked" CommandParameter="Paid"
                         AutomationId="DashboardCounterPaid"
@@ -100,7 +153,7 @@
                                        ButtonStyle="{StaticResource LinkButton}" Clicked="OnAllDuesClicked"
                                        AutomationId="DashboardAllDues" Description="All dues. Opens the Dues list" />
                 </Grid>
-                <BoxView Style="{StaticResource Divider}" Margin="0,6,0,0" />
+                <BoxView Style="{StaticResource Divider}" Margin="0,8,0,0" />
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Attention}" AutomationId="DashboardAttention">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:DashboardItem">
@@ -114,7 +167,7 @@
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
-                <Label Text="Nothing overdue or due today." Style="{StaticResource CaptionLabel}" Margin="0,14,0,0"
+                <Label Text="Nothing overdue or due today." Style="{StaticResource CaptionLabel}" Margin="0,12,0,0"
                        IsVisible="{Binding ShowNoAttention}" />
             </VerticalStackLayout>
 
@@ -135,12 +188,10 @@
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
-                <Label Text="No later dues this month." Style="{StaticResource CaptionLabel}" Margin="0,14,0,0"
+                <Label Text="No later dues this month." Style="{StaticResource CaptionLabel}" Margin="0,12,0,0"
                        IsVisible="{Binding ShowNoAhead}" />
             </VerticalStackLayout>
 
-            <Label Text="Counts are global. The amount covers known unpaid dues before your next payday, overdue included."
-                   Style="{StaticResource CaptionLabel}" IsVisible="{Binding HasSummary}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

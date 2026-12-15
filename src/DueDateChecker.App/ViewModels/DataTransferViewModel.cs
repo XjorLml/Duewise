@@ -12,7 +12,7 @@ namespace DueDateChecker.App.ViewModels;
 /// <see cref="ChooseImportFileCommand"/> reads and validates, <see cref="ImportCommand"/> writes.
 /// </summary>
 public partial class DataTransferViewModel(DatabaseDispatcher database, IDueArchiveStore archive, IDueFileService files,
-    TimeProvider clock, ReminderCoordinator? reminders = null) : ObservableObject
+    TimeProvider clock, ReminderCoordinator? reminders = null, IBackupStateStorage? backups = null) : ObservableObject
 {
     private const string NothingImported = "Nothing was imported.";
     private const string BlockedMessage = "Import works only when Duewise shows no dues. " + NothingImported;
@@ -31,6 +31,18 @@ public partial class DataTransferViewModel(DatabaseDispatcher database, IDueArch
     [ObservableProperty] private string _importConfirmationMessage = "";
 
     public bool CanAct => !IsBusy;
+
+    /// <summary>UX21: "Last exported 07 Nov 2026" or "Not exported yet". Only a saved export counts.</summary>
+    [ObservableProperty] private string _lastExportText = ReadLastExportText(backups);
+
+    /// <summary>Reads the stored export time again, for a Settings visit after an export elsewhere.</summary>
+    public void RefreshLastExport() => LastExportText = ReadLastExportText(backups);
+
+    private static string ReadLastExportText(IBackupStateStorage? storage)
+    {
+        try { return BackupRules.LastExportText(storage?.Read() ?? new()); }
+        catch (Exception) { return BackupRules.LastExportText(new()); }
+    }
     public bool HasMessage => !string.IsNullOrEmpty(Message);
 
     /// <summary>Suggested file name, dated in Asia/Manila like every other date in the app.</summary>
@@ -56,6 +68,7 @@ public partial class DataTransferViewModel(DatabaseDispatcher database, IDueArch
                 Message = "Export cancelled. No file was saved.";
                 return;
             }
+            RecordExport();
             var deleted = dues.Count(due => due.IsDeleted);
             Message = deleted == 0
                 ? $"Exported {Count(dues.Count)} to the file you chose."
@@ -162,6 +175,18 @@ public partial class DataTransferViewModel(DatabaseDispatcher database, IDueArch
         {
             IsBusy = false;
         }
+    }
+
+    // A failure to store the time must not turn a saved export into an error: the file is already written.
+    private void RecordExport()
+    {
+        if (backups is null) return;
+        try
+        {
+            backups.Write(backups.Read() with { LastExportUtc = clock.GetUtcNow() });
+            LastExportText = BackupRules.LastExportText(backups.Read());
+        }
+        catch (Exception) { }
     }
 
     private void ClearPending()

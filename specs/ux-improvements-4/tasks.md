@@ -1,6 +1,6 @@
 # UX improvements round 4 task tracking
 
-See the [spec](spec.md) for the options and the [plan](plan.md) for order and approach. Status 2026-12-14: findings recorded, options drawn in the decision lab. UX36–UX38 decided (A) and implemented through [round 5](../ux-improvements-5/tasks.md#native-implementation--2026-12-14); the rest undecided.
+See the [spec](spec.md) for the options and the [plan](plan.md) for order and approach. Status 2026-12-14: findings recorded, options drawn in the decision lab. UX36–UX38 decided (A) and implemented through [round 5](../ux-improvements-5/tasks.md#native-implementation--2026-12-14); the rest decided (A) on 2026-12-15 and implemented below.
 
 ## Planning — 2026-12-14
 
@@ -16,7 +16,7 @@ See the [spec](spec.md) for the options and the [plan](plan.md) for order and ap
   - The decisions flow passed: default round 4, and in the app font the hero width and tabular amounts (UX39) plus one-word last lines at 130% and 200% versus balanced lines (UX48). Every decision rendered at 1440 px and 390 px; per-round storage and export work.
   - Full suite: all six groups passed on the second run, ending with the known `validate()` runtime error that was already in the baseline. The first run timed out once in the unrelated essential-editor flow.
 - [x] Visual review of the generated screenshots; fixed during review: a faint progress line (UX36), a clipped "Dashboard" label, a wide gap beside the drawn "!" (UX42) and a radius zoom that hid the mismatch (UX49).
-- [ ] The user chooses in the lab and pastes the export; record it in the [decision log](spec.md#decision-log).
+- [x] The user decided without a lab export ("implement all recommended options" on 2026-12-14 for UX36–UX38, "go with the recommendations" on 2026-12-15 for the rest); recorded in the [decision log](spec.md#decision-log).
 
 Limits: drawings are illustrations, not captures of the running app; the lab is browser-only evidence and changes no production behavior.
 
@@ -24,17 +24,31 @@ Limits: drawings are illustrations, not captures of the running app; the lab is 
 
 - [x] UX36 decided: A (2026-12-14). Implemented in [round 5](../ux-improvements-5/tasks.md#native-implementation--2026-12-14).
 - [x] UX37 decided: A (2026-12-14). Implemented in round 5.
-- [ ] UX39 decided.
-- [ ] UX42 decided.
-- [ ] UX48 decided.
+- [x] UX39 decided 2026-12-15: A.
+- [x] UX42 decided 2026-12-14: A, in the [asset refresh](../asset-refresh/spec.md#decision-log).
+- [x] UX48 decided 2026-12-15: A.
 
 ## Wave 11 — system tokens and styles
 
 - [x] UX38 decided: A (2026-12-14). Implemented in round 5.
-- [ ] UX40, UX43, UX44, UX45, UX46, UX47 decided.
-- [ ] UX49, UX50, UX51, UX53, UX54 decided.
+- [x] UX40, UX43, UX44, UX45, UX46, UX47 decided 2026-12-15: A.
+- [x] UX49, UX50, UX51, UX53, UX54 decided 2026-12-15: A.
 
 ## Wave 12 — page decisions
 
-- [ ] UX41 decided.
-- [ ] UX52 decided.
+- [x] UX41 decided 2026-12-15: A.
+- [x] UX52 decided 2026-12-15: A.
+
+## Native implementation — 2026-12-15
+
+- [x] DESIGN 2.8.0 [recommended options](../../docs/DESIGN.md#recommended-options-2026-12-15), with §3 tokens, §4, §5 radii and shadows (UX54), §9 and Dialogs updated in place; PRD, SDD and TEST-PLAN sections.
+- [x] UX39, UX48, UX40: Android Label, Entry and picker mappings (`tnum`, balanced headings) and `FocusRing`.
+- [x] UX41, UX46: Dashboard overdue lead row; "Add a due" on the Dashboard and Dues first-run cards; "Clear search".
+- [x] UX43, UX47: `Motion` (disclosures, confirm haptic), pressed opacity 0.75, down chevrons on collapsibles and pickers.
+- [x] UX44, UX45, UX49, UX50: spacing, type sizes, radii with `PillShape`, `softAccent` and dark `surfaceRaised`.
+- [x] UX51: Android dialog theme, `Dialogs.ConfirmAsync`, Type sheet mark, Delete wording.
+- [x] UX52: Mark as paid under the status, Settings `HasChanges`, one Reset filters.
+- [x] UX53: Bill glyph widened; counters as one baseline-sharing label.
+- [x] Tests: App `RecommendedOptionsTests`.
+- [ ] Emulator or phone checks ([TEST-PLAN](../../docs/delivery/TEST-PLAN.md#recommended-options-verification-ux17ux54) steps 2 and 4–9), including TalkBack, a D-pad for UX40 and dialogs in both themes.
+
