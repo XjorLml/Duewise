@@ -13,8 +13,9 @@
                 <VerticalStackLayout Spacing="20" Padding="0,8,0,0">
                     <pages:RootHeader RemindersClicked="OnRemindersClicked" />
                     <VerticalStackLayout Spacing="6">
-                        <Label x:Name="Heading" Text="A date for everything." Style="{StaticResource Heading1}" />
-                        <Label Text="Find your day. See what's on it." Style="{StaticResource CaptionLabel}" />
+                        <!-- DG1 (specs/distinctive-design, option A, chosen 2026-12-15): a plain noun title, a live fact below. -->
+                        <Label x:Name="Heading" Text="Calendar" Style="{StaticResource Heading1}" />
+                        <Label Text="{Binding HeadingFactText}" Style="{StaticResource CaptionLabel}" AutomationId="CalendarHeadingFact" />
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowLoading}">
                         <ActivityIndicator IsRunning="{Binding ShowLoading}" SemanticProperties.Description="Loading saved calendar dues" />
@@ -76,7 +77,7 @@
                         </VerticalStackLayout>
                     </Border>
                     <Border Style="{StaticResource NoticeCard}" IsVisible="{Binding IsDayEmpty}">
-                        <Label Text="Nothing due. A little breathing room." />
+                        <Label Text="{Binding DayEmptyText}" AutomationId="CalendarDayEmpty" />
                     </Border>
                     <BoxView Style="{StaticResource Divider}" IsVisible="{Binding HasLoaded}" />
                 </VerticalStackLayout>

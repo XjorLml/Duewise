@@ -6,13 +6,25 @@ Last documentation/source inspection: **2026-11-08**. See the native notificatio
 
 ## Current focus
 
-**Update check implemented, 2026-12-15 (committed; Android build and phone checks pending).** The user asked whether the app could announce new versions while it is distributed only on GitHub Releases, asked for the spec first, then answered "go with the recommendations" ([spec](../../specs/update-check/spec.md), [PRD](../PRD.md#update-check-2026-12-15), [SDD](../SDD.md#update-check-contract), [ADR 014](../adr/014-update-check.md)).
-- The app asks GitHub's public latest-release API at most once a day while it is open, with a Settings switch that is on by default.
-- Settings gets an "App updates" card and Dues a dismissible banner. Get update opens the release page.
-- This is the app's first network use; every due operation stays offline.
-- The live reply showed the repository is now `XjorLml/Duewise`; the app uses that name.
-- Evidence, agent-observed on Linux/WSL2 on a snapshot of the tree that includes another session's uncommitted onboarding work: Core 265/265, App 403/403, and an Android Release build with 0 warnings and 0 errors ([tasks](../../specs/update-check/tasks.md#evidence-2026-12-15)).
-- **Not done:** emulator and phone checks (UC01–UC10), including a release-signed install and airplane mode.
+**Planning, 2026-12-15: distinctive design.** The user asked for a rating of how modern the design is and how much it reads as AI slop. From agent-observed prototype screenshots, the agent rated the app UI 7.5/10 modern with low slop (3/10), the prototype page around the phone high (7/10), and the logo medium (5/10). The user then asked for a plan to avoid genericness. The [distinctive-design spec](../../specs/distinctive-design/spec.md) records findings DG1–DG5, options with recommendations, scenarios DG01–DG06 and open questions (Filipino copy, warmth, coral's role). Its [plan](../../specs/distinctive-design/plan.md) starts with prototype hygiene, then a round 6 decision lab, then native waves after choices. Nothing is decided or implemented.
+
+**Distinctive design decided and implemented, 2026-12-15 (latest source, uncommitted, not built for Android).** After the round 6 lab, the user wrote "go with the recommended options": DG1 A, DG3 A, DG4 A1 and DG2 A ([decision log](../../specs/distinctive-design/spec.md#decision-log), [DESIGN rules](../DESIGN.md#distinctive-design-decisions-2026-12-15)).
+
+- **DG1 A:** root titles are now "Today", "Dues", "Calendar", "Settings" and "Reminders", each with a live fact below it.
+- **DG3 A:** coral marks due dates on the calendar and beside Dashboard's next due. Centavos are smaller and lighter, and amounts use tabular figures.
+- **DG4 A1:** the logo, launcher and splash are redrawn so the dot is the due date.
+- **DG2 A:** the prototype review page is plain. The prototype's Focus pages mirror DG1 and DG3.
+- PRD reviewed: no product rule changes, because the facts reuse the F02 status and total rules. SDD reviewed: no contract change.
+- Evidence (agent-observed, Linux/WSL2): app tests 369/370 in a full run (16 min). The one failure was `CreateAndListTests.Repeated_save_during_pending_write_does_not_insert_twice`, the known 10-second timeout under load (see [calendar-performance](../../specs/calendar-performance/tasks.md)); it passed alone. The new tests are in `DistinctiveDesignTests`, plus Reminders On/Off in `ReminderTests`. The new `AmountLabel` passed behaviour checks in a scratch compile against Microsoft.Maui.Controls 10.0.110, without XAML. Prototype: Node tests 37/37 and all eight browser flows PASS, including the DG1–DG3 prototype checks. The redrawn marks were rendered at 16–192 px and inside the splash crop circle.
+- Not done: Android Release build, XAML compile, phone checks (DG02, DG04, AR01–AR13 for the new mark).
+
+**Prototype hygiene and round 6 lab, 2026-12-15 (prototype only, uncommitted).** The user asked to "start the prototype fixes and round 6 lab".
+
+- DG5: the prototype now shows the asset-refresh mark and draws its status marks, and the Dues chips sit on one row that scrolls sideways.
+- Round 6: the [decision lab](../../prototypes/design-exploration/index.html#ux-decisions) now opens on round 6, with DG1–DG4 drawn against today's app.
+- A prototype runtime error that predates these changes is fixed: `validate()` was called on a closed form.
+- Evidence, agent-observed on Linux/WSL2 with `chrome-headless-shell` 1255: Node tests 37/37; all eight browser flows PASS with no runtime errors.
+- No option is chosen, and the app is unchanged. Details: [tasks](../../specs/distinctive-design/tasks.md).
 
 **Drawn marks placed, 2026-12-14 (latest source, not built for Android):** after the user's "go with A for both" (UX42 option A and the button option A in the [asset-refresh plan](../../specs/asset-refresh/plan.md#placing-the-remaining-assets-proposed-2026-12-14)):
 - **Status marks:** rows, the Details badge and the category picker draw check, alert, dot and ring glyphs instead of typed ✓ ! ● ○.

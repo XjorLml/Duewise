@@ -22,7 +22,7 @@
                                      Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
                     </Border>
                     <Label Text="{Binding Item.Title}" Style="{StaticResource Heading1}" FontSize="26" />
-                    <Label Text="{Binding Item.AmountText}" Style="{StaticResource HeroAmount}" IsVisible="{Binding Item.HasAmount}" />
+                    <pages:AmountLabel Amount="{Binding Item.AmountText}" Style="{StaticResource HeroAmount}" IsVisible="{Binding Item.HasAmount}" />
                     <!-- UX14 (decided 2026-11-06): an absent amount is quiet body text, so it never reads like a peso figure. -->
                     <Label Text="{Binding Item.AmountText}" Style="{StaticResource BodyLabel}" AutomationId="DetailsNoAmount"
                            TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}">

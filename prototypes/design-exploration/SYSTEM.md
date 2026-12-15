@@ -28,9 +28,10 @@ Actions A are adjacent outlined Cancel/Save; B stacks quiet Cancel above full-wi
 
 The **UX decisions** header tab ([`#ux-decisions`](index.html#ux-decisions)) helps the user choose among the options of a UX review. Unlike the rest of this exploration, its phone drawings show the **native Android app as built** (light tokens from `Colors.xaml`, plus its dark tokens where an option is about the theme), so "Today" and each option compare against the real app rather than the Focus concept.
 
-It holds two rounds, switched by buttons under the heading:
+It holds five rounds, switched by buttons under the heading:
 
-- **Round 5** (default, open): the top five fixes from the [Laws of UX audit](../../docs/delivery/UX-AUDIT-LAWS-2026-12-14.md): UX36, UX37, UX38, UX56 and UX57.
+- **Round 6** (default; decided 2026-12-15, the recommended options): DG1–DG4 from the [distinctive-design spec](../../specs/distinctive-design/spec.md). Close-ups are drawn in light and dark (the DG2 review-page mock is light only). DG4 draws each logo concept at 16, 24, 32, 48 and 192 px, with the ink tile in light and the glyph alone in dark. DG4's option keys are A1–A3 and B. Choices use `duewise.ux-decisions.r6.v1`. Scenarios: [DG01 and DG05](../../specs/distinctive-design/spec.md#acceptance-scenarios).
+- **Round 5** (open; the default until round 6 was added on 2026-12-15): the top five fixes from the [Laws of UX audit](../../docs/delivery/UX-AUDIT-LAWS-2026-12-14.md): UX36, UX37, UX38, UX56 and UX57.
   - UX36–UX38 are round 4's decision objects marked `shared:'r4'`, so their choices and notes live under round 4's key. Round 5's own choices use `duewise.ux-decisions.r5.v1`.
   - A bare `#ux-decisions/UX36` opens the owning round 4; `#ux-decisions/r5/UX36` opens round 5.
   - UX56 draws tap areas as dashed outlines at actual size.

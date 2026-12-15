@@ -34,7 +34,8 @@
         <Setter Property="LineHeight" Value="1.5" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
     </Style>
-    <Style TargetType="Label" BasedOn="{StaticResource BodyLabel}">
+    <!-- ApplyToDerivedTypes: AmountLabel (DG3) is a Label and takes the same default text style. -->
+    <Style TargetType="Label" BasedOn="{StaticResource BodyLabel}" ApplyToDerivedTypes="True">
     </Style>
     <Style TargetType="Label" x:Key="Heading1" BasedOn="{StaticResource BodyLabel}">
         <Setter Property="FontFamily" Value="JakartaBold" />

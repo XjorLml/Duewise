@@ -28,6 +28,7 @@ Findings addressed, from the [2026-12-14 reviews](../../docs/delivery/UX-AUDIT-L
 | 2026-12-14 | Splash per theme: light is the ink tile on `background` #F8F9F5; dark is the glyph on #111710 | Follows from the two rows above and from UX65 | DESIGN §2 (splash) |
 | 2026-12-14 | UX42 option A: 2 dp lines at every size; the typed ✓ ! ● ○ › replaced by drawn glyphs | User: "go with A for both", answering the [plan](plan.md#placing-the-remaining-assets-proposed-2026-12-14)'s two questions. Also recorded in the [round 4 log](../ux-improvements-4/spec.md#decision-log) | DESIGN §6 (stroke), §7 status badges |
 | 2026-12-14 | Button option A: a reusable control draws the check beside the label | Same message | DESIGN §7 buttons (anatomy: drawn icon) |
+| 2026-12-15 | Mark redrawn as [distinctive-design](../distinctive-design/spec.md) DG4 A1: a smaller check and a larger coral dot (radius 54, against 23) where a date would be; outline and rings unchanged | User: "go with the recommended options" (round 6 lab) | DESIGN §2 |
 
 The launcher icon is unchanged in both themes: still an ink background, as §2 requires. Only its glyph is redrawn.
 

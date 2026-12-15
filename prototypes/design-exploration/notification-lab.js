@@ -135,7 +135,7 @@ function tableHtml(){
 function decisionsHtml(){
   const warn=state.choices.N1==='B'&&state.choices.N2==='A'?'<p class="nl-warn" role="status">N1 B with N2 A: a button on a reminder that does not name the due could pay the wrong one.</p>':'';
   return `<h3>Choose</h3><p class="nl-small">Choices stay in this browser until you copy or export them. Nothing changes in the app until a choice is confirmed and written into the PRD and DESIGN.</p>${warn}
-  <div class="nl-decisions">${DECISIONS.map(dec=>`<section class="nl-decision" aria-labelledby="nl-${dec.id}"><p class="eyebrow">${dec.id}</p><h4 id="nl-${dec.id}">${esc(dec.title)}</h4><p class="nl-small">Rule affected: ${esc(dec.rule)}</p>
+  <div class="nl-decisions">${DECISIONS.map(dec=>`<section class="nl-decision" aria-labelledby="nl-${dec.id}"><p class="option-label">${dec.id}</p><h4 id="nl-${dec.id}">${esc(dec.title)}</h4><p class="nl-small">Rule affected: ${esc(dec.rule)}</p>
     ${dec.options.map(o=>{const chosen=state.choices[dec.id]===o.key;return `<article class="nl-option${chosen?' nl-picked':''}${o.rec?' nl-rec':''}"><header><span class="nl-key">${o.key}</span><b>${esc(o.name)}</b>${o.rec?'<span class="nl-badge">Recommended</span>':''}</header><p>${esc(o.what)}</p><ul>${o.pros.map(p=>`<li class="pro">${esc(p)}</li>`).join('')}${o.cons.map(c=>`<li class="con">${esc(c)}</li>`).join('')}</ul><button type="button" class="${chosen?'studio-primary':'studio-secondary'}" data-nl-pick="${dec.id}:${o.key}" aria-pressed="${chosen}">${chosen?`Chosen: ${o.key}`:`Choose ${o.key}`}</button></article>`;}).join('')}
     <label class="nl-note">Your note for ${dec.id} (optional)<textarea rows="2" data-nl-note="${dec.id}">${esc(state.notes[dec.id]||'')}</textarea></label></section>`).join('')}</div>`;
 }
@@ -144,7 +144,7 @@ function render(id){
   if(id&&(id==='group'||byId(id)))state.due=id;
   const root=$('#nl-root');if(!root)return;
   const chosen=Object.keys(state.choices).length;
-  root.innerHTML=`<div class="nl-heading"><div><p class="eyebrow">NOTIFICATIONS / A PROPOSAL, NOT IN THE APP YET</p><h2 id="notification-heading">What each reminder could say.</h2>
+  root.innerHTML=`<div class="nl-heading"><div><p class="option-label">A proposal, not in the app yet</p><h2 id="notification-heading">What each reminder could say.</h2>
     <p>Pick a due to see its reminders the day before and on the day, on the notification shade and on the lock screen. <strong>Today's app</strong> shows one generic text for every due; the other two modes are proposals, with a <strong>Mark as paid</strong> button you can try.</p>
     <p>Sources: <a href="../../specs/notification-lab/spec.md">notification lab spec</a>, <a href="../../docs/PRD.md#f05-reminder-rules">PRD F05 reminder rules</a>.</p></div>
     <div class="nl-review"><p id="nl-progress" role="status">${chosen} of ${DECISIONS.length} chosen.</p><button type="button" class="studio-primary" data-nl-cmd="copy">Copy for Claude</button><button type="button" class="studio-secondary" data-nl-cmd="export">Export .md</button><button type="button" class="text-action" data-nl-cmd="clear">Clear choices</button><textarea id="nl-export-text" hidden aria-label="Exported decisions" readonly></textarea></div></div>

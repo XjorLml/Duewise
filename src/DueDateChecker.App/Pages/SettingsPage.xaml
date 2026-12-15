@@ -12,8 +12,9 @@
             <VerticalStackLayout x:Name="PageContent" Spacing="16">
                 <pages:RootHeader RemindersClicked="OnRemindersClicked" />
                 <VerticalStackLayout Spacing="6">
-                    <Label x:Name="Heading" Text="Make it feel like you." Style="{StaticResource Heading1}" />
-                    <Label Text="A few preferences. A clearer routine." Style="{StaticResource CaptionLabel}" />
+                    <!-- DG1 (specs/distinctive-design, option A, chosen 2026-12-15): a plain noun title, a live fact below. -->
+                    <Label x:Name="Heading" Text="Settings" Style="{StaticResource Heading1}" />
+                    <Label Text="Saved on this device" Style="{StaticResource CaptionLabel}" />
                 </VerticalStackLayout>
                 <Border Style="{StaticResource SurfaceCard}">
                     <VerticalStackLayout Spacing="10">

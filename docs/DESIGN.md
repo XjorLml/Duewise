@@ -1,6 +1,6 @@
 # Duewise — Product Design System
 
-**Version:** 2.4.0 · **Status:** Normative · **Platforms:** Android (v1) · **Baseline:** 2026-11-05 (Focus adoption; supersedes 1.0.0 indigo baseline of 2026-10-16)
+**Version:** 2.5.0 · **Status:** Normative · **Platforms:** Android (v1) · **Baseline:** 2026-11-05 (Focus adoption; supersedes 1.0.0 indigo baseline of 2026-10-16)
 
 All dimensions are logical **dp** (Android) unless marked `px` (asset pixels), `sp` (scalable type), or `ms`. At 1× density, 1 dp corresponds to one reference pixel. Never hardcode physical pixels for layouts. Token paths in prose use `colors.light.text`; generated implementation constants may use camelCase.
 
@@ -8,6 +8,7 @@ All dimensions are logical **dp** (Android) unless marked `px` (asset pixels), `
 
 | Version | Date | Change |
 |---|---|---|
+| 2.5.0 | 2026-12-15 | [Distinctive design decisions (2026-12-15)](#distinctive-design-decisions-2026-12-15): plain root titles with live facts (DG1 A), coral as the due-date marker and smaller tabular centavos (DG3 A), the logo's dot as the due date (DG4 A1), and a plain prototype review page (DG2 A). |
 | 2.4.0 | 2026-11-16 | [UX review decisions (2026-11-16)](#ux-review-decisions-2026-11-16): Reminders gains a Sound & alert style card, an "Also when overdue" switch and corrected privacy text; Settings gains Paydays; the Dashboard headline becomes "Before payday"; the editor gains "Amount changes each month"; "Amount needed" joins "No amount". Behavior is owned by the [PRD](PRD.md#ux-review-decisions-2026-11-16). |
 | 2.3.0 | 2026-11-16 | [Twice-a-month repeat](#twice-a-month-repeat-2026-11-16): the editor's Repeat row adds "Twice a month" with First day / Second day pickers; rows, Details and spoken text name it. Behavior is owned by [PRD TM](PRD.md#twice-a-month-repeat-2026-11-16). |
 | 2.2.0 | 2026-11-07 | [Prototype alignment](#prototype-alignment-2026-11-07): every page takes the live prototype's look and layout (headers, rows, Dashboard sections, search on Dues, Calendar counts, Details, editor, Settings, Reminders); new prototype features stay deferred. |
@@ -52,6 +53,7 @@ HTML explorations under `prototypes/` are sample-data review artifacts. Browsing
 | 2026-12-14 | Round 4 of the same [UX decision lab](../prototypes/design-exploration/index.html#ux-decisions) | UX36–UX54 from the [craft review](delivery/UX-REVIEW-2026-12-14.md) drawn against the app as built, with actual-size close-ups in the app font for digits, icon lines, focus rings, radii and heading breaks | Proposal; none decided | [Spec](../specs/ux-improvements-4/spec.md), [DL14–DL18](../specs/ux-improvements-4/spec.md#html-decision-lab), [tasks](../specs/ux-improvements-4/tasks.md) |
 | 2026-12-14 | Round 5 of the same [UX decision lab](../prototypes/design-exploration/index.html#ux-decisions) (the default round) | The top five fixes from the [Laws of UX audit](delivery/UX-AUDIT-LAWS-2026-12-14.md). UX36–UX38 are shared with round 4. UX56 draws 44 versus 48 dp tap areas. UX57 has a "Try it" amount field for pasted values. The loading jump replays and the fixed row responds to press | All five recommended options (A) chosen 2026-12-14 ("implement all recommended options") and implemented the same day: `borderStrong` and `pressedTint` tokens (§3), `TappableCard` and `OverlayButton` (§13), and the code now meets the 48 dp [touch-target rule](#5-layout-and-spacing), which is unchanged. Not built for Android or checked on a phone yet | [DL19–DL23](../specs/ux-improvements-5/spec.md#html-decision-lab), [tasks](../specs/ux-improvements-5/tasks.md) |
 | 2026-12-14 | [Selected tab marker and icons](../prototypes/design-exploration/index.html#a/dashboard), in the same mockup ("Selected tab · proposal" panel under the phone) | Four ways to mark the current tab (today's lime tile, a filled icon with a bold caption, a soft tinted pill, a dot), in light and dark side by side. Also a Home/receipt/gear icon set with the first tab captioned Home. Captions stay on every option | Proposal; nothing chosen. Today's [bottom bar](#bottom-bar-with-add-action) stays in force. "Home" conflicts with Dues being the start tab (NQ3) | [NS01–NS08](../specs/nav-selected-state/spec.md#observable-acceptance-prototype), [tasks](../specs/nav-selected-state/tasks.md) |
+| 2026-12-15 | Round 6 of the same [UX decision lab](../prototypes/design-exploration/index.html#ux-decisions) (the default round) | DG1–DG4 from the [distinctive-design spec](../specs/distinctive-design/spec.md): plain titles with live facts, a coral due-date dot with smaller centavos, three logo concepts at 16–192 px in both themes, and a plain review page | Decision aid. **Decided 2026-12-15:** DG1 A, DG3 A, DG4 A1 and DG2 A, the recommended options, now [rules](#distinctive-design-decisions-2026-12-15) | [DG01, DG05](../specs/distinctive-design/spec.md#acceptance-scenarios) |
 | 2026-12-14 | Gemini concept images for the brand assets (user-supplied JPGs, kept outside the repository) | A refined calendar-check mark, launcher, monochrome, splash and dark-mode options, and status-mark concepts | Glyph-only dark option and a heavier check adopted and redrawn natively as SVG; status marks and notification icon drawn natively (UX42 A); skeletons not adopted | [AR01–AR07](../specs/asset-refresh/spec.md#acceptance-scenarios), [tasks](../specs/asset-refresh/tasks.md) |
 
 **Deviations from this baseline.** The exploration's [scope definitions](../prototypes/design-exploration/SYSTEM.md#calculation-and-scope-definitions) and [audit](../prototypes/design-exploration/AUDIT.md#scope-conflicts-resolved-for-this-artifact) list what differed from the 1.0.0 baseline and the PRD. At the 2026-11-05 adoption the following remained proposals (the [2026-11-07 prototype alignment](#prototype-alignment-2026-11-07) later adopted the lowercase in-app lockup and the remaining page layouts, but none of the features below): Dashboard-first entry (Dues remains the start tab), the accent serif, amount totals and charts, the weekly Calendar, repeat controls, multiple reminder offsets, quick-paid confirmation and the Philippine catalog. Each later adoption needs its own spec, PRD review for behavior changes and SDD review for navigation or data changes; the exploration itself does not authorize implementation. The explicit 2026-11-08 [Philippine preset adaptation](#philippine-preset-category-adaptation) supersedes the catalog deferral for presets only. Custom categories and billers/providers remain deferred. Other later approvals are owned by the PRD and their linked feature specs.
@@ -128,6 +130,7 @@ UX03 (shipped) adds a Repeat picker to the editor, a "Repeats" fact row and a "N
 | Direct | “Choose a due date.” | “Please proceed to configure the relevant temporal parameter.” |
 | Supportive | “Marked complete.” | “Finally, you did it!” |
 | Specific | “Couldn’t save. Try again.” | “Something went wrong.” |
+| Plain (titles, since [DG1 A](#distinctive-design-decisions-2026-12-15), 2026-12-15) | “Dues” over “4 unpaid · 1 overdue” | “Your dues.” |
 
 ### Prototype alignment (2026-11-07)
 
@@ -173,9 +176,20 @@ Presentation for the [PRD decisions](PRD.md#ux-review-decisions-2026-11-16) from
 | Editor · Repeat row | For a repeating Bill or Subscription a check row "Amount changes each month" appears, captioned "The next one starts as “Amount needed” for you to fill in.". While it is ticked the Amount tag reads "optional", the hint "Optional: fill it in when the bill arrives." and a blank preview "Will save as “Amount needed” until you add it.". |
 | Rows and Details | A due waiting for its amount shows "Amount needed" in the quiet absent-amount style used for "No amount". |
 
+### Distinctive design decisions (2026-12-15)
+
+From the [distinctive-design spec](../specs/distinctive-design/spec.md). The user chose the recommended options in the [round 6 decision lab](../prototypes/design-exploration/index.html#ux-decisions) on 2026-12-15 ("go with the recommended options"). Their aim is a less generic app. The details below are the rules; §2–§4, §7 and §8 link here.
+
+| ID | Decision | Presentation rule |
+|---|---|---|
+| DG1 A | Plain titles, live facts below | Root titles are nouns with no full stop: "Today" (Dashboard), "Dues", "Calendar", "Settings", "Reminders". The caption under each states a fact from the page's own data: Dashboard "Thu 05 Nov · ₱4,000.00 before payday" (the date alone before any due is saved); Dues "4 unpaid · 1 overdue" (also "1 unpaid", "All paid", "No dues yet"; counted over every active due, whatever the filters); Calendar "November 2026 · 3 unpaid" (the viewed month); Settings "Saved on this device"; Reminders "On" or "Off" (the saved state). An empty Calendar day reads "Nothing due on 16 Dec". The two-fragment tagline pattern ("Nothing due. A little breathing room.") is not used for titles or empty states. |
+| DG3 A | One owned signature | `colors.accent.coral` becomes the due-date marker, the `DueMarker` token: a 6 dp dot at the top right of a calendar day's number when the day has dues, and before the Dashboard's next due date. The count or date is always beside it, so it is never the only cue and never a status. On a selected day it sits in a 9 dp `onPrimary` ring. Wherever an amount is a figure (Dashboard and Details heroes, row amounts), centavos are 62 % of the amount's size, in JakartaMedium and `textSecondary`, and digits are tabular (Android `tnum`). Amounts inside sentences stay plain. |
+| DG4 A1 | The dot is the due date | The mark keeps its calendar outline and binding rings. The check is smaller, at the left, and a larger coral dot sits where a date would be (radius 54 in the 1024 grid, against 23 before). Still three principal shapes. The launcher, monochrome layer, splash (both themes) and in-app marks are redrawn from the same geometry. |
+| DG2 A | Plain review page | Prototype only: the HTML review page has a functional title, sentence-case section labels and no eyebrows, serif accent, giant letter or brand comparison. |
+
 ## 2. Brand Identity
 
-**Wordmark:** `Duewise` in Plus Jakarta Sans Bold 700, title case; use `colors.light.text` on light and `colors.dark.text` on dark. Since 2026-11-07 the in-app root header uses the prototype's lowercase `duewise` beside the brand mark ([prototype alignment](#prototype-alignment-2026-11-07)); the launcher label, notifications and store name stay `Duewise`. Icon is a `colors.brand.ink` rounded square carrying a white calendar-check glyph and one small `colors.accent.coral` dot (`Resources/Images/brand_mark.svg`); maximum three principal shapes. No words or numbers inside the app icon. Since the [asset refresh](../specs/asset-refresh/spec.md) (2026-12-14) the glyph has looped binding rings, a round dot and a check heavier than its outline; in dark theme the in-app mark and the splash show the glyph **without the tile** (`brand_mark_dark.svg`), because the ink tile is 1.51:1 on `dark.background`. Omitting the tile is the only dark-theme treatment: the forbidden list below still applies.
+**Wordmark:** `Duewise` in Plus Jakarta Sans Bold 700, title case; use `colors.light.text` on light and `colors.dark.text` on dark. Since 2026-11-07 the in-app root header uses the prototype's lowercase `duewise` beside the brand mark ([prototype alignment](#prototype-alignment-2026-11-07)); the launcher label, notifications and store name stay `Duewise`. Icon is a `colors.brand.ink` rounded square carrying a white calendar-check glyph and one small `colors.accent.coral` dot (`Resources/Images/brand_mark.svg`); maximum three principal shapes. No words or numbers inside the app icon. Since the [asset refresh](../specs/asset-refresh/spec.md) (2026-12-14) the glyph has looped binding rings, a round dot and a check heavier than its outline; in dark theme the in-app mark and the splash show the glyph **without the tile** (`brand_mark_dark.svg`), because the ink tile is 1.51:1 on `dark.background`. Omitting the tile is the only dark-theme treatment: the forbidden list below still applies. Since [DG4 A1](#distinctive-design-decisions-2026-12-15) (2026-12-15) the coral dot is the due date, larger and set where a date would be, with a smaller check to its left.
 
 | Rule | Specification |
 |---|---|
@@ -226,7 +240,7 @@ The semantic foreground tokens are deliberately darker in light mode and lighter
 |---|---|---|
 | `colors.brand.ink` | #253C20 | Brand mark body; equals light `primary` |
 | `colors.brand.lime` | #D9F27E | Brand highlight; equals `accent` and dark `primary` |
-| `colors.accent.coral` | #E85D5D | Brand mark dot only; never a status or text color |
+| `colors.accent.coral` | #E85D5D | Brand mark dot and, since [DG3 A](#distinctive-design-decisions-2026-12-15) (2026-12-15), the due-date marker (`DueMarker` in `Colors.xaml`, same hex in both themes). Never a status or text color, never the only cue. As a 3:1 graphic: 3.41:1 on `light.surface`, 3.23:1 on `light.background`, 4.63:1 on `dark.surface`, 5.33:1 on `dark.background`; on a selected day (`dark.primary` lime, 2.75:1; `light.primary`, 3.53:1) it sits in an `onPrimary` ring |
 
 There is no brand gradient in 2.0.0. Neutrals are the semantic surface and border tokens above; no separate neutral ramp is defined.
 
@@ -284,6 +298,8 @@ If any combination is marked Fail, it is prohibited for that use. `border` is be
 | `typography.caption` | 12 | 500 | 16 | 0 | Captions, bar labels |
 | `typography.button` | 16 | 600 | 24 | 0 | Button labels |
 
+**Amounts:** since [DG3 A](#distinctive-design-decisions-2026-12-15) (2026-12-15) a figure amount sets its centavos at 62 % of its size in JakartaMedium and `textSecondary`, with tabular digits (`Pages/AmountLabel.cs`). UX39, tabular figures for every number, is still undecided.
+
 **Scaling:** honor system text scale up to 200% minimum; allow vertical reflow and multi-line labels. At 130% and above, keep a single column, permit button text to wrap to two lines, and let button height grow to fit content (minimum 48). Never truncate due date, amount, error, or primary action. Use baseline alignment rather than fixed text containers. Use `sp` and do not disable font scaling; the bottom bar grows with its captions. Exception (UX13, 2026-11-07): bottom-bar captions stop growing at 130%, because each slot has a fixed width and its icon and TalkBack name still identify it.
 
 ## 5. Layout and Spacing
@@ -325,7 +341,7 @@ Bar and action glyphs are app-owned 24-unit outline SVGs under `Resources/Images
 
 **In-page glyphs and status marks (UX42 A, 2026-12-14):** icons inside pages are vector paths in `Pages/Glyph.cs` on the same 24-unit grid, tinted with semantic colours. Their stroke stays **2 dp at every size** (the path stroke is `2 × 24 / size` units), so a 14 dp status mark has the same line as a 24 dp icon. The check, alert (!), filled dot, ring and chevron are drawn as glyphs (`check`, `alert`, `dot`, `ring`, `next`), never typed: Plus Jakarta Sans has no ✓, and typed marks fell back to another font. A native button that needs a mark beside its label uses `GlyphButton` (§7 Buttons). The status-bar notification icon (`notification_due.xml`) is the same calendar-check outline at 24 units, white, without the dot.
 
-**Brand mark:** a `colors.brand.ink` rounded square carrying a white calendar-check glyph and one `colors.accent.coral` dot (`Resources/Images/brand_mark.svg`; dark theme `brand_mark_dark.svg`, the glyph alone, see §2). Launcher, splash and the monochrome notification icon derive from it. The launcher foreground (`Resources/AppIcon/appiconfg.svg`) also serves as the Android 13 themed-icon (monochrome) layer; the notification icon has not yet been redrawn.
+**Brand mark:** a `colors.brand.ink` rounded square carrying a white calendar-check glyph and one `colors.accent.coral` dot (`Resources/Images/brand_mark.svg`; dark theme `brand_mark_dark.svg`, the glyph alone, see §2). Launcher, splash and the monochrome notification icon derive from it; since [DG4 A1](#distinctive-design-decisions-2026-12-15) the dot is the due date. The launcher foreground (`Resources/AppIcon/appiconfg.svg`) also serves as the Android 13 themed-icon (monochrome) layer; the notification icon has not yet been redrawn.
 
 **3D hero recipe:** 30° three-quarter view, 45° elevation; key light top-left at azimuth −45°, elevation 55°, softbox area 60% object width; fill light from front-right at 25% key intensity; ambient occlusion radius 18 px at 1024 px render; clay roughness 0.32, clearcoat 0.18, transmission 0.12 on glass details; bevel 12 px at 1024 px; contact shadow y=20 px blur=44 px opacity=0.16. Ink/lime body, coral ≤8% image area, green only for completed states. Export WebP 2× and 3× with transparent background.
 
@@ -478,7 +494,7 @@ Bar and action glyphs are app-owned 24-unit outline SVGs under `Resources/Images
 
 ### Calendar grid
 
-> **Since 2026-11-07:** superseded in part by the [prototype alignment](#prototype-alignment-2026-11-07): the count reads "1 due" / "2 dues" under the number (round 2 UX24), and Today moves under the grid (PA06).
+> **Since 2026-11-07:** superseded in part by the [prototype alignment](#prototype-alignment-2026-11-07): the count reads "1 due" / "2 dues" under the number (round 2 UX24), and Today moves under the grid (PA06). **Since 2026-12-15** ([DG3 A](#distinctive-design-decisions-2026-12-15)): a day with dues also shows the coral due-date dot at its number's top right.
 
 | Property | Specification |
 |---|---|
@@ -582,6 +598,8 @@ Bar and action glyphs are app-owned 24-unit outline SVGs under `Resources/Images
 ## 8. Screen Specifications
 
 These include future screen concepts. Apply the scope notice above before using their behavior rules for v1; they do not establish additional release acceptance gates.
+
+> **Since 2026-12-15:** the root titles and their captions follow [DG1 A](#distinctive-design-decisions-2026-12-15). The quoted titles in the as-built blocks below ("A clear plan for today.", "A date for everything.", "Make it feel like you.") are the earlier copy.
 
 ### Onboarding 1 — Welcome
 

@@ -1,6 +1,7 @@
 // Browser checks for the UX decision lab: round 1 scenarios DL04–DL08 (specs/ux-improvements),
 // round 2 scenarios DL11–DL13 (specs/ux-improvements-2), round 4 scenarios DL14–DL18
-// (specs/ux-improvements-4) and round 5 scenarios DL19–DL23 (specs/ux-improvements-5, decision-round5-flows.cjs).
+// (specs/ux-improvements-4), round 5 scenarios DL19–DL23 (specs/ux-improvements-5, decision-round5-flows.cjs)
+// and round 6 scenarios DG01 and DG05 (specs/distinctive-design, decision-round6-flows.cjs).
 const assert=require('node:assert/strict');
 module.exports=async({url,send,evaluate,waitFor,reloadAndWait,click,dims,shot,delay})=>{
   const open=async id=>{
@@ -17,17 +18,21 @@ module.exports=async({url,send,evaluate,waitFor,reloadAndWait,click,dims,shot,de
   await dims(1440);
   await send('Page.navigate',{url:url+'#ux-decisions'});
   await waitFor("document.readyState==='complete'&&window.DecisionLab&&!document.querySelector('#decision-view').hidden");
-  await evaluate("localStorage.removeItem('duewise.ux-decisions.v1');localStorage.removeItem('duewise.ux-decisions.r2.v1');localStorage.removeItem('duewise.ux-decisions.r4.v1');localStorage.removeItem('duewise.ux-decisions.r5.v1')");
+  await evaluate("localStorage.removeItem('duewise.ux-decisions.v1');localStorage.removeItem('duewise.ux-decisions.r2.v1');localStorage.removeItem('duewise.ux-decisions.r4.v1');localStorage.removeItem('duewise.ux-decisions.r5.v1');localStorage.removeItem('duewise.ux-decisions.r6.v1')");
   await reloadAndWait("window.DecisionLab&&document.querySelectorAll('.dl-card').length>0");
 
   // DL04: the view replaces the other two and the header toggle reflects it.
   assert.deepEqual(await evaluate("[document.querySelector('#compare-view').hidden,document.querySelector('#explore-view').hidden,document.querySelector('.view-toggle [data-view=decide]').getAttribute('aria-pressed')]"),[true,true,'true'],
     await evaluate("document.querySelector('.view-toggle').outerHTML"));
 
-  // DL14 and DL19: a bare #ux-decisions opens round 5 (the top five); the switch shows all four rounds.
-  assert.equal(await evaluate('window.DecisionLab.round'),'r5');
+  // DG01: a bare #ux-decisions opens round 6 (distinctive design); the switch shows all five rounds.
+  assert.equal(await evaluate('window.DecisionLab.round'),'r6');
+  assert.equal(await evaluate("document.querySelector('.dl-item[aria-current=true]').dataset.dlGo"),'DG1');
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('[data-dl-round]')].map(b=>[b.dataset.dlRound,b.getAttribute('aria-pressed')])"),[['r6','true'],['r5','false'],['r4','false'],['r2','false'],['r1','false']]);
+  await require('./decision-round6-flows.cjs')({send,evaluate,waitFor,click,shot,current,openIn});
+  // DL14 and DL19: round 5 (the top five) is next in the switch and opens at UX36.
+  await click('[data-dl-round="r5"]');await waitFor("window.DecisionLab.round==='r5'");
   assert.equal(await evaluate("document.querySelector('.dl-item[aria-current=true]').dataset.dlGo"),'UX36');
-  assert.deepEqual(await evaluate("[...document.querySelectorAll('[data-dl-round]')].map(b=>[b.dataset.dlRound,b.getAttribute('aria-pressed')])"),[['r5','true'],['r4','false'],['r2','false'],['r1','false']]);
   assert.match(await evaluate("document.querySelector('#dl-sources').innerHTML"),/UX-AUDIT-LAWS-2026-12-14/);
   assert.match(await evaluate("document.querySelector('.dl-shared')?.textContent||''"),/Also in round 4/);
   await waitFor("document.fonts.status==='loaded'");
@@ -63,7 +68,7 @@ module.exports=async({url,send,evaluate,waitFor,reloadAndWait,click,dims,shot,de
   for(const b of [bal,bal200])assert.ok(b.length>1&&b.at(-1).split(' ').length>1,'balanced lines carry more than one word: '+JSON.stringify(b));
 
   // DL05 and DL13: every decision of both rounds renders today plus its options without page overflow.
-  for(const roundId of ['r5','r4','r2','r1']){
+  for(const roundId of ['r6','r5','r4','r2','r1']){
     const ids=await evaluate(`window.DecisionLab.rounds.find(r=>r.id==='${roundId}').decisions.map(d=>[d.id,d.options.length,d.title])`);
     for(const [id,count,title] of ids){
       await openIn(roundId,id);
@@ -71,7 +76,7 @@ module.exports=async({url,send,evaluate,waitFor,reloadAndWait,click,dims,shot,de
       assert.equal(await evaluate("document.querySelector('#dl-title').textContent"),title);
       assert.equal(await evaluate("document.querySelectorAll('#dl-main .dl-card').length"),count+1,id);
       assert.equal(await overflow(),false,'page overflow '+id);
-      await shot(roundId==='r5'?'decision-r5-'+id:'decision-'+id);
+      await shot(['r5','r6'].includes(roundId)?`decision-${roundId}-${id}`:'decision-'+id);
     }
   }
 
@@ -112,7 +117,7 @@ module.exports=async({url,send,evaluate,waitFor,reloadAndWait,click,dims,shot,de
 
   // DL07, DL13, DL17 and DL23: phone width keeps the page within the viewport for every round 2, 4 and 5 decision.
   await dims(390);
-  for(const [roundId,id] of await evaluate("['r5','r4','r2'].flatMap(k=>window.DecisionLab.rounds.find(r=>r.id===k).decisions.map(d=>[k,d.id]))")){
+  for(const [roundId,id] of await evaluate("['r6','r5','r4','r2'].flatMap(k=>window.DecisionLab.rounds.find(r=>r.id===k).decisions.map(d=>[k,d.id]))")){
     await openIn(roundId,id);
     assert.equal(await overflow(),false,'mobile overflow '+id);
   }
@@ -130,5 +135,5 @@ module.exports=async({url,send,evaluate,waitFor,reloadAndWait,click,dims,shot,de
   await evaluate("location.hash='#a/dashboard'");
   await waitFor("!document.querySelector('#explore-view').hidden&&document.querySelector('#decision-view').hidden");
   await delay(100);
-  console.log('PASS: UX decision lab; round 5 (top 5, UX36–UX38 shared with round 4) opens by default with tap areas, amount rules, replay and press checks; round 4 (19), round 2 (11) and round 1 (16, decided) follow; round 4 close-ups measure in the app font (hero width, tabular amounts, a short last heading line vs balanced); every decision renders today plus every option without overflow at 1440 px (rounds 4 and 2 also at 390 px); choices and notes persist per round across reload; per-round export; compare and explore views still work.');
+  console.log('PASS: UX decision lab; round 6 (distinctive design, DG1–DG4) opens by default with light/dark close-ups, logo concepts at 16–192 px and 320/390 px fit; round 5 (top 5, UX36–UX38 shared with round 4) follows with tap areas, amount rules, replay and press checks; round 4 (19), round 2 (11) and round 1 (16, decided) follow; round 4 close-ups measure in the app font (hero width, tabular amounts, a short last heading line vs balanced); every decision renders today plus every option without overflow at 1440 px (rounds 4 and 2 also at 390 px); choices and notes persist per round across reload; per-round export; compare and explore views still work.');
 };

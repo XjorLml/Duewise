@@ -119,6 +119,14 @@ public static class MauiProgram
 					handler.PlatformView.InputType = Android.Text.InputTypes.ClassNumber | Android.Text.InputTypes.NumberFlagDecimal;
 			});
 		}
+
+		// DG3 (specs/distinctive-design): amounts always use tabular figures, so digits line up and a
+		// total keeps its width when it changes. Plus Jakarta Sans includes the "tnum" feature.
+		Microsoft.Maui.Handlers.LabelHandler.Mapper.AppendToMapping("DuewiseTabularAmount", (handler, view) =>
+		{
+			if (view is Pages.AmountLabel)
+				handler.PlatformView.FontFeatureSettings = "tnum";
+		});
 #endif
 	}
 }

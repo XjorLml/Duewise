@@ -56,6 +56,7 @@ public partial class CalendarViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     [NotifyPropertyChangedFor(nameof(IsDayEmpty))]
     [NotifyPropertyChangedFor(nameof(ShowLoading))]
+    [NotifyPropertyChangedFor(nameof(HeadingFactText))]
     private bool _hasLoaded;
 
     [ObservableProperty]
@@ -76,6 +77,13 @@ public partial class CalendarViewModel : ObservableObject
     public string MonthText => Month.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
     public string SelectedDateText => SelectedDate.ToString("dddd, dd MMM yyyy", CultureInfo.InvariantCulture);
     public string TodayDescription => $"Return to today, {Today.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)}, Asia/Manila";
+    /// <summary>DG1 (specs/distinctive-design, option A): the plain "Calendar" title's live fact, the viewed month
+    /// and its unpaid dues.</summary>
+    public string HeadingFactText => HasLoaded
+        ? $"{MonthText} · {_dues.Count(due => due.DueDate.Year == Month.Year && due.DueDate.Month == Month.Month && !due.IsPaid).ToString(CultureInfo.InvariantCulture)} unpaid"
+        : MonthText;
+    /// <summary>DG1: an empty day states the fact ("Nothing due on 16 Dec") instead of a tagline.</summary>
+    public string DayEmptyText => $"Nothing due on {SelectedDate.ToString("d MMM", CultureInfo.InvariantCulture)}";
     public string AgendaSummary => $"{Agenda.Count} saved {(Agenda.Count == 1 ? "due" : "dues")}";
     public bool CanGoPrevious => Month > DateOnly.MinValue;
     public bool CanGoNext => Month < new DateOnly(9999, 12, 1);
@@ -180,7 +188,7 @@ public partial class CalendarViewModel : ObservableObject
         }
         while (_agenda.Count > matching.Length) _agenda.RemoveAt(_agenda.Count - 1);
         if (daysChanged) OnPropertyChanged(nameof(Days));
-        foreach (var property in new[] { nameof(Today), nameof(TodayDescription), nameof(Month), nameof(MonthText),
+        foreach (var property in new[] { nameof(Today), nameof(TodayDescription), nameof(Month), nameof(MonthText), nameof(HeadingFactText), nameof(DayEmptyText),
             nameof(SelectedDate), nameof(SelectedDateText), nameof(AgendaSummary),
             nameof(IsEmpty), nameof(IsDayEmpty), nameof(CanGoPrevious), nameof(CanGoNext),
             nameof(WeekStart), nameof(Weekdays), nameof(WeekStartDescription) })

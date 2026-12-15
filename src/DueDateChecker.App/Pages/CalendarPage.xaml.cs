@@ -74,13 +74,17 @@ public partial class CalendarPage : ContentPage
     }
 
     // Prototype day cell (DESIGN calendar grid, PA06): the number with "1 due" / "2 dues" beneath in
-    // smaller type; selected is a primary fill, today a 2 dp primary outline. The drawing is decorative
+    // smaller type; selected is a primary fill, today a 2 dp primary outline. DG3 (specs/distinctive-design,
+    // option A): a day with dues also shows the coral due-date dot at the number's top right, never alone
+    // (the count stays); on the selected fill it sits in an OnPrimary ring. The drawing is decorative
     // and a transparent native Button on top carries the tap and the full spoken date.
     private sealed class DayCell
     {
         private readonly Border _frame;
         private readonly Label _number;
         private readonly Label _count;
+        private readonly BoxView _dot;
+        private readonly BoxView _ring;
         private Button? _button;
         private CalendarDay? _shown;
 
@@ -99,7 +103,12 @@ public partial class CalendarPage : ContentPage
             _frame.SetAppTheme<Brush>(Border.StrokeProperty, new SolidColorBrush(Theme.Color("PrimaryLight")), new SolidColorBrush(Theme.Color("PrimaryDark")));
             _number = new Label { FontFamily = "JakartaMedium", FontSize = 16, HorizontalTextAlignment = TextAlignment.Center };
             _count = new Label { FontFamily = "JakartaMedium", FontSize = 10, HorizontalTextAlignment = TextAlignment.Center, IsVisible = false, LineBreakMode = LineBreakMode.NoWrap };
-            _frame.Content = new VerticalStackLayout { Spacing = 0, VerticalOptions = LayoutOptions.Center, Children = { _number, _count } };
+            _ring = new BoxView { WidthRequest = 9, HeightRequest = 9, CornerRadius = 4.5, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Start, IsVisible = false };
+            _ring.SetAppThemeColor(BoxView.ColorProperty, Theme.Color("OnPrimaryLight"), Theme.Color("OnPrimaryDark"));
+            _dot = new BoxView { WidthRequest = 6, HeightRequest = 6, CornerRadius = 3, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Start, IsVisible = false };
+            _dot.SetAppThemeColor(BoxView.ColorProperty, Theme.Color("DueMarkerLight"), Theme.Color("DueMarkerDark"));
+            var number = new Grid { Children = { _number, _ring, _dot } };
+            _frame.Content = new VerticalStackLayout { Spacing = 0, VerticalOptions = LayoutOptions.Center, Children = { number, _count } };
             Root = new Grid { MinimumWidthRequest = minimumWidth, MinimumHeightRequest = 52, IsVisible = false, Children = { _frame } };
         }
 
@@ -127,9 +136,17 @@ public partial class CalendarPage : ContentPage
             SemanticProperties.SetDescription(_button, day.AccessibilityText);
 
             var text = date.Day.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            if (_number.Text != text) _number.Text = text;
+            if (_number.Text != text)
+            {
+                _number.Text = text;
+                // Beside the number's top right: one digit is about 9 dp wide, two about 19 dp.
+                _dot.TranslationX = _ring.TranslationX = text.Length == 1 ? 9 : 14;
+                _dot.TranslationY = 2;
+                _ring.TranslationY = 0.5;
+            }
             _count.Text = day.Indicator;
-            _count.IsVisible = day.Count > 0;
+            _count.IsVisible = _dot.IsVisible = day.Count > 0;
+            _ring.IsVisible = day.Count > 0 && day.IsSelected;
             if (previous?.Date is null || previous.IsSelected != day.IsSelected || previous.IsToday != day.IsToday) Paint(day.IsSelected, day.IsToday);
             Root.IsVisible = true;
         }

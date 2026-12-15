@@ -18,6 +18,7 @@ public partial class ReminderSettingsViewModel(ReminderCoordinator coordinator, 
     [ObservableProperty] private string _comingUpStyle = "";
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(EnabledText))]
+    [NotifyPropertyChangedFor(nameof(HeadingFactText))]
     [NotifyPropertyChangedFor(nameof(IsOff))]
     [NotifyPropertyChangedFor(nameof(StatusTitle))]
     private bool _enabled;
@@ -37,6 +38,8 @@ public partial class ReminderSettingsViewModel(ReminderCoordinator coordinator, 
     public bool CanEdit => !IsBusy && HasLoaded;
     public string EnabledText => Enabled ? "Reminders enabled in Duewise" : "Reminders are off";
     // Prototype Reminders page (UX19, decided 2026-11-07): the status card title and the footer state.
+    /// <summary>DG1 (specs/distinctive-design, option A): the plain "Reminders" title's live fact.</summary>
+    public string HeadingFactText => Enabled ? "On" : "Off";
     public string StatusTitle => Enabled ? "Reminders on" : "Reminders off";
     public bool IsOff => !Enabled;
 

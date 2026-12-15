@@ -754,11 +754,108 @@ share('UX38',3),
   draw:()=>amount5('₱1,250.00',{error:AMOUNT_ERR})}
  ],demo:amountDemo}
 ];
+/* ---- Round 6 (specs/distinctive-design): DG1–DG4 against today's app. Sample facts follow round 4's
+   14 Dec 2026 drawings: ₱12,850.00 before payday, 2 overdue, 1 due today, 8 of 15 paid. ---- */
+const both6=(body,o={})=>`<div class="d6-both">${crop(body,o)}${crop(body,{...o,dark:true,label:(o.label||'Actual size')+' · dark'})}</div>`;
+const COPY6={
+ now:[['Dashboard','A clear plan for today.','Monday, 14 Dec 2026'],['Dues','Your dues.','Date order · all active saved dues'],['Calendar','A date for everything.','Find your day. See what’s on it.'],['Settings','Make it feel like you.','A few preferences. A clearer routine.'],['Reminders','A gentle nudge.','Only when you ask for one.'],['Calendar, a day with nothing due','Nothing due. A little breathing room.','']],
+ A:[['Dashboard','Today','Mon 14 Dec · ₱12,850.00 before payday'],['Dues','Dues','7 unpaid · 2 overdue'],['Calendar','Calendar','December 2026 · 7 unpaid'],['Settings','Settings','Saved on this device'],['Reminders','Reminders','Off'],['Calendar, a day with nothing due','Nothing due on 16 Dec','']],
+ B:[['Dashboard','2 overdue, 1 due today','Monday, 14 Dec 2026'],['Dues','7 dues to pay','Date order · all active saved dues'],['Calendar','7 dues in December','Tap a day to see its dues'],['Settings','Your preferences','Saved on this device'],['Reminders','Reminders are off','Only when you ask for one'],['Calendar, a day with nothing due','Nothing due on 16 Dec','']]};
+const titles6=k=>both6(COPY6[k].map(([page,t,sub],i)=>`${lbl(page)}<div class="${i===5?'d6-empty':'d6-title'}">${esc(t)}</div>${sub?`<small class="d6-sub">${esc(sub)}</small>`:''}`).join(''));
+
+// DG2: the review page around the phone, scaled down (the page has no dark theme).
+const page6=k=>crop(k==='A'
+  ?`<div class="d6-page"><b class="d6-ph">Duewise — design review</b><small>Focus layout, sample data from 4 Nov 2026. Choices stay in this browser.</small><div class="d6-tools"><span>Screen <i>Dues</i></span><span>Theme <i>Light</i></span></div><div class="d6-panel"><b>Notes</b><small>What to change in the layout you chose</small><span class="d6-box"></span><u>Export notes</u></div></div>`
+  :`<div class="d6-page${k==='B'?'':' d6-now'}"><small class="d6-eyebrow"><i></i>${k==='B'?'FOCUS LAYOUT / DUES':'FOCUS / PHILIPPINE DUES'}</small><b class="d6-ph">${k==='B'?'Review the <em>Focus</em> layout':'Less noise. More <em>financial calm.</em>'}</b><small>${k==='B'?'Cancel and Save stay below the form.':'Sticky actions. Room to focus.'}</small><div class="d6-panel"><small class="d6-eyebrow">${k==='B'?'NOTES':'YOUR CALL'}</small><b>${k==='B'?'Your notes':'Make it your Duewise.'}</b><small>${k==='B'?'Focus layout':'Revolut × Wise · interpreted'}</small><span class="d6-giant">A</span></div></div>`,{label:'Scaled'});
+
+// DG3: a week of the calendar, the next due on Dashboard and amounts.
+const amt6=(v,split)=>split?v.replace(/(\.\d\d)$/,'<small class="d6-cents">$1</small>'):v;
+const sig6=(k,{dark=false}={})=>{
+  const dot=k==='A',split=k==='A',serif=k==='B';
+  const days=[['14','1 due',true],['15','',false],['16','1 due',false],['17','',false],['18','2 due',false]];
+  return `${lbl('Calendar week · today selected')}<div class="n-inline d6-week">${days.map(([d,c,on])=>`<span class="n-day${on?' on':''}"><b>${d}${dot&&c?'<i class="d6-dot"></i>':''}</b><small>${c}</small></span>`).join('')}</div>`
+   +`${lbl('Dashboard · next due')}<span class="d6-next">${dot?'<i class="d6-dot"></i>':''}<small>14 Dec</small><u>Renew passport →</u></span>`
+   +`${lbl('Amounts')}<b class="n-hero d6-hero${serif?' d6-serif':''}">${amt6('₱12,850.00',split)}</b><div class="d6-amts">${['₱1,699.00','₱850.00','₱12,000.00','₱149.50'].map(a=>`<span>${amt6(a,split)}</span>`).join('')}</div>`
+   +(serif?`<div class="d6-title d6-serif">Dues</div>`:'')
+   +say(k==='A'?(dark?'Coral dot 5.33:1 on the page, 4.63:1 on cards; on the lime selected day only 2.75:1, so it keeps a dark ring there. “1 due” stays: the dot is never the only cue':'Coral dot 3.41:1 on white (3:1 needed for a graphic). “1 due” stays: the dot is never the only cue. Centavos smaller and lighter, tabular')
+    :k==='B'?'Stand-in serif only: no family is chosen, and a new font needs DESIGN §4 and the brief’s no-new-fonts rule to change':'Days with dues show a count only. Every amount is one size; coral appears only in the logo');
+};
+const sigDraw6=k=>`<div class="d6-both">${crop(sig6(k))}${crop(sig6(k,{dark:true}),{dark:true,label:'Actual size · dark'})}</div>`;
+
+// DG4: the mark and three concepts, in the asset-refresh geometry (1024 units inside a 456 tile).
+const MARK6={
+ now:`<g fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M 359 356 H 394 M 426 356 H 589 M 621 356 H 665 A 36 36 0 0 1 701 392 V 675 A 36 36 0 0 1 665 711 H 359 A 36 36 0 0 1 323 675 V 392 A 36 36 0 0 1 359 356 Z M 323 452 H 701"/><rect x="394" y="311" width="32" height="88" rx="16"/><rect x="589" y="311" width="32" height="88" rx="16"/></g><path d="M 418 580 L 476 636 L 606 506" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="623" cy="632" r="23" fill="#E85D5D" stroke="none"/>`,
+ // The prototype's global svg rule sizes and strokes every svg: size set inline, stroke="none" on filled shapes.
+ // 1: the dot is the due date, sitting where a date would be; the check stays, smaller.
+ date:`<g fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M 359 356 H 394 M 426 356 H 589 M 621 356 H 665 A 36 36 0 0 1 701 392 V 675 A 36 36 0 0 1 665 711 H 359 A 36 36 0 0 1 323 675 V 392 A 36 36 0 0 1 359 356 Z M 323 452 H 701"/><rect x="394" y="311" width="32" height="88" rx="16"/><rect x="589" y="311" width="32" height="88" rx="16"/></g><path d="M 380 592 L 428 640 L 520 548" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="612" cy="582" r="54" fill="#E85D5D" stroke="none"/>`,
+ // 2: the check's long stroke is the stem of ₱; bowl and two bars complete the sign.
+ peso:`<g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"><path d="M 352 560 L 440 650 L 566 330" stroke-width="40"/><path d="M 566 330 H 612 A 82 82 0 0 1 612 494 H 502" stroke-width="34"/><path d="M 470 384 H 712 M 452 440 H 712" stroke-width="22"/></g><circle cx="650" cy="650" r="50" fill="#E85D5D" stroke="none"/>`,
+ // 3: a lowercase d; the dot is its foot. Breaks DESIGN §2 "no letters in the app icon".
+ d:`<g fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><circle cx="470" cy="590" r="112"/><path d="M 600 320 V 650"/></g><circle cx="655" cy="702" r="50" fill="#E85D5D" stroke="none"/>`};
+const mark6=(k,size,tile=true)=>`<svg class="d6-mark" width="${size}" height="${size}" style="width:${size}px;height:${size}px" viewBox="0 0 456 456" aria-hidden="true">${tile?'<rect width="456" height="456" rx="96" fill="#253C20" stroke="none"/>':''}<g transform="translate(228 230) scale(0.739) translate(-512 -511)">${MARK6[k]}</g></svg>`;
+const strip6=(k,note)=>{const one=dark=>crop(`${lbl(dark?'Dark: glyph only':'Light: ink tile')}<div class="d6-sizes">${[16,24,32,48].map(s=>`<span>${mark6(k,s,!dark)}<small>${s}</small></span>`).join('')}</div><div class="d6-big">${mark6(k,192,!dark)}<small>192</small></div>`+(dark?'':say(note)),{dark,label:'Actual size'});
+  return `<div class="d6-both">${one(false)}${one(true)}</div>`;};
+
+const D6=[
+{id:'DG1',rank:1,wave:'N1',title:'Page titles that say something',score:[3,3,2],effort:'S',
+ finding:'The root headings are taglines with full stops: “A clear plan for today.”, “Your dues.”, “A date for everything.”, “Make it feel like you.”, “A gentle nudge.”. Some subtitles and an empty state use the same two-fragment rhythm (“Find your day. See what’s on it.”, “Nothing due. A little breathing room.”). DESIGN asks for calm, direct and specific copy but has no rule for titles.',
+ rule:'DESIGN voice table (a “Plain” row for titles) and §8; app tests that pin copy',
+ today:{what:'Five sentence titles with full stops; subtitles are slogans except Dashboard’s date.',draw:()=>titles6('now')},
+ options:[
+ {key:'A',name:'Plain titles, live facts below',rec:true,what:'Titles become nouns with no full stop. The subtitle carries a fact from the page’s own data: a date, a count or an amount. Empty states state the fact.',
+  pros:['Reads like a tool, not an advert','The subtitle answers “how am I doing?” before scrolling','Shorter titles never wrap at 200% text'],cons:['Loses the warmth some people like','“Today” differs from the Dashboard tab name','Live subtitles need ViewModel properties and tests'],draw:()=>titles6('A')},
+ {key:'B',name:'Specific sentences, no full stops',what:'Titles stay sentences but each says something true right now (“2 overdue, 1 due today”). Subtitles lose the slogans.',
+  pros:['Keeps a voice','Specific instead of generic'],cons:['Titles change length with the data and may wrap','A count in the title repeats the counters below it'],draw:()=>titles6('B')},
+ {key:'C',name:'Keep',same:true,what:'Today’s titles and subtitles stay.',pros:['No work'],cons:['The most generic part of the app stays'],draw:()=>titles6('now')}
+ ]},
+{id:'DG3',rank:2,wave:'N2',title:'One signature Duewise owns',score:[3,3,1],effort:'M',
+ finding:'Forest green with a lime accent and Plus Jakarta Sans is close to what app generators produce by default. No single element is wrong; no element is Duewise’s own. The coral dot in the logo is its only distinctive part, and coral is not used in the app.',
+ rule:'A: DESIGN §3 (coral’s role), §4 (amount style), §7 calendar grid. B: DESIGN §4 and the no-new-fonts rule',
+ today:{what:'Days with dues show a count; amounts are one size; coral appears only in the logo.',draw:()=>sigDraw6('now')},
+ options:[
+ {key:'A',name:'Coral due-date dot and smaller centavos',rec:true,what:'The coral dot marks a due date and nothing else: on calendar days with a due, beside the next due on Dashboard, and in the logo. Centavos are set smaller and lighter than pesos, always tabular. The palette stays.',
+  pros:['Ties the app to its logo','Amounts read faster: pesos first','No new font or colour family'],cons:['Coral becomes a UI token: a contrast review','The calendar cell gets one more element','Every amount needs the split style, with tests'],draw:()=>sigDraw6('A')},
+ {key:'B',name:'A less common heading face',what:'Headings and the hero amount use another locally bundled family; body text stays in Plus Jakarta Sans.',
+  pros:['Changes the feel the most'],cons:['Breaks DESIGN §4’s one-family rule and the no-new-fonts rule','A second font file in the app','No family has been chosen'],draw:()=>sigDraw6('B')},
+ {key:'C',name:'Keep',same:true,what:'Palette, type and amounts stay as they are.',pros:['No work'],cons:['Still nothing Duewise owns'],draw:()=>sigDraw6('now')}
+ ]},
+{id:'DG4',rank:3,wave:'N3',title:'A mark with an idea of its own',score:[3,1,2],effort:'M',
+ finding:'A calendar with a check is the expected mark for a due-date app, and generating concepts in Gemini pulled it towards the average. The coral dot is its only distinctive part, and below 32 px it almost disappears.',
+ rule:'DESIGN §2 (at most three shapes; no letters or numbers in the app icon: concept 3 needs that rule changed)',
+ today:{what:'The asset-refresh mark: calendar, check and a small coral dot. Ink tile in light, glyph only in dark.',draw:()=>strip6('now','At 16 and 24 px the dot is under a pixel across; the rings and check carry the mark')},
+ options:[
+ {key:'A1',name:'Concept 1: the dot is the due date',rec:true,what:'The coral dot sits where a date would be, as if circled on a wall calendar; the check stays, smaller. Builds on DG3 A, where the same dot marks due dates in the app.',
+  pros:['Keeps today’s recognisable calendar','The dot survives at 16 px','One idea shared by logo and app'],cons:['Still a calendar','The check is smaller'],draw:()=>strip6('date','The dot is about 2.5 px across at 16 px, and 46 px at 192')},
+ {key:'A2',name:'Concept 2: a check that is ₱',what:'The check’s long stroke is the stem of the peso sign; a bowl and two bars complete it. No calendar.',
+  pros:['Says “Philippine money, done” in one shape','Unlike other due-date apps'],cons:['The bars blur below 24 px','Reads as a currency app before a due-date app'],draw:()=>strip6('peso','At 16 px the two bars merge into one')},
+ {key:'A3',name:'Concept 3: a d with the dot',what:'A lowercase d monogram; the coral dot is its foot.',
+  pros:['Simple and bold at every size'],cons:['DESIGN §2 forbids letters in the app icon','Says nothing about dues'],draw:()=>strip6('d','Clear at 16 px, but a letter')},
+ {key:'B',name:'Keep the asset-refresh mark',same:true,what:'The mark from the asset refresh stays; nothing is redrawn.',pros:['No brand work; the phone checks AR01–AR13 still apply'],cons:['Stays the expected mark'],draw:()=>strip6('now','Unchanged')}
+ ]},
+{id:'DG2',rank:4,wave:'P',title:'A plain review page',score:[1,2,2],effort:'S',
+ finding:'The prototype page around the phone uses generated-page styling: a sans headline with one serif italic phrase, letterspaced eyebrows with a dot, a giant serif “A”, “Revolut × Wise · interpreted” and two-fragment taglines. Reviewers see it before they see the app.',
+ rule:'None: the prototype is non-normative. DESIGN’s exploration register records it',
+ today:{label:'Today on the review page',what:'Eyebrow with a dot, a serif-accent headline, a tagline, “YOUR CALL” and a giant letter.',draw:()=>page6('now')},
+ options:[
+ {key:'A',name:'Plain review page',rec:true,what:'A functional title (“Duewise — design review”); sections named by what they do (Screen, Theme, Notes, Export); no eyebrows, serif accent, giant letter or brand comparison.',
+  pros:['The phone becomes the only design on the page','Every control stays'],cons:['Less “designed” for screenshots'],draw:()=>page6('A')},
+ {key:'B',name:'Change the copy only',what:'The layout, eyebrows and serif accent stay; the slogans become plain labels.',
+  pros:['Smallest change'],cons:['The visual tropes stay'],draw:()=>page6('B')},
+ {key:'C',name:'Keep',same:true,what:'The page stays as it is.',pros:['No work'],cons:['Reviewers still see the generated styling first'],draw:()=>page6('now')}
+ ]}
+];
+const WAVES6={N1:'Wave N1 · native copy',N2:'Wave N2 · signature',N3:'Wave N3 · brand',P:'Prototype page only'};
 const impact=d=>d.score[0]*d.score[1]*d.score[2];
 
-/* ---- Rounds. Round 4 (the 14 Dec craft review) is open and shown first; round 2 keeps its open items;
+/* ---- Rounds. Round 6 (15 Dec, distinctive design) is open and shown first, then round 5 (top five) and round 4 (the 14 Dec craft review); round 2 keeps its open items;
    round 1 is kept as the decided record. Round 3 (16 Nov) was decided in the chat and has no lab page. ---- */
 const ROUNDS=[
+ {id:'r6',key:'duewise.ux-decisions.r6.v1',label:'Round 6 · distinct',status:'decided',decisions:D6,waves:WAVES6,groupWaves:false,decided:{DG1:'A',DG3:'A',DG4:'A1',DG2:'A'},
+  note:'Decided 15 Dec 2026: the recommended options, implemented in the app source and the prototype. "Today" shows the app before.',
+  eyebrow:'UX DECISIONS / DISTINCTIVE DESIGN, 15 DEC 2026',heading:'Four choices that make Duewise less generic',
+  intro:'From the 15 Dec review of how generic the design looks. Each decision shows <strong>today’s app</strong> next to the options, in light and dark; the review page (DG2) has no dark theme. Close-ups marked <strong>Actual size</strong> are drawn at 1 dp = 1 CSS px in the app font. Ratings and recommendations are the agent’s judgement. Nothing changes in the app until you choose.',
+  review:'../../specs/distinctive-design/spec.md#findings',spec:'../../specs/distinctive-design/spec.md#options',plan:'../../specs/distinctive-design/plan.md',
+  title:'# Duewise UX decisions, round 6 (distinctive design)',source:'Source: specs/distinctive-design/spec.md and plan.md. These are preferences until confirmed and recorded in the spec, PRD or DESIGN.'},
  {id:'r5',key:'duewise.ux-decisions.r5.v1',label:'Round 5 · top 5',status:'open',decisions:D5,waves:WAVES4,groupWaves:false,
   eyebrow:'UX DECISIONS / TOP FIVE FIXES FROM THE 14 DEC LAWS OF UX AUDIT',heading:'Five fixes. Small changes, biggest gain.',
   intro:'The five fixes with the most impact for the least effort, each a change to one style, file or token. Each shows <strong>today\'s Android app</strong> next to the options. <strong>UX36, UX37 and UX38 are the same decisions as in round 4</strong>: a choice or note here shows there too. Some drawings respond: the loading row replays, the fixed row tints while you press it, and UX57 has a field you can paste into.',
@@ -786,7 +883,7 @@ const roundOf=id=>ROUNDS.find(r=>r.decisions.some(d=>d.id===id&&!d.shared));
 
 /* ---- State: one browser-local preference store per round (round 1 keeps its original key).
    A shared decision reads and writes the store of the round that owns it. ---- */
-let active='r5';
+let active='r6';
 const states=Object.fromEntries(ROUNDS.map(r=>[r.id,{current:r.decisions[0].id,choices:{},notes:{}}]));
 const R=()=>ROUNDS.find(r=>r.id===active);
 const S=()=>states[active];
@@ -826,10 +923,10 @@ function optionCard(d,o){
 }
 function renderMain(){
   const r=R(),D=r.decisions,d=byId(S().current),i=D.indexOf(d),[rr,f,s]=d.score;
-  $('#dl-main').innerHTML=`<div class="dl-decision-head"><p class="eyebrow">${d.id} · RANK ${d.rank} OF ${D.length} · ${r.waves[d.wave].toUpperCase()}</p><h3 id="dl-title" tabindex="-1">${esc(d.title)}</h3>
+  $('#dl-main').innerHTML=`<div class="dl-decision-head"><p class="dl-meta-line">${d.id} · rank ${d.rank} of ${D.length} · ${esc(r.waves[d.wave])}</p><h3 id="dl-title" tabindex="-1">${esc(d.title)}</h3>
   <p class="dl-finding">${esc(d.finding)}</p>
   <p class="dl-meta"><span>Impact <b>${impact(d)}</b> = reach ${rr} × frequency ${f} × severity ${s}</span><span>Effort <b>${d.effort}</b></span><span>Rule affected: ${esc(d.rule)}</span></p>${r.note?`<p class="dl-round-note">${esc(r.note)}</p>`:''}${d.shared?`<p class="dl-round-note dl-shared">Also in ${ROUNDS.find(x=>x.id===d.shared).label.split(' · ')[0].toLowerCase()}: your choice and note are shared.</p>`:''}</div>
-  <div class="dl-cards"><article class="dl-card dl-today"><header><span class="dl-key">Now</span><h4>Today in the app</h4></header><div class="dl-figure">${d.today.draw()}</div><p class="dl-what">${esc(d.today.what)}</p></article>${d.options.map(o=>optionCard(d,o)).join('')}</div>${d.demo?d.demo():''}
+  <div class="dl-cards"><article class="dl-card dl-today"><header><span class="dl-key">Now</span><h4>${esc(d.today.label||'Today in the app')}</h4></header><div class="dl-figure">${d.today.draw()}</div><p class="dl-what">${esc(d.today.what)}</p></article>${d.options.map(o=>optionCard(d,o)).join('')}</div>${d.demo?d.demo():''}
   <label class="dl-note">Your note for ${d.id} (optional)<textarea id="dl-note" rows="2" placeholder="Anything to adjust in the option you chose">${esc(store(d).notes[d.id]||'')}</textarea></label>
   <div class="dl-step"><button type="button" class="studio-secondary" data-dl-go="${D[i-1]?.id||''}" ${i===0?'disabled':''}>← Previous</button><button type="button" class="studio-secondary" data-dl-go="${D[i+1]?.id||''}" ${i===D.length-1?'disabled':''}>Next →</button></div>`;
   $('#dl-note').addEventListener('input',e=>{store(d).notes[d.id]=e.target.value;save(owner(d));});

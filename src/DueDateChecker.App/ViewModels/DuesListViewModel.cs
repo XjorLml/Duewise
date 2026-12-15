@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DueDateChecker.App.Services;
@@ -62,6 +63,7 @@ public partial class DuesListViewModel : ObservableObject
 
     /// <summary>True after the first successful read; later reads refresh in place (UX36).</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HeadingFactText))]
     [NotifyPropertyChangedFor(nameof(ShowLoading))]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     [NotifyPropertyChangedFor(nameof(IsAllFolded))]
@@ -107,6 +109,21 @@ public partial class DuesListViewModel : ObservableObject
     public bool IsAllFolded => IsReady && !ShowLoading && !HasError && _all.Count > 0 && !HasFilters && _visible.Count == 0;
     /// <summary>Active dues exist but none matches the search and filters.</summary>
     public bool IsNoMatches => IsReady && !ShowLoading && !HasError && _all.Count > 0 && HasFilters && MatchCount == 0;
+    /// <summary>DG1 (specs/distinctive-design, option A): the plain "Dues" title's live fact, from every active due
+    /// whatever the filters: unpaid and overdue counts.</summary>
+    public string HeadingFactText
+    {
+        get
+        {
+            if (!HasLoaded) return "";
+            if (_all.Count == 0) return "No dues yet";
+            var unpaid = _all.Count(item => item.Status != DueStatus.Paid);
+            var overdue = _all.Count(item => item.Status == DueStatus.Overdue);
+            if (unpaid == 0) return "All paid";
+            var text = $"{unpaid.ToString(CultureInfo.InvariantCulture)} unpaid";
+            return overdue == 0 ? text : $"{text} · {overdue.ToString(CultureInfo.InvariantCulture)} overdue";
+        }
+    }
     public string MatchCountText => MatchCount == 1 ? "1 matching due" : $"{MatchCount} matching dues";
     public bool HasEarlierPaid => EarlierPaidCount > 0;
     public string EarlierPaidText => ShowEarlierPaid ? "Hide earlier paid dues"
@@ -203,6 +220,7 @@ public partial class DuesListViewModel : ObservableObject
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(IsAllFolded));
         OnPropertyChanged(nameof(IsNoMatches));
+        OnPropertyChanged(nameof(HeadingFactText));
     }
 
     // Move, insert and remove in place, so the bound collection never resets.

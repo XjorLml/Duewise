@@ -33,18 +33,21 @@ async function run(){
   const shot=async name=>{await evaluate('document.fonts.ready');const image=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});fs.writeFileSync(path.join(qa,name+'.png'),Buffer.from(image.data,'base64'));};
   const noOverflow=async label=>{const result=await evaluate("({body:document.documentElement.scrollWidth>innerWidth+1,app:!document.querySelector('#explore-view').hidden&&document.querySelector('#app-body').scrollWidth>document.querySelector('#app-body').clientWidth+1})");assert.deepEqual(result,{body:false,app:false},'Overflow '+label+' '+JSON.stringify(result));};
   await send('Runtime.enable');await send('Page.enable');await send('Page.navigate',{url});
-  const decisionsOnly=process.argv.includes('--decisions'),notificationsOnly=process.argv.includes('--notifications'),glassOnly=process.argv.includes('--glass-nav'),navTabsOnly=process.argv.includes('--nav-tabs');
+  const decisionsOnly=process.argv.includes('--decisions'),notificationsOnly=process.argv.includes('--notifications'),glassOnly=process.argv.includes('--glass-nav'),navTabsOnly=process.argv.includes('--nav-tabs'),brandOnly=process.argv.includes('--brand');
   // The flows below check today's Focus bottom bar; the glass proposal (specs/glass-nav-transitions)
   // and the selected-tab proposal (specs/nav-selected-state) are the live phone's default previews,
   // so pin the stored style to today's bar, lime marker and icons before they run.
   await waitFor("document.readyState==='complete'");
   await evaluate("localStorage.setItem('duewise.glass-nav.v1',JSON.stringify({style:'bar'}));localStorage.setItem('duewise.nav-tabs.v1',JSON.stringify({tab:'lime',icons:'today'}))");await reloadAndWait("typeof GlassNav==='object'&&typeof NavTabs==='object'");
+  // DG5 brand and status marks (specs/distinctive-design); `--brand` runs only this flow.
+  if(brandOnly){await require('./brand-marks-browser-flows.cjs')({evaluate,waitFor,click,page,dims,shot,noOverflow,delay});assert.deepEqual(errors,[],'Browser runtime errors');return;}
   if(navTabsOnly){await require('./nav-tabs-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,page,dims,shot,noOverflow,delay});assert.deepEqual(errors,[],'Browser runtime errors');return;}
   if(glassOnly){await require('./glass-nav-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,page,dims,shot,noOverflow,delay});assert.deepEqual(errors,[],'Browser runtime errors');return;}
   if(!decisionsOnly&&!notificationsOnly&&!process.argv.includes('--essential')){
     await require('./ph-browser-flows.cjs')({fs,path,folder,qa,url,send,evaluate,waitFor,reloadAndWait,click,input,page,dims,shot,noOverflow,delay,pathToFileURL});
     await require('./interaction-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,input,page,dims,shot,noOverflow,delay});
   }
+  if(!decisionsOnly&&!notificationsOnly)await require('./brand-marks-browser-flows.cjs')({evaluate,waitFor,click,page,dims,shot,noOverflow,delay});
   if(!decisionsOnly&&!notificationsOnly)await require('./essential-browser-flows.cjs')({send,evaluate,waitFor,click,input,page,dims,shot,noOverflow,delay});
   // UX decision lab (specs/ux-improvements); `--decisions` runs only this flow.
   if(!notificationsOnly)await require('./decision-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,dims,shot,delay});

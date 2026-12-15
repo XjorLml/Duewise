@@ -40,15 +40,15 @@
             </HorizontalStackLayout>
         </VerticalStackLayout>
         <VerticalStackLayout Grid.Column="2" Spacing="4" HorizontalOptions="End" VerticalOptions="Start" MaximumWidthRequest="168">
-            <Label Text="{Binding AmountText}" Style="{StaticResource RowAmount}" HorizontalTextAlignment="End">
-                <Label.Triggers>
+            <pages:AmountLabel Amount="{Binding AmountText}" Style="{StaticResource RowAmount}" HorizontalTextAlignment="End">
+                <pages:AmountLabel.Triggers>
                     <!-- F07: an absent amount reads as quiet text, not as a figure (prototype "No amount"). -->
-                    <DataTrigger TargetType="Label" Binding="{Binding HasAmount}" Value="False">
+                    <DataTrigger TargetType="pages:AmountLabel" Binding="{Binding HasAmount}" Value="False">
                         <Setter Property="FontFamily" Value="JakartaRegular" />
                         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
                     </DataTrigger>
-                </Label.Triggers>
-            </Label>
+                </pages:AmountLabel.Triggers>
+            </pages:AmountLabel>
             <pages:StatusLine Status="{Binding StatusText}" HorizontalOptions="End" />
         </VerticalStackLayout>
         <BoxView Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Divider}" Margin="0,14,0,0" />

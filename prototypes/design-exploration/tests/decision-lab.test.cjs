@@ -1,6 +1,7 @@
 // Data checks for the UX decision lab: round 1 (specs/ux-improvements, DL01–DL03), round 2
 // (specs/ux-improvements-2, DL09, DL10 and the export part of DL12) and round 4
-// (specs/ux-improvements-4, DL14–DL16) and round 5 (specs/ux-improvements-5, DL19–DL22).
+// (specs/ux-improvements-4, DL14–DL16), round 5 (specs/ux-improvements-5, DL19–DL22) and round 6
+// (specs/distinctive-design, DG01 and DG05).
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 
@@ -34,7 +35,10 @@ const DECIDED1={UX01:'A',UX02:'A',UX03:'A',UX04:'A',UX05:'A',UX06:'B',UX07:'A',U
 // specs/ux-improvements-5/plan.md: the audit's top five, ordered by the lab's impact.
 const PLAN5=[[1,'UX36',3,3,2],[2,'UX37',3,3,2],[3,'UX38',2,3,2],[4,'UX56',3,3,1],[5,'UX57',2,2,2]];
 
-for(const [id,plan] of [['r1',PLAN1],['r2',PLAN2],['r4',PLAN4],['r5',PLAN5]]){
+// specs/distinctive-design/plan.md scores, ordered by the lab's impact (DG5 is prototype hygiene, not a decision).
+const PLAN6=[[1,'DG1',3,3,2],[2,'DG3',3,3,1],[3,'DG4',3,1,2],[4,'DG2',1,2,2]];
+
+for(const [id,plan] of [['r1',PLAN1],['r2',PLAN2],['r4',PLAN4],['r5',PLAN5],['r6',PLAN6]]){
   test(`${id}: decisions match the plan ranking and are ordered by impact`,()=>{
     const lab=loadLab(),decisions=round(lab,id).decisions;
     assert.equal(decisions.length,plan.length);
@@ -60,12 +64,12 @@ for(const [id,plan] of [['r1',PLAN1],['r2',PLAN2],['r4',PLAN4],['r5',PLAN5]]){
   });
 }
 
-test('round 5 opens by default, IDs are unique across rounds apart from shared copies, and each round has its own storage key',()=>{
+test('round 6 opens by default, IDs are unique across rounds apart from shared copies, and each round has its own storage key',()=>{
   const lab=loadLab();
-  assert.equal(lab.round,'r5');
-  assert.deepEqual([...lab.rounds.map(r=>r.id)],['r5','r4','r2','r1']);
-  assert.deepEqual([...lab.decisions.map(d=>d.id)],PLAN5.map(p=>p[1]));
-  assert.equal(new Set(lab.rounds.map(r=>r.key)).size,4);
+  assert.equal(lab.round,'r6');
+  assert.deepEqual([...lab.rounds.map(r=>r.id)],['r6','r5','r4','r2','r1']);
+  assert.deepEqual([...lab.decisions.map(d=>d.id)],PLAN6.map(p=>p[1]));
+  assert.equal(new Set(lab.rounds.map(r=>r.key)).size,5);
   const ids=lab.rounds.flatMap(r=>r.decisions.filter(d=>!d.shared).map(d=>d.id));assert.equal(new Set(ids).size,ids.length);
   // Round 5's copies of UX36–UX38 point at round 4, which owns them, and keep its options.
   const r4=round(lab,'r4'),shared=round(lab,'r5').decisions.filter(d=>d.shared);
@@ -102,7 +106,11 @@ test('exported markdown lists every decision of the chosen round and marks uncho
   for(const [rank,id] of PLAN5)assert.match(five,new RegExp(`\\| ${rank} \\| ${id} \\| `),id);
   assert.equal((five.match(/Not chosen/g)||[]).length,5);
   assert.match(five,/UX-AUDIT-LAWS-2026-12-14/);assert.match(five,/shared with round 4/);
-  for(const text of [one,two,four,five])assert.match(text,/preferences until confirmed/);
+  const six=lab.markdown('r6');
+  for(const [rank,id] of PLAN6)assert.match(six,new RegExp(`\\| ${rank} \\| ${id} \\| `),id);
+  assert.equal((six.match(/Not chosen/g)||[]).length,4);
+  assert.match(six,/specs\/distinctive-design/);assert.doesNotMatch(six,/\| UX\d\d \|/,'round 6 export holds only DG1–DG4');
+  for(const text of [one,two,four,five,six])assert.match(text,/preferences until confirmed/);
 });
 
 // DL16: the close-ups show the measured difference, not a restyled copy of today.
@@ -155,4 +163,43 @@ test('round 5 drawings show each fix and the amount rules match the app and the 
     assert.deepEqual(r('12.345'),['Saved as ₱12.35','Saved as ₱12.35','saved'],'rounded to centavos, half away from zero');
     assert.match(withNormalizer.amountRules('').now,/Type or paste/);
   }
+});
+
+// DG01 and DG05: round 6 draws today next to each option, in both themes, with the spec's copy and concepts.
+test('round 6 drawings: titles, the coral signature and logo concepts at every size, light and dark',()=>{
+  const lab=loadLab(),d=id=>round(lab,'r6').decisions.find(x=>x.id===id),opt=(id,k)=>d(id).options.find(o=>o.key===k).draw();
+  // Decided 2026-12-15 (specs/distinctive-design decision log): the recommended options.
+  assert.deepEqual({...round(lab,'r6').decided},{DG1:'A',DG3:'A',DG4:'A1',DG2:'A'});
+  for(const x of round(lab,'r6').decisions)assert.ok(x.options.find(o=>o.key===round(lab,'r6').decided[x.id]).rec,`${x.id} decided option is the recommendation`);
+  // Recommendations come first (spec: "The first option in each row is the recommendation").
+  for(const x of round(lab,'r6').decisions)assert.ok(x.options[0].rec,`${x.id} recommends its first option`);
+  // DG1: today's five taglines; A's plain nouns carry no full stop; no option keeps the two-fragment empty state.
+  const now=d('DG1').today.draw();
+  for(const t of ['A clear plan for today.','Your dues.','A date for everything.','Make it feel like you.','A gentle nudge.'])assert.ok(now.includes(t),t);
+  const titles=html=>[...html.matchAll(/class="d6-title">([^<]*)</g)].map(m=>m[1]);
+  assert.deepEqual([...new Set(titles(opt('DG1','A')))],['Today','Dues','Calendar','Settings','Reminders']);
+  for(const k of ['A','B']){
+    for(const t of titles(opt('DG1',k)))assert.doesNotMatch(t,/\.$/,`${k}: ${t}`);
+    assert.doesNotMatch(opt('DG1',k),/breathing room|See what’s on it\./,k);
+  }
+  assert.match(opt('DG1','A'),/₱12,850.00 before payday/,'A subtitle states a live amount from the sample data');
+  // DG1 and DG3 are drawn in light and dark; DG2's review page has no dark theme.
+  for(const id of ['DG1','DG3','DG4'])for(const dr of [d(id).today,...d(id).options])assert.equal((dr.draw().match(/class="m-phone m-crop m-dark/g)||[]).length,1,id);
+  // DG3: only A adds the coral dot and the centavo split, and it keeps the "1 due" count beside the dot.
+  assert.doesNotMatch(d('DG3').today.draw(),/d6-dot|d6-cents/);
+  assert.match(opt('DG3','A'),/14<i class="d6-dot"><\/i><\/b><small>1 due/);
+  assert.match(opt('DG3','A'),/₱12,850<small class="d6-cents">.00<\/small>/);
+  assert.doesNotMatch(opt('DG3','B'),/d6-dot/);assert.match(opt('DG3','B'),/Stand-in serif/);
+  // DG4 (DG05): every concept at 16, 24, 32, 48 and 192 px, with a tile in light and the glyph alone in dark.
+  for(const dr of [d('DG4').today,...d('DG4').options]){
+    const html=dr.draw(),sizes=[...html.matchAll(/class="d6-mark" width="(\d+)"/g)].map(m=>+m[1]);
+    assert.deepEqual(sizes,[16,24,32,48,192,16,24,32,48,192]);
+    assert.equal((html.match(/<rect width="456" height="456" rx="96"/g)||[]).length,5,'tiles only in the light strip');
+    assert.ok(!/fill="#(E85D5D|253C20)"(?! stroke="none")/.test(html),'filled shapes are not stroked by the global svg rule');
+  }
+  assert.deepEqual([...d('DG4').options.map(o=>o.key)],['A1','A2','A3','B']);
+  assert.match(d('DG4').options.find(o=>o.key==='A3').cons.join(),/letters/,'concept 3 names its DESIGN §2 conflict');
+  // DG2: A drops the tropes the spec lists; today and B keep them.
+  assert.doesNotMatch(opt('DG2','A'),/d6-eyebrow|<em>|d6-giant|Revolut/);
+  assert.match(d('DG2').today.draw(),/Revolut × Wise/);assert.match(opt('DG2','B'),/d6-eyebrow/);
 });

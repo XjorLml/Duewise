@@ -16,8 +16,9 @@
                 <VerticalStackLayout Spacing="16" Padding="0,8,0,0">
                     <pages:RootHeader RemindersClicked="OnRemindersClicked" />
                     <VerticalStackLayout Spacing="6">
-                        <Label x:Name="Heading" Text="Your dues." Style="{StaticResource Heading1}" />
-                        <Label Text="Date order · all active saved dues" Style="{StaticResource CaptionLabel}" />
+                        <!-- DG1 (specs/distinctive-design, option A, chosen 2026-12-15): a plain noun title, a live fact below. -->
+                        <Label x:Name="Heading" Text="Dues" Style="{StaticResource Heading1}" />
+                        <Label Text="{Binding HeadingFactText}" Style="{StaticResource CaptionLabel}" AutomationId="DuesHeadingFact" />
                     </VerticalStackLayout>
 
                     <!-- specs/update-check UC01/UC04 (UQ2 B, decided 2026-12-15): a newer GitHub release, until dismissed.

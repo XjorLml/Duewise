@@ -69,6 +69,11 @@ public partial class DashboardViewModel : ObservableObject
     public DateOnly Today { get; private set; }
     public string DateText => $"{Today.ToString("dddd, dd MMM yyyy", CultureInfo.InvariantCulture)} · Asia/Manila";
     public bool CanAdd => IsReady && !IsBusy;
+    /// <summary>DG1 (specs/distinctive-design, option A): the plain "Today" title carries a live fact below it,
+    /// the date and, once dues are saved, the known total before payday.</summary>
+    public string HeadingFactText => HasSummary
+        ? $"{Today.ToString("ddd dd MMM", CultureInfo.InvariantCulture)} · {PaydayTotalText} before payday"
+        : Today.ToString("ddd dd MMM", CultureInfo.InvariantCulture);
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
     /// <summary>UX36 (decided 2026-12-14, option A): the loading row shows only before the first successful load
     /// (and on Retry after a failed first load). Returning to the tab refreshes in place without moving the page.</summary>
@@ -171,7 +176,7 @@ public partial class DashboardViewModel : ObservableObject
         _beforePayday = _allItems.Where(item => item.Status != DueStatus.Paid && (payday is null || item.Due.DueDate < payday)).ToArray();
         Attention = _allItems.Where(item => item.Status != DueStatus.Paid && item.Due.DueDate <= today).Take(SectionSize).ToArray();
         Later = _ahead.Where(item => item.Due.DueDate > today).Take(SectionSize).ToArray();
-        foreach (var name in new[] { nameof(Today), nameof(DateText), nameof(TotalCount), nameof(PaidCount),
+        foreach (var name in new[] { nameof(Today), nameof(DateText), nameof(HeadingFactText), nameof(TotalCount), nameof(PaidCount),
             nameof(TodayCount), nameof(OverdueCount), nameof(UpcomingCount), nameof(OpenCount), nameof(Completion),
             nameof(PercentageText), nameof(ProgressText), nameof(ProgressDescription), nameof(IsEmpty), nameof(HasSummary),
             nameof(NextPayday), nameof(PaydayLabel), nameof(PaydayTotalText), nameof(PaydayMetaText), nameof(PaydayDescription),

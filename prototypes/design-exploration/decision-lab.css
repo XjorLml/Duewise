@@ -262,3 +262,38 @@ body[data-view=decide] .introduction{display:none}
 @media(max-width:960px){.dl-layout{grid-template-columns:1fr;gap:18px}.dl-list{position:static;max-height:none;display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}.dl-wave{display:none}.dl-item{flex:none;width:210px;margin:0;scroll-snap-align:start;background:#fff;border-color:var(--studio-line)}}
 @media(max-width:560px){#decision-view{padding-top:18px}.dl-cards{grid-template-columns:1fr}.m-pair{flex-direction:column;align-items:center}.dl-heading h2{font-size:28px}}
 @media(prefers-reduced-motion:reduce){#decision-view *{scroll-behavior:auto!important}}
+
+/* Round 6 (specs/distinctive-design): DG1–DG4. Light and dark close-ups are stacked in one figure. */
+.d6-both{display:grid;gap:10px;justify-items:center}
+.m-phone{--coral:#e85d5d}
+.d6-title{font-weight:700;font-size:26px;line-height:32px;letter-spacing:-.3px;color:var(--text)}
+.d6-sub{font-size:14px;color:var(--text2);margin-top:-8px}
+.d6-empty{font-weight:600;font-size:16px;color:var(--text)}
+.d6-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--coral);vertical-align:top;margin-left:2px}
+.n-day.on .d6-dot{box-shadow:0 0 0 1.5px var(--onprimary)}
+.d6-week{gap:4px}.d6-week .n-day{width:44px}.d6-week .n-day small{font-size:11px}
+.d6-next{display:flex;align-items:center;gap:6px;font-size:14px}.d6-next small{color:var(--text2)}.d6-next u{color:var(--primary);text-decoration:none;font-weight:600}
+.d6-hero,.d6-amts{font-variant-numeric:tabular-nums}
+.n-hero.d6-hero{background:none} /* round 4's width highlight is not part of the app */
+.d6-cents{font-size:.62em;color:var(--text2);font-weight:500;letter-spacing:0}
+.d6-amts{display:grid;justify-items:end;gap:2px;font-weight:600;font-size:14px}
+.d6-serif{font-family:ui-serif,Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:0}
+.d6-sizes{display:flex;align-items:flex-end;gap:14px}.d6-sizes span,.d6-big{display:grid;justify-items:center;gap:4px}
+.d6-sizes small,.d6-big small{font-size:10px;color:var(--text2)}
+.d6-mark{display:block}
+/* DG2: the review page drawn at about half size. */
+.d6-page{display:grid;gap:6px;font-size:10px;color:#252e27;background:#f5f5ef;border-radius:8px;padding:10px;position:relative}
+.d6-page small{color:#5c685f}
+.d6-ph{font-size:18px;line-height:1.1;letter-spacing:-.6px;font-weight:600}
+.d6-ph em{font-family:ui-serif,Georgia,serif;font-weight:400;color:#53693f}
+.d6-eyebrow{font-size:8px;letter-spacing:1.2px;font-weight:700;display:flex;align-items:center;gap:4px}
+.d6-eyebrow i{width:5px;height:5px;border-radius:50%;background:#7ea33a}
+.d6-panel{display:grid;gap:3px;background:#fff;border:1px solid #d5dacd;border-radius:8px;padding:8px;position:relative;overflow:hidden}
+.d6-panel b{font-size:13px}
+.d6-giant{position:absolute;right:6px;bottom:-14px;font-family:ui-serif,Georgia,serif;font-size:64px;line-height:1;color:#25332918}
+.d6-tools{display:flex;gap:8px}.d6-tools span{border:1px solid #d5dacd;border-radius:6px;padding:3px 6px}.d6-tools i{font-style:normal;font-weight:700}
+.d6-box{height:22px;border:1px solid #d5dacd;border-radius:6px}
+.d6-panel u{text-decoration:none;font-weight:700}
+
+/* DG2: the decision meta line is a plain caption, not a letterspaced eyebrow. */
+.dl-meta-line{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--studio-muted)}
