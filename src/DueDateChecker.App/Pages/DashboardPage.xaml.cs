@@ -44,7 +44,7 @@ public partial class DashboardPage : ContentPage
         if (_viewModel.NextDue is { } next) await NavigateAsync($"{nameof(DueDetailPage)}?id={next.Id:D}");
     }
 
-    private async void OnRowTapped(object? sender, TappedEventArgs e)
+    private async void OnRowClicked(object? sender, EventArgs e)
     {
         if (sender is BindableObject { BindingContext: DashboardItem item }) await NavigateAsync($"{nameof(DueDetailPage)}?id={item.Id:D}");
     }

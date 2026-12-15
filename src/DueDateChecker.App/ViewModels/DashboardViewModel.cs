@@ -41,12 +41,14 @@ public partial class DashboardViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanAdd))]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     [NotifyPropertyChangedFor(nameof(HasSummary))]
+    [NotifyPropertyChangedFor(nameof(ShowLoading))]
     [NotifyCanExecuteChangedFor(nameof(LoadCommand))]
     private bool _isBusy;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     [NotifyPropertyChangedFor(nameof(HasSummary))]
+    [NotifyPropertyChangedFor(nameof(ShowLoading))]
     private bool _hasLoaded;
 
     [ObservableProperty]
@@ -68,7 +70,10 @@ public partial class DashboardViewModel : ObservableObject
     public string DateText => $"{Today.ToString("dddd, dd MMM yyyy", CultureInfo.InvariantCulture)} · Asia/Manila";
     public bool CanAdd => IsReady && !IsBusy;
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
-    public bool IsEmpty => HasLoaded && TotalCount == 0 && !IsBusy && !HasError;
+    /// <summary>UX36 (decided 2026-12-14, option A): the loading row shows only before the first successful load
+    /// (and on Retry after a failed first load). Returning to the tab refreshes in place without moving the page.</summary>
+    public bool ShowLoading => IsBusy && !HasLoaded;
+    public bool IsEmpty => HasLoaded && TotalCount == 0 && !ShowLoading && !HasError;
     /// <summary>The summary and lists show once data has loaded and there is at least one due.</summary>
     public bool HasSummary => HasLoaded && TotalCount > 0;
     public bool HasAttention => Attention.Count > 0;

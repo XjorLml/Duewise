@@ -1,6 +1,6 @@
 /* UX decision lab: draws the native app as built ("Today") next to each proposed option so the user
-   can choose visually. Round 2 (open) follows specs/ux-improvements-2/spec.md; round 1 (decided and
-   shipped) follows specs/ux-improvements/spec.md. Drawings are illustrations of the Android app, not
+   can choose visually. Round 4 (open) follows specs/ux-improvements-4/spec.md, round 2 (open)
+   specs/ux-improvements-2/spec.md and round 1 (decided and shipped) specs/ux-improvements/spec.md. Drawings are illustrations of the Android app, not
    the HTML Focus prototype, and choices are preferences until confirmed. */
 (function(){
 'use strict';
@@ -16,9 +16,9 @@ const field=(label,value,{hint='',placeholder=false,focus=false,error=''}={})=>`
 const heading=(h,caption)=>`<div class="m-heading"><b>${h}</b>${caption?`<small>${caption}</small>`:''}</div>`;
 const brand=`<div class="m-brand"><span class="m-logo">✓</span>Duewise</div>`;
 const NAV=[['dashboard','Dashboard','▦'],['calendar','Calendar','▤'],['add','Add',''],['dues','Dues','☰'],['settings','Settings','⚙']];
-function nav(active,{labels=null,big=false}={}){
+function nav(active,{labels=null,big=false,addLabel=true}={}){
   return `<div class="m-nav${big?' m-nav-big':''}">${NAV.map(([id,name,icon],i)=>{
-    if(id==='add')return `<span class="m-nav-add"><span class="m-disc">+</span><small>Add</small></span>`;
+    if(id==='add')return `<span class="m-nav-add"><span class="m-disc">+</span>${addLabel?'<small>Add</small>':''}</span>`;
     const label=labels?labels[i]:name;
     return `<span class="m-nav-item${id===active?' m-active':''}"><span class="m-nav-icon">${icon}</span>${label===null?'':`<small>${label}</small>`}</span>`;
   }).join('')}</div>`;
@@ -389,10 +389,386 @@ const D2=[
  ]}
 ];
 const WAVES2={6:'Wave 6 · never miss a payment',7:'Wave 7 · more dues, plainer words',8:'Wave 8 · protect data and typing',9:'Wave 9 · small'};
+
+/* ---- Round 4 drawings (docs/delivery/UX-REVIEW-2026-12-14.md): the app as built on branch
+   calendar-perf-glass-nav (3e30f1b), with no Add caption. Sample date Monday 14 Dec 2026, paydays 15
+   and 30. Close-ups (.m-crop) are drawn at actual size, 1 dp = 1 CSS px, in the app's own Plus Jakarta
+   Sans, so digit widths, strokes and line breaks follow the phone closely (the browser's line breaking
+   is close to Android's, not identical). ---- */
+const GLYPH={ // 24-unit paths from src/DueDateChecker.App/Pages/Glyph.cs, plus proposals marked below
+  bell:'M6 9A6 6 0 0 1 18 9C18 16 21 16 21 18H3C3 16 6 16 6 9M10 21H14',next:'M9 6L15 12L9 18',
+  check:'M5 12L9 16L19 6',plus:'M12 5V19M5 12H19',minus:'M5 12H19',
+  repeat:'M17 2L21 6L17 10M3 11V8A2 2 0 0 1 5 6H21M7 22L3 18L7 14M21 13V16A2 2 0 0 1 19 18H3',
+  calendar:'M6 5H18A3 3 0 0 1 21 8V18A3 3 0 0 1 18 21H6A3 3 0 0 1 3 18V8A3 3 0 0 1 6 5ZM7 3V7M17 3V7M3 10H21M8 14H10M14 14H16M8 17H10',
+  bill:'M6 3H18V21L15 19L12 21L9 19L6 21ZM9 7H15M9 11H15M9 15H12',
+  task:'M8 4H16A4 4 0 0 1 20 8V16A4 4 0 0 1 16 20H8A4 4 0 0 1 4 16V8A4 4 0 0 1 8 4ZM8 12L11 15L16 9',
+  subscription:'M12 3L20 8V16L12 21L4 16V8ZM4 8L12 13L20 8M12 13V21',
+  other:'M9 4H15A5 5 0 0 1 20 9V15A5 5 0 0 1 15 20H9A5 5 0 0 1 4 15V9A5 5 0 0 1 9 4ZM8 12H16M12 8V16',
+  // Proposed (UX42/UX47/UX53): disclosure chevrons, an alert mark and a wider Bill.
+  down:'M6 9L12 15L18 9',up:'M6 15L12 9L18 15',alert:'M12 5V13M12 18.5V19',
+  billWide:'M4 3H20V21L16 19L12 21L8 19L4 21ZM8 7H16M8 11H16M8 15H13',
+  // Approximations of the bar drawables (Resources/Images/nav_*.svg), for UX54 only.
+  dash:'M4 4H10V14H4ZM14 4H20V9H14ZM14 13H20V20H14ZM4 18H10V20H4Z',dues:'M6 3H18V21H6ZM9 8H15M9 12H15M9 16H13',
+  gear:'M12 8A4 4 0 1 0 12 16A4 4 0 1 0 12 8ZM12 2V5M12 19V22M2 12H5M19 12H22'};
+const svg=(k,size=24,stroke=1.8)=>`<svg class="n-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"><path d="${GLYPH[k]}"/></svg>`;
+const icoNow=(k,s)=>svg(k,s);                        // today: 1.8 units, so the stroke shrinks with the icon
+const icoFixed=(k,s)=>svg(k,s,+(2*24/s).toFixed(3)); // proposed: 2 dp at every size
+const crop=(body,{dark=false,cls='',label='Actual size'}={})=>`<div class="m-phone m-crop${dark?' m-dark':''}${cls?' '+cls:''}" aria-hidden="true"><span class="n-scale">${label}</span>${body}</div>`;
+const lbl=t=>`<span class="n-lbl">${t}</span>`;
+const say=t=>`<p class="n-say">${t}</p>`;
+const ST4={overdue:['!','Overdue'],today:['●','Due today'],upcoming:['○','Upcoming'],paid:['✓','Paid']};
+const drawnMark=s=>s==='today'?'<svg class="n-ico" width="12" height="12" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>'
+  :s==='upcoming'?'<svg class="n-ico" width="12" height="12" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>'
+  :s==='overdue'?`<svg class="n-ico" width="4" height="12" viewBox="8 0 8 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="${GLYPH.alert}"/></svg>` // narrow box: no gap beside the bar
+  :svg('check',12,4);
+const nStatus=(s,drawn=false)=>`<span class="n-status n-${s}">${drawn?drawnMark(s):`<i>${ST4[s][0]}</i>`}${ST4[s][1]}</span>`;
+const nRow=(t,meta,amt,s,{pressed=false,chevron=false,glyph='bill',ico=icoNow}={})=>`<div class="n-row${pressed?' n-pressed':''}${chevron?' n-chev':''}"><span class="n-circle">${ico(glyph,20)}</span><span class="n-main"><b>${t}</b><small>${meta}</small></span><span class="n-end"><b class="n-amt${amt==='No amount'?' n-absent':''}">${amt}</b>${nStatus(s)}</span>${chevron?`<span class="n-chevron">${icoNow('next',16)}</span>`:''}</div>`;
+const nCounters=({cls=''}={})=>`<div class="n-counters ${cls}">${[['2','Overdue','overdue'],['1','Today','today'],['8/15','Paid','paid']].map(([n,l,s])=>`<span class="n-counter"><b class="n-${s}">${n}</b><small>${l}</small></span>`).join('')}</div>`;
+const nSettingsRow=(cls='')=>`<div class="n-card ${cls}">${icoNow('bell',24)}<span><b>Reminders</b><small>Off</small></span>${icoNow('next',24)}</div>`;
+
+// Phone-level drawings of today's pages (scaled; no Add caption since 2026-12-14).
+const phone4=(body,o={})=>phone(body,o); // the as-built bar, Add caption included (restored 2026-12-14)
+const root4=`<div class="m-brandrow"><div class="m-brand"><span class="m-logo">✓</span>duewise</div><span class="m-bell">${svg('bell',11)}</span></div>`;
+const S4={overdue:'! Overdue',today:'● Due today',upcoming:'○ Upcoming',paid:'✓ Paid'};
+const row4=(t,meta,a,s)=>`<div class="m-row"><div class="m-row-main"><b>${esc(t)}</b><small>${esc(meta)}</small></div><div class="m-row-end"><span class="m-amt${a==='No amount'?' m-absent':''}">${esc(a)}</span><span class="m-sline m-s-${s}">${S4[s]}</span></div></div>`;
+const counters4='<div class="m-counters"><span><b class="m-red">2</b>Overdue</span><span><b class="m-amber">1</b>Today</span><span><b class="m-green">8/15</b>Paid</span></div>';
+const attention4=`<div class="m-sechead"><b>Needs attention</b><u>All dues ›</u></div>`+row4('Water bill','10 Dec · Bill','₱850.00','overdue')+row4('Rent','12 Dec · Bill · Monthly','₱12,000.00','overdue')+row4('Renew passport','14 Dec · Task','No amount','today');
+const summary4=`<div class="m-summary"><small class="m-label">Before payday · 15 Dec</small><b class="m-hero">₱12,850.00</b><small class="m-meta">3 unpaid · ₱12,850.00 overdue included</small><span class="m-next"><small>14 Dec</small><u>Renew passport →</u></span></div>`;
+function dash4({top='tagline',loading=false,progress=false}={}){
+  const head=top==='tagline'?heading('A clear plan for today.','Monday, 14 Dec 2026')
+    :top==='small'?'<div class="m-heading m-compact"><b>A clear plan for today.</b><small>Monday, 14 Dec 2026</small></div>'
+    :'<small class="m-meta">Monday, 14 Dec 2026</small><span class="m-overdue-line">! 2 overdue · ₱12,850.00 <span>›</span></span>';
+  return root4+(progress?'<span class="m-progress"></span>':'')+head+(loading?'<span class="m-loading"><span class="m-spin"></span>Loading your dashboard…</span>':'')+summary4+counters4+attention4;
+}
+const facts4='<div class="m-facts"><span><small>Due date</small>10 Dec 2026</span><span><small>Due type</small>Bill</span><span><small>Category</small>Water</span><span><small>Currency / timezone</small>PHP / Asia/Manila</span></div>';
+const details4=({payTop=false}={})=>`<span class="m-tcircle">${svg('bill',11)}</span><b class="m-title">Water bill</b><b class="m-hero">₱850.00</b>${badge('overdue')}${payTop?btn('✓ Mark as paid','primary m-start'):''}${facts4}${payTop?'':btn('✓ Mark as paid','primary m-start')}<div class="m-card"><b>Notes</b><small>No notes.</small></div>`;
+const settings4=()=>root4+heading('Make it feel like you.','A few preferences. A clearer routine.')+`<div class="m-card"><b>Appearance</b><small>System follows your device. Save to apply.</small>${seg(['System','Light','Dark'],'System')}</div><div class="m-card"><b>Start of week</b>${seg(['Monday','Sunday'],'Monday')}</div><div class="m-card"><b>Paydays</b><small>First 15 · Second 30</small></div>`;
+const saveBar4=state=>state==='always'?`<div class="m-footer m-end">${btn('✓ Save','primary')}</div>`
+  :`<div class="m-footer m-unsaved"><small>${state==='clean'?'No changes':'Unsaved changes'}</small>${btn('✓ Save',state==='clean'?'primary m-off':'primary')}</div>`;
+const editor4=()=>field('What is due?','Water bill')+'<span class="m-toggle-row"><b>Type: Bill</b><u class="m-link">Change</u></span>'+field('Amount (PHP)','850')+field('Due date','10 Dec 2026');
+const DELETE_NOW='Delete “Water bill”? It will be removed from your dues list. You cannot undo this in the app.';
+const dialog4=themed=>`<div class="m-dim"><div class="m-dialog ${themed?'m-themed':'m-native'}"><b>Delete due?</b><small>${themed?'Delete “Water bill”? It leaves your dues list. You can undo right after.':DELETE_NOW}</small><span class="m-dialog-actions"><i>Cancel</i><i${themed?' class="m-danger"':''}>Delete</i></span></div></div>`;
+const sheet4=themed=>`<div class="m-dim"><div class="m-dialog ${themed?'m-themed':'m-native'}"><b>Due type</b>${['Bill','Subscription','Task','Other'].map(t=>`<span class="m-opt${themed&&t==='Bill'?' on':''}">${t}${themed&&t==='Bill'?svg('check',10,3):''}</span>`).join('')}<span class="m-dialog-actions"><i>Cancel</i></span></div></div>`;
+const duesEmpty4=cta=>root4+heading('Your dues.','Date order · all active saved dues')+field('Find by title','Search a bill or task',{placeholder:true})+`<div class="m-card m-empty"><span class="m-logo m-logo-big">✓</span><b>Room for your first due.</b><small>${cta?'No dues yet. Add a bill, subscription or task.':'No dues yet. Tap Add in the bottom bar to add a bill, subscription or task.'}</small>${cta?btn('Add a due','primary'):''}</div>`;
+
+// Close-up builders.
+const edges4=mode=>crop(lbl('Counters and a settings row on the page')+nCounters({cls:mode==='none'?'':'n-strong'})+nSettingsRow(mode==='none'?'':'n-strong')+`<div class="${mode==='all'?'n-strong-div':''}">${nRow('Internet','16 Dec · Bill','₱1,699.00','upcoming')}</div>`+say(mode==='none'?'Card edge 1.57:1 on white, 1.48:1 on the page':mode==='tap'?'Tappable cards 3.38:1; list dividers stay hairline':'Every edge and divider 3.38:1'));
+const AMTS=['₱1,111.00','₱850.00','₱12,000.00','₱8,888.00','₱149.00'];
+const digits4=(rows,hero)=>crop(lbl('Row amounts, end-aligned')+`<div class="n-col ${rows}">${AMTS.map(a=>`<span>${a}</span>`).join('')}</div>`+lbl('Hero, before and after a payment')+`<b class="n-hero ${hero}">₱12,850.00</b><b class="n-hero ${hero}">₱11,111.00</b>`);
+const focus4=(mode,dark)=>crop(lbl('Save, focused')+`<span class="n-btn ${mode}">Save</span>`+lbl('Selected chip, focused')+`<span class="n-chip on ${mode}">Overdue</span>`,{dark});
+const icons4=(ico,typed)=>crop(`<div class="n-icons">${[24,20,14].map(s=>`<span>${ico('bell',s)}${ico('calendar',s)}${ico('repeat',s)}<small>${s} dp icon · ${ico===icoNow?(1.8*s/24).toFixed(2):'2.00'} dp line</small></span>`).join('')}</div>`+say('Bar icons: 2 dp')
+  +`<span class="n-btn">${typed?'✓&nbsp; Save':icoFixed('check',20)+'Save'}</span><div class="n-inline">${nStatus('paid',!typed)}${nStatus('overdue',!typed)}</div>`);
+// mode: 'now' (today), 'full' (A: press, motion and haptic) or 'press' (B: stronger press only).
+const press4=mode=>crop(`<div class="n-pair"><span>${lbl('At rest')}<span class="n-btn">Save</span></span><span>${lbl('Pressed')}<span class="n-btn ${mode==='now'?'n-op90':'n-op75'}">Save</span></span></div>`
+  +lbl('Repeat row, tapped')+`<div class="n-disc"><b>Repeat</b><small>Monthly</small>${mode==='full'?`<span class="n-turn">${icoNow('up',20)}<em>160 ms</em></span>`:icoNow('minus',20)}</div>`
+  +say(mode==='full'?'Pressed 75%; the chevron turns and the row opens over 160 ms (cut with reduced motion); a short confirm haptic on Mark as paid'
+    :mode==='press'?'Pressed 75%; the row still opens at once; no haptic':'Pressed 90%; the row opens at once; no haptic anywhere'));
+const spacing4=fix=>crop(`<div class="${fix?'n-g-4':'n-g-now'}">${nRow('Rent','12 Dec · Bill · Monthly','₱12,000.00','overdue')}<div class="n-stack"><b>Start of week</b><small>Your dates stay in Asia/Manila.</small><div class="n-seg"><i class="on">Monday</i><i>Sunday</i></div></div></div>`
+  +say(fix?'Row: top 16 · columns 12 · lines 4. Card: gaps 8. Page sections 20 everywhere':'Row: top 14 · columns 14 · lines 3. Card: gaps 10. Page sections 16 or 20'));
+const SPEC_NOW=[[34,'₱12,850.00',1],[26,'Page heading',0],[22,'duewise',1],[20,'Card heading',0],[17,'Due details',1],[16,'Body text',0],[15,'Type: Bill',1],[14,'Supporting',0],[13,'Overdue',1],[12,'Caption',0],[10,'1 due',1]];
+const SPEC_NEW=[[34,'₱12,850.00 amount',0],[26,'Page heading',0],[20,'Card heading',0],[16,'Body, titles, Type row',0],[14,'Supporting',0],[12,'Caption, status, chips',0]];
+const type4=(spec,count)=>crop(`<div class="n-spec">${spec.map(([s,t,off])=>`<span class="${off?'n-off':''}"><b class="t${s}">${t}</b><i>${s}${off?' · off scale':''}</i></span>`).join('')}</div>`+lbl('Calendar day')+`<div class="n-inline">${['12','13','14'].map((d,i)=>`<span class="n-day${i===2?' on':''}"><b>${d}</b><small class="t${count}">${i===1?'':'1 due'}</small></span>`).join('')}</div>`);
+const disclosure4=fix=>crop(`<div class="n-disc"><b>Repeat</b><small>Monthly</small>${icoNow(fix?'down':'plus',20)}</div><div class="n-disc"><b>Notes</b><small>Empty</small>${icoNow(fix?'down':'plus',20)}</div><div class="n-disc"><b>Notification readiness &amp; privacy</b><small></small>${icoNow(fix?'up':'minus',20)}</div>`
+  +lbl('Pickers')+`<div class="n-field"><span>Type · All</span>${icoNow(fix?'down':'next',20)}</div><div class="n-field"><span>First payday · 15</span>${fix?icoNow('down',20):''}</div>`);
+// Measured in the app font: at 100% no page heading wraps in a 320 dp column (the widest is 272 dp);
+// at 130% "A clear plan for today." is 353 dp and "Make it feel like you." 327 dp; at 200% card headings wrap.
+const balance4=bal=>crop(lbl('320 dp column · 130% text')+['A clear plan for today.','Make it feel like you.'].map(t=>`<div class="n-h1 n-130${bal?' n-balance':''}">${t}</div>`).join('')+lbl('200% text')+`<div class="n-h2 n-200${bal?' n-balance':''}">Nothing matches just yet.</div>`,{cls:'m-wide'});
+const radius4=fix=>crop(lbl('Category row corner, 3× zoom: card outline (ink) and pressed tint (orange)')+`<div class="n-corner"><div class="n-cat"><span class="n-press ${fix?'r14':'r12'}"></span></div></div>`
+  +lbl(`Status badge at 200% text · about 47 dp tall · radius ${fix?'half the height':'16'}`)+`<span class="n-badge n-big ${fix?'rpill':'r16'}">! Overdue</span>`
+  +lbl('Radii in use')+`<div class="n-radii">${(fix?[['Chip',10],['Counter',14],['Fold row',14],['Card',14],['Badge','pill']]:[['Chip',9],['Counter',11],['Fold row',12],['Card',14],['Badge',16]]).map(([n,r])=>`<span class="n-rs r${r}">${n}<small>${r}</small></span>`).join('')}</div>`);
+const roles4=fix=>crop(`<div class="n-brand"><span class="n-mark">${svg('check',18,3)}</span>duewise</div><span class="n-btn">Mark as paid</span><div class="n-inline"><span class="n-chip on">Overdue</span><span class="n-link${fix?' n-soft':''}">All dues ›</span></div><div class="n-inline">${['bill','task','subscription'].map(k=>`<span class="n-circle${fix?' n-tint-soft':''}">${icoNow(k,20)}</span>`).join('')}</div><div class="n-seg${fix?' n-raised':''}"><i>System</i><i>Light</i><i class="on">Dark</i></div>`
+  +say(fix?'Lime: the button, the selected chip, the bar. Links and icons step back; the selected segment rises. The brand tile waits for the brand owner.':'One lime for the button, chip, link, icons and focus; the selected segment sits darker than its track; the brand tile is 1.51:1 on the page'),{dark:true});
+const optical4=fix=>crop(lbl('Type icons in 40 dp circles')+`<div class="n-inline">${['bill','task','subscription','other'].map(k=>`<span class="n-circle">${icoNow(fix&&k==='bill'?'billWide':k,20)}</span>`).join('')}</div>`
+  +lbl('Status marks')+`<div class="n-inline n-wrap">${['overdue','today','upcoming','paid'].map(s=>nStatus(s,fix)).join('')}</div>`+lbl('Counters')+nCounters({cls:fix?'n-baseline':''}));
+const bar4=(shadow,note)=>crop(`<div class="n-bar${shadow?' n-shadow':''}"><span class="n-on"><i>${svg('dash',24,2)}</i>Dashboard</span><span>${svg('calendar',24,2)}Calendar</span><span></span><span>${svg('dues',24,2)}Dues</span><span>${svg('gear',24,2)}Settings</span><b class="n-disc56">${svg('plus',24,2.2)}</b></div>`+say(note),{cls:'m-wide'});
+
+const D4=[
+{id:'UX36',rank:1,wave:10,title:'No loading flash on return',score:[3,3,2],effort:'S',
+ finding:'Dashboard and Dues reload each time they appear and show "Loading…" while they do, so every return pushes the page down and lets it jump back. Calendar had the same cause and was fixed on 14 Dec.',
+ rule:'None (DESIGN skeleton loaders already ask for a 150 ms delay)',
+ today:{what:'Back on Dashboard, the loading row drops in above the figure, then disappears and the page jumps back up. Dues does the same.',
+  draw:()=>pair(phone4(dash4({loading:true}),{active:'dashboard'}),phone4(dash4(),{active:'dashboard'}),'Tap Dashboard: the page drops','A moment later it jumps back')},
+ options:[
+ {key:'A',name:'Loading row on first load only',rec:true,what:'The loading row shows only before the first successful load and on Retry after an error. Later visits keep the page in place and update what changed.',
+  pros:['Same fix and tests as Calendar','Nothing moves on a tab switch'],cons:['A change made elsewhere appears without a signal'],
+  draw:()=>pair(phone4(dash4({loading:true}),{active:'dashboard'}),phone4(dash4(),{active:'dashboard'}),'First open only','Every return after that')},
+ {key:'B',name:'Thin progress line after a delay',what:'Reloads draw a 2 dp line under the header, only when loading takes longer than 150 ms. The content never moves.',
+  pros:['Shows that a refresh happens'],cons:['More code for loads that take milliseconds','Rarely seen at all'],
+  draw:()=>phone4(dash4({progress:true}),{active:'dashboard'})}
+ ]},
+{id:'UX37',rank:2,wave:10,title:'Rows that respond to a tap',score:[3,3,2],effort:'S',
+ finding:'Dashboard rows and Settings → Reminders are tap gestures on a layout, not buttons: pressing them changes nothing and TalkBack does not say "button". Dues rows define a selected tint that likely never shows. Counters and header icons already use a native button laid over the drawing.',
+ rule:'DESIGN §7 universal state contract (pressed)',
+ today:{what:'At rest and pressed look the same, and TalkBack reads the row without "button".',
+  draw:()=>crop(lbl('At rest')+nRow('Rent','12 Dec · Bill · Monthly','₱12,000.00','overdue')+lbl('Pressed')+nRow('Rent','12 Dec · Bill · Monthly','₱12,000.00','overdue')+say('TalkBack: the row’s description, no “button”'))},
+ options:[
+ {key:'A',name:'Native button over each row',rec:true,what:'A transparent button covers each Dashboard row and the Settings Reminders row, like the counters. Pressing tints the row and TalkBack adds "button". Dues rows get their selected tint back.',
+  pros:['Feedback where the finger is','Correct role for TalkBack and switch access','Reuses a tested pattern'],cons:['One more view per row'],
+  draw:()=>crop(lbl('At rest')+nRow('Rent','12 Dec · Bill · Monthly','₱12,000.00','overdue')+lbl('Pressed')+nRow('Rent','12 Dec · Bill · Monthly','₱12,000.00','overdue',{pressed:true})+say('TalkBack: the row’s description, then “button”'))},
+ {key:'B',name:'Chevron on each row',what:'Rows gain a › at the end to show they open. Pressing still changes nothing.',
+  pros:['A visible sign that rows open'],cons:['No feedback and no button role','Crowds the amount column'],
+  draw:()=>crop(lbl('At rest and pressed')+nRow('Rent','12 Dec · Bill','₱12,000.00','overdue',{chevron:true})+nRow('Internet','16 Dec · Bill','₱1,699.00','upcoming',{chevron:true}))},
+ {key:'C',name:'Keep',same:true,what:'Rows stay tap gestures without feedback.',pros:['No work'],cons:['A tap can feel unregistered'],
+  draw:()=>crop(nRow('Rent','12 Dec · Bill · Monthly','₱12,000.00','overdue'))}
+ ]},
+{id:'UX38',rank:3,wave:11,title:'Card edges you can see',score:[2,3,2],effort:'S',
+ finding:'In light mode the card border (#C9D0CC) is 1.57:1 on white and 1.48:1 on the page, and a white card on the page is 1.06:1. For counters, the Settings Reminders row and category rows, the edge is the only sign of a control: below the 3:1 WCAG asks for, and easy to lose outdoors. Dark mode passes (3.10:1).',
+ rule:'DESIGN §3 colour tokens (border)',
+ today:{what:'Tappable cards are faint outlines on an almost-white page.',draw:()=>edges4('none')},
+ options:[
+ {key:'A',name:'Stronger edge on tappable cards',rec:true,what:'A new borderStrong token (#848E88, 3.38:1 on white) outlines counters, settings rows and category rows. List dividers and plain cards keep the hairline.',
+  pros:['Controls read as controls','Lists stay light'],cons:['A second border colour to keep apart'],draw:()=>edges4('tap')},
+ {key:'B',name:'Darker border everywhere',what:'The border token itself becomes #848E88, so every card edge and divider darkens.',
+  pros:['One token, one change'],cons:['Lists of rows get busy','Heavier look overall'],draw:()=>edges4('all')},
+ {key:'C',name:'Keep',same:true,what:'Edges stay as they are.',pros:['The softest look'],cons:['Fails non-text contrast for tappable cards'],draw:()=>edges4('none')}
+ ]},
+{id:'UX39',rank:4,wave:10,title:'Digits that line up',score:[3,3,1],effort:'S',
+ finding:'Plus Jakarta Sans draws proportional digits by default: a "1" is 392 units wide and a "0" is 716. End-aligned amounts do not line up, the hero changes width when it updates, and counters and calendar numbers shift. All four bundled weights include tabular figures (tnum), so this is a setting, not a new font.',
+ rule:'DESIGN §4 typography (no figure rule today)',
+ today:{what:'Proportional digits: the decimal points wander and "₱11,111.00" is much narrower than "₱12,850.00".',draw:()=>digits4('n-pnum','n-pnum')},
+ options:[
+ {key:'A',name:'Tabular figures for every number',rec:true,what:'Amounts, counters, calendar days, dates in facts and times use tabular figures (one Android text setting on the styles that show numbers).',
+  pros:['Decimal points line up','Numbers keep their width when they change'],cons:['"1" gets more air around it'],draw:()=>digits4('n-tnum','n-tnum')},
+ {key:'B',name:'Tabular in lists only',what:'Rows, counters and the calendar use tabular figures; the big hero keeps proportional digits for its look.',
+  pros:['Lists line up','The hero keeps its tighter shape'],cons:['The hero still changes width'],draw:()=>digits4('n-tnum','n-pnum')}
+ ]},
+{id:'UX40',rank:5,wave:11,title:'A focus ring you can see',score:[1,3,3],effort:'M',
+ finding:'The Focus colour equals Primary in both themes, and the focused state draws a 3 dp border in Focus on a button filled with Primary. The ring is the colour of the fill, so keyboard, D-pad and switch users cannot see which button is focused. Selected filter chips have the same problem.',
+ rule:'DESIGN §3 focus token; §7 universal state contract ("buttons get an outer ring")',
+ today:{what:'Both buttons are focused; nothing shows it.',draw:()=>pair(focus4('n-focus-in',false),focus4('n-focus-in',true),'Light','Dark')},
+ options:[
+ {key:'A',name:'Outer ring with a gap',rec:true,what:'A 2 dp gap in the page colour, then a 2 dp ring in Focus, drawn outside the control, as DESIGN describes. Brand colours stay.',
+  pros:['Visible on any fill, both themes','No new colour'],cons:['Needs an Android drawable for the focused state'],draw:()=>pair(focus4('n-focus-out',false),focus4('n-focus-out',true),'Light','Dark')},
+ {key:'B',name:'Separate focus colour',what:'Focus gets its own colour, blue in both themes, drawn as an outer ring.',
+  pros:['Unmistakable'],cons:['A colour outside the brand palette'],draw:()=>pair(focus4('n-focus-blue',false),focus4('n-focus-blue',true),'Light','Dark')}
+ ]},
+{id:'UX41',rank:6,wave:12,title:'Dashboard leads with what matters',score:[3,3,1],effort:'M',
+ finding:'Dashboard opens with the tagline "A clear plan for today." in 26 bold before the payday figure. The overdue count, the most urgent fact, is the smallest thing on the page (16 sp in the first of three equal counters), and nothing at the top changes when dues are overdue.',
+ rule:'DESIGN Home / dashboard (as built)',
+ today:{what:'Tagline, date, then the figure; the 2 overdue dues show only in a small counter.',draw:()=>phone4(dash4(),{active:'dashboard'})},
+ options:[
+ {key:'A',name:'Overdue first when there is any',rec:true,what:'The tagline goes; the date stays as a small line. When dues are overdue, a red row "! 2 overdue · ₱12,850.00 ›" leads the page and opens the overdue dues. Otherwise the payday figure leads.',
+  pros:['The urgent fact is the first thing read','More of the page for dues'],cons:['Loses the brand voice line'],draw:()=>phone4(dash4({top:'overdue'}),{active:'dashboard'})},
+ {key:'B',name:'Smaller tagline only',what:'The tagline drops to a small heading; the order stays.',
+  pros:['Keeps the voice'],cons:['Overdue is still the smallest signal'],draw:()=>phone4(dash4({top:'small'}),{active:'dashboard'})},
+ {key:'C',name:'Keep',same:true,what:'The tagline leads, as today.',pros:['No change'],cons:['The urgent fact stays small'],draw:()=>phone4(dash4(),{active:'dashboard'})}
+ ]},
+{id:'UX42',rank:7,wave:10,title:'Even icon lines, drawn checks',score:[3,3,1],effort:'S',
+ finding:'In-page icons scale a 1.8-unit line with their size: 1.8 dp at 24, 1.5 at 20 and 1.05 at 14, while bar icons are 2 dp. "✓ Save", "✓ Mark as paid" and the Paid status use a typed ✓, which Plus Jakarta Sans does not contain, so it comes from a fallback font with another weight and baseline. Settings and Reminders put ✓ on Save; the editor does not.',
+ rule:'DESIGN §6 iconography',
+ today:{what:'The smaller the icon, the thinner its line; the checks are typed characters from another font.',draw:()=>icons4(icoNow,true)},
+ options:[
+ {key:'A',name:'2 dp lines and drawn checks',rec:true,what:'Every in-page icon draws a 2 dp line at any size, matching the bar. Checks and status marks are drawn icons, not characters, and Save uses the same check everywhere (or nowhere).',
+  pros:['One consistent weight','Marks sit on the text baseline'],cons:['14 dp icons look a little bolder'],draw:()=>icons4(icoFixed,false)},
+ {key:'B',name:'Even lines, keep typed marks',what:'Icons get the constant 2 dp line; ✓ ! ● ○ stay typed characters.',
+  pros:['Smaller change'],cons:['The ✓ still comes from another font'],draw:()=>icons4(icoFixed,true)}
+ ]},
+{id:'UX43',rank:8,wave:11,title:'Presses and changes you can feel',score:[3,3,1],effort:'M',
+ finding:'Filled buttons dim to 90% when pressed, which is hard to see; overlay, counter and link buttons have no pressed state of their own (an Android ripple may show; verify). Disclosure rows, chips, segments and Mark as paid change instantly, with no 160 ms transition and no haptic. The glass tab bar motion proposal (GQ1–GQ4) is separate.',
+ rule:'DESIGN §9 interaction and motion',
+ today:{what:'Pressed is 90% opacity; the Repeat row opens at once and swaps + for −.',draw:()=>press4('now')},
+ options:[
+ {key:'A',name:'Visible press and short transitions',rec:true,what:'Pressed drops to 75% (or the Material ripple on every button). Disclosure chevrons turn and rows open over 160 ms, cut with reduced motion. Mark as paid gives a short confirm haptic where Android supports it and the user allows it.',
+  pros:['Every tap answers','Motion explains what opened'],cons:['Needs a DESIGN §9 change','Haptics to test on the phone'],draw:()=>press4('full')},
+ {key:'B',name:'Stronger press only',what:'Pressed drops to 75%; everything else stays instant and silent.',
+  pros:['Smallest change'],cons:['Disclosure still jumps'],draw:()=>press4('press')}
+ ]},
+{id:'UX44',rank:9,wave:11,title:'Spacing on the 4-unit grid',score:[3,3,1],effort:'S',
+ finding:'About 40 of some 140 spacing values in the page markup leave the 4-unit rhythm: 10 (17 times), 6 (10), 2 (6), 14, 11, 5 and 3. Page sections are 20 apart on Dashboard, Details and the editor, but 16 on Dues, Settings and Reminders.',
+ rule:'DESIGN §5 base grid ("4-unit rhythm")',
+ today:{what:'A due row and a settings card with today\'s values.',draw:()=>spacing4(false)},
+ options:[
+ {key:'A',name:'Snap to the grid',rec:true,what:'10 becomes 8 or 12, 6 becomes 4 or 8, 14 becomes 12 or 16, 2 and 3 become 4. Page sections are 20 apart on every root page.',
+  pros:['Neighbouring pages feel the same','Easier to keep consistent'],cons:['Many small edits to review'],draw:()=>spacing4(true)},
+ {key:'B',name:'Keep',same:true,what:'Values stay as they are.',pros:['No work'],cons:['Pages keep drifting apart'],draw:()=>spacing4(false)}
+ ]},
+{id:'UX45',rank:10,wave:11,title:'Fewer type sizes, none too small',score:[2,2,2],effort:'S',
+ finding:'The scale is 26/20/16/14/12, but the app also uses 34, 22, 17, 15, 13 and 10. Captions are overridden to 14 on the counters. The calendar\'s "1 due" is 10 sp, below the 12 sp caption floor.',
+ rule:'DESIGN §4 type scale',
+ today:{what:'Eleven sizes; "1 due" at 10 sp.',draw:()=>type4(SPEC_NOW,10)},
+ options:[
+ {key:'A',name:'The scale plus a named amount',rec:true,what:'The 34 sp hero becomes a named amount size; 17 and 15 become 16, 13 becomes 12 or 14, and the calendar count becomes 12. The 22 sp wordmark stays as part of the logo.',
+  pros:['Clear steps between levels','Calendar counts readable'],cons:['Status words and chips change size slightly'],draw:()=>type4(SPEC_NEW,12)},
+ {key:'B',name:'Fix the calendar count only',what:'Only "1 due" grows to 12 sp.',pros:['The readability problem is fixed'],cons:['The scale keeps drifting'],draw:()=>type4(SPEC_NOW.map(x=>x[0]===10?[12,'1 due',0]:x),12)}
+ ]},
+{id:'UX46',rank:11,wave:11,title:'Empty states with an action',score:[3,1,2],effort:'S',
+ finding:'The first-run cards on Dashboard and Dues say "Tap Add in the bottom bar" but have no button, though DESIGN\'s empty state asks for a 48 dp action. The category picker says "clear the search" with no button to do it.',
+ rule:'DESIGN §7 empty states',
+ today:{what:'A friendly card that points at the bar.',draw:()=>phone4(duesEmpty4(false))},
+ options:[
+ {key:'A',name:'"Add a due" in the card',rec:true,what:'The card gets a filled "Add a due" button that opens the same editor as the disc. The category picker\'s empty text gets "Clear search".',
+  pros:['The next step is where the eye is','Matches DESIGN'],cons:['Two ways to Add on an empty screen'],draw:()=>phone4(duesEmpty4(true))},
+ {key:'B',name:'Keep',same:true,what:'The disc stays the only Add.',pros:['One Add everywhere'],cons:['New users must find the disc'],draw:()=>phone4(duesEmpty4(false))}
+ ]},
+{id:'UX47',rank:12,wave:11,title:'Disclosure icons that say what happens',score:[3,2,1],effort:'S',
+ finding:'Collapsible rows (Repeat, Notes, Notification readiness & privacy) use + and −, which read as "add". The Dues Type picker uses a right chevron, which means "opens a page", for a drop-down. Payday and reminder-time pickers have no sign at all.',
+ rule:'DESIGN §7 text inputs and pickers',
+ today:{what:'+ to open a row, › on a drop-down, nothing on a payday picker.',draw:()=>disclosure4(false)},
+ options:[
+ {key:'A',name:'Down chevrons',rec:true,what:'Collapsible rows show a down chevron that turns up when open. Every picker field ends in a down chevron; the date keeps its calendar icon.',
+  pros:['The usual signs for "expands" and "choose"'],cons:['Notes loses its "add" hint'],draw:()=>disclosure4(true)},
+ {key:'B',name:'Keep',same:true,what:'The + and › icons stay as they are.',pros:['No work'],cons:['+ keeps reading as "add"'],draw:()=>disclosure4(false)}
+ ]},
+{id:'UX48',rank:13,wave:10,title:'Balanced headings',score:[3,2,1],effort:'S',
+ finding:'Labels use default line breaking. Measured in the app font, no page heading wraps at 100% text in a 320 dp column (a 360 dp phone). At 130%, "A clear plan for today." and "Make it feel like you." wrap with one word on the last line, and at 200% card headings such as "Nothing matches just yet." do too. Android can balance lines with one setting (break strategy "balanced").',
+ rule:'DESIGN §4 typography',
+ today:{what:'At 130% and 200% text the last line holds one word.',draw:()=>balance4(false)},
+ options:[
+ {key:'A',name:'Balance headings',rec:true,what:'Page and card headings and empty-state headlines use balanced breaking; body text keeps today\'s breaking.',
+  pros:['Even lines, no lone word'],cons:['A heading can use the full width less'],draw:()=>balance4(true)},
+ {key:'B',name:'Keep',same:true,what:'Default breaking everywhere.',pros:['No work'],cons:['Lone words at some widths'],draw:()=>balance4(false)}
+ ]},
+{id:'UX49',rank:14,wave:11,title:'Fewer radii, nested correctly',score:[3,2,1],effort:'S',
+ finding:'Nine radii are in use (7, 9, 10, 11, 12, 14, 16, 22, 28) against three DESIGN tokens, and values 1 dp apart cannot be told apart. The segmented control nests correctly (10, padding 3, 7). A category row lays a radius-12 tint with no inset inside a radius-14 card, and the status "pill" is a fixed 16, so it stops being a pill when large text makes it taller.',
+ rule:'DESIGN §5 radius tokens; §7 chips and badges',
+ today:{what:'The pressed tint\'s corner pokes past the card\'s curve; the badge turns into a rounded box at 200% text.',draw:()=>radius4(false)},
+ options:[
+ {key:'A',name:'Four radii, inner = outer − padding',rec:true,what:'10 for controls inside hosts, 14 for cards, fields and buttons, 22 for the bar, and pills at half their height. A shape inside another uses the outer radius minus the padding.',
+  pros:['Shapes nest cleanly','Fewer values to remember'],cons:['Chips and counters change shape slightly'],draw:()=>radius4(true)},
+ {key:'B',name:'Keep',same:true,what:'The nine radii stay as they are.',pros:['No work'],cons:['Near-identical values keep multiplying'],draw:()=>radius4(false)}
+ ]},
+{id:'UX50',rank:15,wave:11,title:'One lime, fewer jobs (dark mode)',score:[2,3,1],effort:'M',
+ finding:'In dark mode #D9F27E is Primary, Accent, Focus and Info at once: the filled button, links, the selected chip, selected segment text, type icons, the focus ring, the bar pill and the disc share it. The selected segment (#1C251A) is darker than its track (#2A3524), and the brand tile is 1.51:1 on the page.',
+ rule:'DESIGN §3 dark palette; §2 brand mark rules',
+ today:{what:'Lime everywhere; the selected segment looks pressed in.',draw:()=>roles4(false)},
+ options:[
+ {key:'A',name:'Lime for actions and selection',rec:true,what:'Lime stays on the filled button, the selected chip, the bar pill and the disc. Links use the soft light green already defined as HeroText, icon tints use secondary text, and the selected segment sits lighter than its track. The brand tile needs the brand owner, because outlining or recolouring the mark is not allowed.',
+  pros:['The main action stands out again','Uses an existing unused token'],cons:['Links look less like the light theme\'s'],draw:()=>roles4(true)},
+ {key:'B',name:'Keep',same:true,what:'Lime keeps all roles.',pros:['No change'],cons:['Action, selection and decoration look alike'],draw:()=>roles4(false)}
+ ]},
+{id:'UX51',rank:16,wave:11,title:'Dialogs in the app\'s style',score:[3,1,2],effort:'M',
+ finding:'Discard, Delete and Import use Android\'s plain alert dialog and Type uses its list dialog: another font, another corner radius, Delete not in red, and no mark on the current type. The Delete dialog also says "You cannot undo this in the app" although "Due deleted." with Undo follows. The look is drawn approximately; verify on the phone.',
+ rule:'DESIGN §7 dialogs; delete wording (V1.3 soft delete and UX06 Undo)',
+ today:{what:'Android\'s default dialogs; the Delete text contradicts the Undo that follows.',draw:()=>pair(phone(editor4(),{push:'Edit due',action:'🗑',overlay:dialog4(false)}),phone(editor4(),{push:'Edit due',overlay:sheet4(false)}),'Delete','Due type')},
+ options:[
+ {key:'A',name:'Themed dialogs, true wording',rec:true,what:'A dialog theme gives every Android dialog the app\'s font and 14 dp corners, with Delete and Discard in red. The Type list marks the current type. The Delete text says Undo is available.',
+  pros:['Dialogs look like the app','No false warning'],cons:['A theme to test in light and dark'],draw:()=>pair(phone(editor4(),{push:'Edit due',action:'🗑',overlay:dialog4(true)}),phone(editor4(),{push:'Edit due',overlay:sheet4(true)}),'Delete','Due type')},
+ {key:'B',name:'Fix the wording only',what:'Dialogs keep Android\'s look; only the Delete text changes.',
+  pros:['Smallest change','Removes the false warning'],cons:['Dialogs still look foreign'],draw:()=>phone(editor4(),{push:'Edit due',action:'🗑',overlay:dialog4(false).replace(DELETE_NOW,'Delete “Water bill”? It leaves your dues list. You can undo right after.')})}
+ ]},
+{id:'UX52',rank:17,wave:12,title:'Main actions where they belong',score:[3,2,1],effort:'M',
+ finding:'In Details, "Mark as paid" comes after five fact rows and falls below the fold at 130% text and up. Settings\' "✓ Save" is always enabled, so nothing shows whether there is anything to save. A Dues search with no matches shows two "Reset filters" actions.',
+ rule:'DESIGN Details and Settings screens; PRD F04 draft presentation (UX25 kept Save)',
+ today:{what:'Mark as paid sits under the facts; Save looks the same with or without changes.',draw:()=>pair(phone(details4(),{push:'Due details',action:'✎'}),phone4(settings4(),{active:'settings',footer:saveBar4('always')}),'Details','Settings')},
+ options:[
+ {key:'A',name:'Action up top; Save when changed',rec:true,what:'Mark as paid moves directly under the status. Settings Save is dimmed with "No changes" until a preference changes, then reads "Unsaved changes". The link-style Reset filters hides while the no-match card shows its own.',
+  pros:['The main action is in reach','Save says whether it is needed'],cons:['Changes the F04 Save presentation (needs PRD/DESIGN review)'],
+  draw:()=>pair(phone(details4({payTop:true}),{push:'Due details',action:'✎'}),phone4(settings4(),{active:'settings',footer:saveBar4('clean')}),'Details','Settings, nothing changed')},
+ {key:'B',name:'Details only',what:'Mark as paid moves up; Settings stays.',pros:['No PRD change'],cons:['Save still gives no state'],draw:()=>phone(details4({payTop:true}),{push:'Due details',action:'✎'})},
+ {key:'C',name:'Keep',same:true,what:'Details and Settings stay as they are.',pros:['No change'],cons:['Mark as paid below the fold at large text'],draw:()=>phone(details4(),{push:'Due details',action:'✎'})}
+ ]},
+{id:'UX53',rank:18,wave:11,title:'Optically balanced icons and labels',score:[3,2,1],effort:'S',
+ finding:'The Bill icon, the most common type, is 12 units wide against 16–18 for the other types, so in identical circles it looks smaller and lighter. Status marks are characters from two fonts and sit on different baselines. Counter numbers (16 bold) and labels (14) are centred rather than aligned on their baseline as DESIGN §4 asks.',
+ rule:'DESIGN §4 (baseline alignment); §6 (optical adjustment ≤1 dp)',
+ today:{what:'A slim Bill icon; marks from two fonts; counters centred.',draw:()=>optical4(false)},
+ options:[
+ {key:'A',name:'Balance icons and baselines',rec:true,what:'Bill widens to 16 units, status marks become drawn icons sized to the text, and counter numbers and labels share a baseline.',
+  pros:['Types look equally weighted','Marks and words sit together'],cons:['Small icon redraw'],draw:()=>optical4(true)},
+ {key:'B',name:'Keep',same:true,what:'Icons, marks and counters stay as they are.',pros:['No work'],cons:['Bill looks lighter than the rest'],draw:()=>optical4(false)}
+ ]},
+{id:'UX54',rank:19,wave:11,title:'Write down the shadows that ship',score:[1,2,1],effort:'S',
+ finding:'DESIGN §5 says the elevation-6 shadow is used "only by the Add disc" and the bar relies on colour and a border. DESIGN §7 and the code give the bar card elevation 6 and the disc 12, which keeps it above the bar for touches. In dark mode the shadow is invisible, so the bar\'s 3.1:1 border does the work.',
+ rule:'DESIGN §5 shadows; §7 bottom bar and Add disc',
+ today:{what:'The bar floats on a soft shadow, the disc on a stronger one; DESIGN §5 says otherwise.',draw:()=>bar4(true,'Code: bar elevation 6, disc 12. DESIGN §5: only the disc, elevation 6.')},
+ options:[
+ {key:'A',name:'Record what ships',rec:true,same:true,what:'DESIGN §5 states the bar card at elevation 6 and the disc at 12, and why. Nothing on screen changes.',
+  pros:['Docs match the app'],cons:['None'],draw:()=>bar4(true,'DESIGN and code: bar 6, disc 12 (stays above the bar for touches).')},
+ {key:'B',name:'Flatten the bar',what:'The bar loses its shadow and relies on its border, as §5 says; the disc keeps its shadow.',
+  pros:['Matches the old rule'],cons:['The floating bar loses its lift','Works against the glass bar proposal'],draw:()=>bar4(false,'Bar: border only. Disc: elevation 12.')}
+ ]}
+];
+const WAVES4={10:'Wave 10 · feel and feedback',11:'Wave 11 · system tokens and styles',12:'Wave 12 · page decisions'};
+
+/* ---- Round 5: the top five fixes from the 14 Dec Laws of UX audit (docs/delivery/UX-AUDIT-LAWS-2026-12-14.md,
+   specs/ux-improvements-5). UX36, UX37 and UX38 are round 4's decisions shown again: `shared:'r4'` keeps
+   one choice and one note for both rounds. Three things respond: the loading row replays, the fixed row
+   tints while pressed, and UX57 has a real field to paste into (an accessible demo below the cards). ---- */
+Object.assign(GLYPH,{back:'M15 6L9 12L15 18'});
+const share=(id,rank,extra={})=>({...D4.find(x=>x.id===id),...extra,rank,shared:'r4'});
+const liveRow=html=>html.replace('class="n-row','class="n-row n-live');
+const ROW5=['Rent','12 Dec · Bill · Monthly','₱12,000.00','overdue'];
+// UX56: dashed outlines are the tap areas, drawn at actual size.
+function targets5(mode){
+  const now=mode==='now',chipHit=now?44:48,chipLook=mode==='B'?32:chipHit,arrow=now?44:48,gap=now?4:8;
+  const chips=['All','Overdue','Due today','Upcoming','Paid'].map((t,i)=>`<span class="n-hit" data-h="${chipHit}" style="height:${chipHit}px"><span class="n-chip${i===0?' on':''}" style="min-height:${chipLook}px;height:${chipLook}px">${t}</span></span>`).join('');
+  const note={now:'Tap areas 44 dp. Month arrows 44 × 44 dp, 4 dp apart. DESIGN asks for 48 dp.',
+    A:'Tap areas 48 dp, chips 4 dp taller. Month arrows 48 × 48 dp, 8 dp apart.',
+    B:'Chips drawn 32 dp high inside a 48 dp tap area, as Material chips are. Month arrows 48 × 48 dp, 8 dp apart.'}[mode];
+  return crop(lbl('Dues filters')+`<div class="n-chips">${chips}</div>`+lbl('Calendar month')
+    +`<div class="n-month"><b>December 2026</b><span class="n-arrows" style="gap:${gap}px">${['back','next'].map(k=>`<span class="n-hit n-arrow" style="width:${arrow}px;height:${arrow}px">${icoNow(k,24)}</span>`).join('')}</span></div>`+say(note),{cls:'m-wide'});
+}
+// UX57: the Amount field as built and with each proposal.
+const AMOUNT_ERR='Enter a valid PHP amount, for example 1250.50, within the supported range.';
+const amount5=(value,{error='',note='',fix=''}={})=>crop(lbl('Add a due')+`<span class="n-flabel">Amount (PHP) <i>*</i></span><span class="n-field${error?' n-err':''}">${value}</span>`
+  +(error?`<span class="n-error">${error}</span>`:'')+(fix?`<span class="n-fix">${fix}</span>`:'')+(note?say(note):''));
+// The app's rule (DueEditViewModel.TryGetAmount): digits with an optional decimal part, rounded to centavos.
+const strictAmount=t=>/^[0-9]+(?:\.[0-9]+)?$/.test(t)?Math.round(Number(t)*100)/100:null;
+const peso=v=>'₱'+v.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+function amountRules(raw){
+  const t=String(raw??'').trim();
+  if(!t)return {now:'Type or paste an amount.',A:'Type or paste an amount.',B:'Type or paste an amount.'};
+  // Option A reuses the reviewed Essential-editor normalizer: a leading ₱ or PHP, and thousands commas.
+  const now=strictAmount(t),norm=globalThis.DuewiseEssential?globalThis.DuewiseEssential.normalizeAmount(t):t,a=strictAmount(norm);
+  return {now:now===null?`Refused: “${AMOUNT_ERR}”`:`Saved as ${peso(now)}`,
+    A:a===null?`Refused: “${AMOUNT_ERR}”`:`${norm!==t?`Field shows ${norm}. `:''}Saved as ${peso(a)}`,
+    B:now!==null?`Saved as ${peso(now)}`:a!==null?`Refused, with a fix: “Remove the ₱ sign and commas.” and a Use ${norm} button`:`Refused: “${AMOUNT_ERR}”`};
+}
+const SAMPLES5=['₱1,250.00','1,250','PHP 850','₱ 12,000','850.50','1 250'];
+const amountOut=raw=>{const r=amountRules(raw);return [['Today',r.now],['A',r.A],['B',r.B]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');};
+const amountDemo=()=>`<section class="dl-demo" aria-labelledby="dl-demo-title"><h4 id="dl-demo-title">Try it: paste or type an amount</h4>
+  <label class="dl-demo-field" for="dl-amount">Amount (PHP)</label><input id="dl-amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="₱1,250.00">
+  <div class="dl-demo-samples" role="group" aria-label="Sample amounts">${SAMPLES5.map(s=>`<button type="button" class="studio-secondary" data-dl-sample="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+  <dl id="dl-amount-out" class="dl-demo-out" aria-live="polite">${amountOut('₱1,250.00')}</dl></section>`;
+
+const D5=[
+share('UX36',1,{today:{what:'Every return to Dashboard (or Dues) drops the loading row in above the figure, then the page jumps back. The drawing replays it.',
+  draw:()=>`<div class="m-pair m-single m-replay"><figure>${phone4(dash4({loading:true}),{active:'dashboard'})}<figcaption>Replays the jump on each return</figcaption></figure></div>`}}),
+share('UX37',2,{today:{what:'Press and hold the row: nothing changes, and TalkBack reads it without “button”.',
+  draw:()=>crop(lbl('Press and hold the row')+nRow(...ROW5)+say('No pressed state. TalkBack: the row’s description, no “button”'))},
+ options:D4.find(x=>x.id==='UX37').options.map(o=>o.key!=='A'?o:{...o,draw:()=>crop(lbl('Press and hold the row')+liveRow(nRow(...ROW5))+say('Tints while pressed. TalkBack: the row’s description, then “button”'))})}),
+share('UX38',3),
+{id:'UX56',rank:4,wave:11,title:'Tap areas of 48 dp',score:[3,3,1],effort:'S',
+ finding:'Filter chips, link buttons, counters and icon buttons have a 44 dp minimum (Styles.xaml), against DESIGN’s own rule of 48 dp for buttons, fields and calendar dates. Calendar’s previous and next arrows are 44 × 44 dp with 4 dp between them. The narrow day cells are the approved UX15 exception.',
+ rule:'None if A or B (the code meets DESIGN); C changes DESIGN touch targets',
+ today:{what:'Chips and month arrows have 44 dp tap areas; the arrows sit 4 dp apart.',draw:()=>targets5('now')},
+ options:[
+ {key:'A',name:'48 dp in the four styles',rec:true,what:'FilterChip, LinkButton, CounterButton and OverlayButton get a 48 dp minimum, and the month arrows become 48 × 48 dp, 8 dp apart. Chips look 4 dp taller.',
+  pros:['Four values in one file','The code meets DESIGN and Android guidance'],cons:['Chip rows take 8 dp more when they wrap'],draw:()=>targets5('A')},
+ {key:'B',name:'Smaller chips, 48 dp tap area',what:'Chips are drawn 32 dp high inside a 48 dp tap area, as Material filter chips are. Arrows as in A.',
+  pros:['Lighter chip row','Meets 48 dp'],cons:['Needs a custom chip with an inset background','The visible chip is smaller than other controls'],draw:()=>targets5('B')},
+ {key:'C',name:'Keep 44 and change DESIGN',same:true,what:'DESIGN’s rule changes to 44 dp (Apple’s size) to match the code.',
+  pros:['No code change'],cons:['Below the Android 48 dp guidance','Arrows stay 4 dp apart'],draw:()=>targets5('now')}
+ ]},
+{id:'UX57',rank:5,wave:10,title:'Amounts pasted as they are written',score:[2,2,2],effort:'S',
+ finding:'The Amount field accepts only digits with an optional decimal part. A value pasted from a bank or e-wallet message, such as “₱1,250.00”, or typed with a comma, is refused, although the message does give an example. The prototype editor already accepts a leading ₱ or PHP and thousands commas.',
+ rule:'None (PRD amount rules keep exact centavos; this only reads the input more kindly)',
+ today:{what:'Pasting “₱1,250.00” shows the error and keeps the field as pasted.',draw:()=>amount5('₱1,250.00',{error:AMOUNT_ERR,note:'Pasted from a bank message'})},
+ options:[
+ {key:'A',name:'Accept ₱, PHP and commas',rec:true,what:'A leading ₱ or PHP and thousands commas are removed before checking, and the field shows the plain number. Anything else ambiguous, such as “1 250”, is still refused with today’s message.',
+  pros:['Paste just works','Same rule as the reviewed prototype editor','The saved value is unchanged: exact centavos'],cons:['One more rule to test'],
+  draw:()=>amount5('1250.00',{note:'Pasted “₱1,250.00”. Saved as ₱1,250.00'})},
+ {key:'B',name:'Refuse, but offer the fix',what:'Input stays strict. When the value would be valid without ₱, PHP or commas, the error says so and offers a button with the cleaned number.',
+  pros:['Nothing is changed without the user seeing it'],cons:['Still an error and an extra tap for a common paste'],
+  draw:()=>amount5('₱1,250.00',{error:'Remove the ₱ sign and commas.',fix:'Use 1250.00'})},
+ {key:'C',name:'Keep',same:true,what:'Only digits and a decimal point are accepted.',pros:['No work'],cons:['Common pastes fail'],
+  draw:()=>amount5('₱1,250.00',{error:AMOUNT_ERR})}
+ ],demo:amountDemo}
+];
 const impact=d=>d.score[0]*d.score[1]*d.score[2];
 
-/* ---- Rounds. Round 2 is open and shown first; round 1 is kept as the decided record. ---- */
+/* ---- Rounds. Round 4 (the 14 Dec craft review) is open and shown first; round 2 keeps its open items;
+   round 1 is kept as the decided record. Round 3 (16 Nov) was decided in the chat and has no lab page. ---- */
 const ROUNDS=[
+ {id:'r5',key:'duewise.ux-decisions.r5.v1',label:'Round 5 · top 5',status:'open',decisions:D5,waves:WAVES4,groupWaves:false,
+  eyebrow:'UX DECISIONS / TOP FIVE FIXES FROM THE 14 DEC LAWS OF UX AUDIT',heading:'Five fixes. Small changes, biggest gain.',
+  intro:'The five fixes with the most impact for the least effort, each a change to one style, file or token. Each shows <strong>today\'s Android app</strong> next to the options. <strong>UX36, UX37 and UX38 are the same decisions as in round 4</strong>: a choice or note here shows there too. Some drawings respond: the loading row replays, the fixed row tints while you press it, and UX57 has a field you can paste into.',
+  review:'../../docs/delivery/UX-AUDIT-LAWS-2026-12-14.md',spec:'../../specs/ux-improvements-5/spec.md',plan:'../../specs/ux-improvements-5/plan.md',
+  title:'# Duewise UX decisions, round 5 (top five fixes)',source:'Source: docs/delivery/UX-AUDIT-LAWS-2026-12-14.md and specs/ux-improvements-5/spec.md. UX36–UX38 are shared with round 4. These are preferences until confirmed and recorded in the PRD/DESIGN.'},
+ {id:'r4',key:'duewise.ux-decisions.r4.v1',label:'Round 4 · 14 Dec',status:'open',decisions:D4,waves:WAVES4,groupWaves:false,
+  eyebrow:'UX DECISIONS / FROM THE 14 DEC 2026 CRAFT REVIEW',heading:'Nineteen details. Highest impact first.',
+  intro:'Each decision shows <strong>today\'s Android app</strong> next to the proposed options. Close-ups marked <strong>Actual size</strong> are drawn at 1 dp = 1 CSS px in the app\'s own Plus Jakarta Sans, so digit widths, icon lines and line breaks follow the phone closely; the other drawings are scaled-down phones. Choose one option per decision; the recommended one is marked.',
+  review:'../../docs/delivery/UX-REVIEW-2026-12-14.md',spec:'../../specs/ux-improvements-4/spec.md',plan:'../../specs/ux-improvements-4/plan.md',
+  title:'# Duewise UX decisions, round 4',source:'Source: docs/delivery/UX-REVIEW-2026-12-14.md and specs/ux-improvements-4/spec.md. These are preferences until confirmed and recorded in the PRD/DESIGN.'},
  {id:'r2',key:'duewise.ux-decisions.r2.v1',label:'Round 2 · 7 Nov',status:'open',decisions:D2,waves:WAVES2,groupWaves:false,
   eyebrow:'UX DECISIONS / FROM THE 7 NOV 2026 REVIEW',heading:'Eleven choices. Highest impact first.',
   intro:'Each decision shows <strong>today\'s Android app</strong>, as built after Waves 1–5, next to the proposed options, drawn with the app\'s real colours and layout. Choose one option per decision; the recommended one is marked.',
@@ -405,17 +781,22 @@ const ROUNDS=[
   review:'../../docs/delivery/UX-REVIEW-2026-11-06.md',spec:'../../specs/ux-improvements/spec.md',plan:'../../specs/ux-improvements/plan.md',
   title:'# Duewise UX decisions',source:'Source: docs/delivery/UX-REVIEW-2026-11-06.md and specs/ux-improvements/spec.md. These are preferences until confirmed and recorded in the PRD/DESIGN.'}
 ];
-const roundOf=id=>ROUNDS.find(r=>r.decisions.some(d=>d.id===id));
+// A bare ID opens the round that owns the decision; round 5's shared copies use `r5/UX36`.
+const roundOf=id=>ROUNDS.find(r=>r.decisions.some(d=>d.id===id&&!d.shared));
 
-/* ---- State: one browser-local preference store per round (round 1 keeps its original key). ---- */
-let active='r2';
+/* ---- State: one browser-local preference store per round (round 1 keeps its original key).
+   A shared decision reads and writes the store of the round that owns it. ---- */
+let active='r5';
 const states=Object.fromEntries(ROUNDS.map(r=>[r.id,{current:r.decisions[0].id,choices:{},notes:{}}]));
 const R=()=>ROUNDS.find(r=>r.id===active);
 const S=()=>states[active];
+const owner=d=>d.shared||active;
+const store=d=>states[owner(d)];
 function load(){for(const r of ROUNDS){try{const s=JSON.parse(localStorage.getItem(r.key)||'null');if(s&&typeof s==='object')states[r.id]={current:r.decisions.some(d=>d.id===s.current)?s.current:r.decisions[0].id,choices:s.choices||{},notes:s.notes||{}};}catch{/* storage unavailable: work in memory */}}}
-function save(){try{localStorage.setItem(R().key,JSON.stringify(S()));return true;}catch{return false;}}
+function save(roundId=active){try{localStorage.setItem(ROUNDS.find(r=>r.id===roundId).key,JSON.stringify(states[roundId]));return true;}catch{return false;}}
 const $=s=>document.querySelector(s);
 const byId=id=>R().decisions.find(d=>d.id===id)||R().decisions[0];
+const hashFor=id=>byId(id).shared?`${active}/${id}`:id;
 
 function renderHead(){
   const r=R();
@@ -427,7 +808,7 @@ function renderList(){
   const r=R(),st=S();let html='',wave=0;
   for(const d of r.decisions){
     if(r.groupWaves&&d.wave!==wave){wave=d.wave;html+=`<p class="dl-wave">${r.waves[wave]}</p>`;}
-    const choice=st.choices[d.id];
+    const choice=store(d).choices[d.id];
     html+=`<button type="button" class="dl-item" data-dl-go="${d.id}" aria-current="${d.id===st.current?'true':'false'}"><span class="dl-rank">${d.rank}</span><span class="dl-item-text"><b>${esc(d.title)}</b><small>${d.id} · impact ${impact(d)} · effort ${d.effort}${r.groupWaves?'':` · wave ${d.wave}`}</small></span><span class="dl-chosen">${choice?`✓ ${choice}`:''}</span></button>`;
   }
   $('#dl-list').innerHTML=html;
@@ -437,7 +818,7 @@ function renderList(){
   if(current&&list.scrollWidth>list.clientWidth)list.scrollLeft=current.offsetLeft-list.offsetLeft-8;
 }
 function optionCard(d,o){
-  const chosen=S().choices[d.id]===o.key,decided=R().decided?.[d.id]===o.key;
+  const chosen=store(d).choices[d.id]===o.key,decided=R().decided?.[d.id]===o.key;
   return `<article class="dl-card${chosen?' dl-picked':''}${o.rec?' dl-rec':''}"><header><span class="dl-key">${o.key}</span><h4>${esc(o.name)}</h4>${decided?'<span class="dl-badge dl-decided">Decided</span>':''}${o.rec?'<span class="dl-badge">Recommended</span>':''}${o.same?'<span class="dl-badge dl-same">Same as today</span>':''}</header>
   <div class="dl-figure">${o.draw()}</div><p class="dl-what">${esc(o.what)}</p>
   <ul class="dl-pc">${(o.pros||[]).map(p=>`<li class="pro">${esc(p)}</li>`).join('')}${(o.cons||[]).map(c=>`<li class="con">${esc(c)}</li>`).join('')}</ul>
@@ -447,45 +828,56 @@ function renderMain(){
   const r=R(),D=r.decisions,d=byId(S().current),i=D.indexOf(d),[rr,f,s]=d.score;
   $('#dl-main').innerHTML=`<div class="dl-decision-head"><p class="eyebrow">${d.id} · RANK ${d.rank} OF ${D.length} · ${r.waves[d.wave].toUpperCase()}</p><h3 id="dl-title" tabindex="-1">${esc(d.title)}</h3>
   <p class="dl-finding">${esc(d.finding)}</p>
-  <p class="dl-meta"><span>Impact <b>${impact(d)}</b> = reach ${rr} × frequency ${f} × severity ${s}</span><span>Effort <b>${d.effort}</b></span><span>Rule affected: ${esc(d.rule)}</span></p>${r.note?`<p class="dl-round-note">${esc(r.note)}</p>`:''}</div>
-  <div class="dl-cards"><article class="dl-card dl-today"><header><span class="dl-key">Now</span><h4>Today in the app</h4></header><div class="dl-figure">${d.today.draw()}</div><p class="dl-what">${esc(d.today.what)}</p></article>${d.options.map(o=>optionCard(d,o)).join('')}</div>
-  <label class="dl-note">Your note for ${d.id} (optional)<textarea id="dl-note" rows="2" placeholder="Anything to adjust in the option you chose">${esc(S().notes[d.id]||'')}</textarea></label>
+  <p class="dl-meta"><span>Impact <b>${impact(d)}</b> = reach ${rr} × frequency ${f} × severity ${s}</span><span>Effort <b>${d.effort}</b></span><span>Rule affected: ${esc(d.rule)}</span></p>${r.note?`<p class="dl-round-note">${esc(r.note)}</p>`:''}${d.shared?`<p class="dl-round-note dl-shared">Also in ${ROUNDS.find(x=>x.id===d.shared).label.split(' · ')[0].toLowerCase()}: your choice and note are shared.</p>`:''}</div>
+  <div class="dl-cards"><article class="dl-card dl-today"><header><span class="dl-key">Now</span><h4>Today in the app</h4></header><div class="dl-figure">${d.today.draw()}</div><p class="dl-what">${esc(d.today.what)}</p></article>${d.options.map(o=>optionCard(d,o)).join('')}</div>${d.demo?d.demo():''}
+  <label class="dl-note">Your note for ${d.id} (optional)<textarea id="dl-note" rows="2" placeholder="Anything to adjust in the option you chose">${esc(store(d).notes[d.id]||'')}</textarea></label>
   <div class="dl-step"><button type="button" class="studio-secondary" data-dl-go="${D[i-1]?.id||''}" ${i===0?'disabled':''}>← Previous</button><button type="button" class="studio-secondary" data-dl-go="${D[i+1]?.id||''}" ${i===D.length-1?'disabled':''}>Next →</button></div>`;
-  $('#dl-note').addEventListener('input',e=>{S().notes[d.id]=e.target.value;save();});
+  $('#dl-note').addEventListener('input',e=>{store(d).notes[d.id]=e.target.value;save(owner(d));});
 }
 function renderProgress(){
-  const D=R().decisions,n=Object.keys(S().choices).filter(k=>D.some(d=>d.id===k)).length;
+  const D=R().decisions,n=D.filter(d=>store(d).choices[d.id]).length;
   $('#dl-progress').textContent=`${n} of ${D.length} chosen in ${R().label.split(' · ')[0].toLowerCase()}. Choices stay in this browser until you export or copy them.`;
 }
 function render(id){
-  const r=id&&roundOf(id);
-  if(r){active=r.id;states[r.id].current=id;}
+  // `r5/UX36` names the round explicitly; a bare ID opens the round that owns it.
+  const [rid,did]=id?.includes('/')?id.split('/'):[null,id];
+  const r=rid?ROUNDS.find(x=>x.id===rid&&x.decisions.some(d=>d.id===did)):did&&roundOf(did);
+  if(r){active=r.id;states[r.id].current=did;}
   renderHead();renderList();renderMain();renderProgress();
 }
 function markdown(roundId=active){
   const r=ROUNDS.find(x=>x.id===roundId)||R(),st=states[r.id];
   const date=new Intl.DateTimeFormat('en-PH',{dateStyle:'long',timeZone:'Asia/Manila'}).format(new Date());
   const lines=[r.title,'',`Exported ${date} from the HTML decision lab (prototypes/design-exploration/index.html#ux-decisions).`,r.source,'','| Rank | ID | Decision | Choice | Note |','|---|---|---|---|---|'];
-  for(const d of r.decisions){const k=st.choices[d.id],o=d.options.find(x=>x.key===k);lines.push(`| ${d.rank} | ${d.id} | ${d.title} | ${o?`${k}: ${o.name}`:'Not chosen'} | ${(st.notes[d.id]||'').replace(/\|/g,'/').replace(/\n/g,' ')} |`);}
+  for(const d of r.decisions){const s=d.shared?states[d.shared]:st,k=s.choices[d.id],o=d.options.find(x=>x.key===k);lines.push(`| ${d.rank} | ${d.id} | ${d.title} | ${o?`${k}: ${o.name}`:'Not chosen'} | ${(s.notes[d.id]||'').replace(/\|/g,'/').replace(/\n/g,' ')} |`);}
   return lines.join('\n');
 }
 function announce(text){const s=$('#dl-progress');s.textContent=text;setTimeout(renderProgress,2500);}
 async function command(name){
-  if(name==='export'){const url=URL.createObjectURL(new Blob([markdown()],{type:'text/markdown;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=active==='r1'?'duewise-ux-decisions.md':'duewise-ux-decisions-round2.md';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);announce('Your decisions file is downloading.');}
+  if(name==='export'){const url=URL.createObjectURL(new Blob([markdown()],{type:'text/markdown;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=active==='r1'?'duewise-ux-decisions.md':`duewise-ux-decisions-round${active.slice(1)}.md`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);announce('Your decisions file is downloading.');}
   if(name==='copy'){try{await navigator.clipboard.writeText(markdown());announce('Copied. Paste it into the chat with Claude.');}catch{const t=$('#dl-export-text');t.hidden=false;t.value=markdown();t.select();announce('Copy the selected text below.');}}
-  if(name==='clear'){S().choices={};S().notes={};save();render();announce('Choices cleared for this round.');}
+  if(name==='clear'){
+    // Shared decisions are cleared in the round that owns them, so both rounds stay in step.
+    const shared=R().decisions.filter(d=>d.shared);
+    for(const d of shared){delete store(d).choices[d.id];delete store(d).notes[d.id];}
+    for(const o of new Set(shared.map(owner)))save(o);
+    S().choices={};S().notes={};save();render();
+    announce(shared.length?`Choices cleared for this round, including ${shared.map(d=>d.id).join(', ')} in ${ROUNDS.find(x=>x.id===shared[0].shared).label.split(' · ')[0].toLowerCase()}.`:'Choices cleared for this round.');
+  }
 }
-const go=id=>{history.replaceState(null,'',`#ux-decisions/${id}`);};
+const go=id=>{history.replaceState(null,'',`#ux-decisions/${hashFor(id)}`);};
 function init(){
   load();
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b||!b.closest('#decision-view'))return;
     if(b.dataset.dlGo){S().current=b.dataset.dlGo;save();render();go(S().current);$('#dl-title')?.focus?.();document.getElementById('dl-main').scrollIntoView({block:'start',behavior:'smooth'});}
     else if(b.dataset.dlRound){active=b.dataset.dlRound;render();go(S().current);$('#decision-heading')?.focus?.();}
-    else if(b.dataset.dlPick){const[id,key]=b.dataset.dlPick.split(':'),st=S();st.choices[id]===key?delete st.choices[id]:st.choices[id]=key;const ok=save();render();announce(ok?(st.choices[id]?`${id}: option ${key} chosen.`:`${id}: choice removed.`):'Chosen for this visit only: browser storage is unavailable.');}
+    else if(b.dataset.dlSample!==undefined){const f=$('#dl-amount');f.value=b.dataset.dlSample;$('#dl-amount-out').innerHTML=amountOut(f.value);}
+    else if(b.dataset.dlPick){const[id,key]=b.dataset.dlPick.split(':'),d=byId(id),st=store(d);st.choices[id]===key?delete st.choices[id]:st.choices[id]=key;const ok=save(owner(d));render();announce(ok?(st.choices[id]?`${id}: option ${key} chosen.`:`${id}: choice removed.`):'Chosen for this visit only: browser storage is unavailable.');}
     else if(b.dataset.dlCmd){command(b.dataset.dlCmd);}
   });
+  document.addEventListener('input',e=>{if(e.target.id==='dl-amount')$('#dl-amount-out').innerHTML=amountOut(e.target.value);});
 }
-window.DecisionLab={init,render,hash:()=>`#ux-decisions/${S().current}`,rounds:ROUNDS,get decisions(){return R().decisions;},get round(){return active;},impact,markdown};
+window.DecisionLab={init,render,hash:()=>`#ux-decisions/${hashFor(S().current)}`,amountRules,rounds:ROUNDS,get decisions(){return R().decisions;},get round(){return active;},impact,markdown};
 init();
 })();

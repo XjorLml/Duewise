@@ -52,7 +52,7 @@
 
                 <!-- UX11: Type stays right after the title, drawn as the prototype's compact "Type: Bill · Change" row. -->
                 <VerticalStackLayout Spacing="4">
-                    <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="44">
+                    <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
                         <Label Text="{Binding TypeRowText}" FontFamily="JakartaSemibold" FontSize="15" VerticalOptions="Center" AutomationId="DueTypeRow"
                                TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
                         <Button Grid.Column="1" x:Name="ChangeTypeButton" Text="Change" Style="{StaticResource LinkButton}" Clicked="OnChangeTypeClicked"

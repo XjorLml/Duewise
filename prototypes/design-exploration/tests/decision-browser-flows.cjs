@@ -1,38 +1,77 @@
-// Browser checks for the UX decision lab: round 1 scenarios DL04–DL08 (specs/ux-improvements) and
-// round 2 scenarios DL11–DL13 (specs/ux-improvements-2).
+// Browser checks for the UX decision lab: round 1 scenarios DL04–DL08 (specs/ux-improvements),
+// round 2 scenarios DL11–DL13 (specs/ux-improvements-2), round 4 scenarios DL14–DL18
+// (specs/ux-improvements-4) and round 5 scenarios DL19–DL23 (specs/ux-improvements-5, decision-round5-flows.cjs).
 const assert=require('node:assert/strict');
 module.exports=async({url,send,evaluate,waitFor,reloadAndWait,click,dims,shot,delay})=>{
   const open=async id=>{
     await evaluate(`location.hash='#ux-decisions/${id}'`);
     await waitFor(`!document.querySelector('#decision-view').hidden&&document.querySelector('.dl-item[aria-current=true]')?.dataset.dlGo==='${id}'`);
   };
+  // Round-qualified hash (needed for round 5's shared copies of round 4 decisions).
+  const current=()=>evaluate("document.querySelector('.dl-item[aria-current=true]')?.dataset.dlGo");
+  const openIn=async(roundId,id)=>{
+    await evaluate(`location.hash='#ux-decisions/${roundId}/${id}'`);
+    await waitFor(`!document.querySelector('#decision-view').hidden&&window.DecisionLab.round==='${roundId}'&&document.querySelector('.dl-item[aria-current=true]')?.dataset.dlGo==='${id}'`);
+  };
   const overflow=()=>evaluate("document.documentElement.scrollWidth>innerWidth+1");
   await dims(1440);
   await send('Page.navigate',{url:url+'#ux-decisions'});
   await waitFor("document.readyState==='complete'&&window.DecisionLab&&!document.querySelector('#decision-view').hidden");
-  await evaluate("localStorage.removeItem('duewise.ux-decisions.v1');localStorage.removeItem('duewise.ux-decisions.r2.v1')");
+  await evaluate("localStorage.removeItem('duewise.ux-decisions.v1');localStorage.removeItem('duewise.ux-decisions.r2.v1');localStorage.removeItem('duewise.ux-decisions.r4.v1');localStorage.removeItem('duewise.ux-decisions.r5.v1')");
   await reloadAndWait("window.DecisionLab&&document.querySelectorAll('.dl-card').length>0");
 
   // DL04: the view replaces the other two and the header toggle reflects it.
   assert.deepEqual(await evaluate("[document.querySelector('#compare-view').hidden,document.querySelector('#explore-view').hidden,document.querySelector('.view-toggle [data-view=decide]').getAttribute('aria-pressed')]"),[true,true,'true'],
     await evaluate("document.querySelector('.view-toggle').outerHTML"));
 
-  // DL11: a bare #ux-decisions opens round 2; the switch shows both rounds.
-  assert.equal(await evaluate('window.DecisionLab.round'),'r2');
-  assert.equal(await evaluate("document.querySelector('.dl-item[aria-current=true]').dataset.dlGo"),'UX17');
-  assert.deepEqual(await evaluate("[...document.querySelectorAll('[data-dl-round]')].map(b=>[b.dataset.dlRound,b.getAttribute('aria-pressed')])"),[['r2','true'],['r1','false']]);
-  assert.match(await evaluate("document.querySelector('#dl-sources').innerHTML"),/UX-REVIEW-2026-11-07/);
+  // DL14 and DL19: a bare #ux-decisions opens round 5 (the top five); the switch shows all four rounds.
+  assert.equal(await evaluate('window.DecisionLab.round'),'r5');
+  assert.equal(await evaluate("document.querySelector('.dl-item[aria-current=true]').dataset.dlGo"),'UX36');
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('[data-dl-round]')].map(b=>[b.dataset.dlRound,b.getAttribute('aria-pressed')])"),[['r5','true'],['r4','false'],['r2','false'],['r1','false']]);
+  assert.match(await evaluate("document.querySelector('#dl-sources').innerHTML"),/UX-AUDIT-LAWS-2026-12-14/);
+  assert.match(await evaluate("document.querySelector('.dl-shared')?.textContent||''"),/Also in round 4/);
+  await waitFor("document.fonts.status==='loaded'");
+  await require('./decision-round5-flows.cjs')({send,evaluate,waitFor,click,shot,current,openIn});
+  // Round 4 is still reached from the switch, with its own sources.
+  await click('[data-dl-round="r4"]');await waitFor("window.DecisionLab.round==='r4'");
+  assert.match(await evaluate("document.querySelector('#dl-sources').innerHTML"),/UX-REVIEW-2026-12-14/);
+
+  // DL15: actual-size close-ups render with the app font, so the measured claims hold in the drawing.
+  // UX39: proportional digits change the hero's width; tabular digits keep it and line up the amounts.
+  await open('UX39');
+  const widths=sel=>evaluate(`[...document.querySelectorAll(${JSON.stringify(sel)})].map(e=>Math.round(e.getBoundingClientRect().width*10)/10)`);
+  const [heroNow,heroA]=[await widths('.dl-today .n-hero'),await widths('.dl-card:not(.dl-today) .n-hero')];
+  assert.ok(Math.abs(heroNow[0]-heroNow[1])>8,'today the hero changes width: '+heroNow);
+  assert.equal(heroA[0],heroA[1],'A keeps the hero width');
+  const colA=await widths('.dl-card:not(.dl-today) .n-col.n-tnum span');
+  assert.equal(colA[0],colA[3],'A: ₱1,111.00 and ₱8,888.00 are the same width');
+  assert.equal(await evaluate("document.querySelector('.dl-today .n-hero').style.fontFamily||getComputedStyle(document.querySelector('.dl-today .n-hero')).fontFamily.split(',')[0]"),'Jakarta');
+  // UX48: in a 320 px column today's heading leaves a short last line; balanced lines are even.
+  await open('UX48');
+  // Words grouped by the line they render on (one Range per word, in the real layout).
+  const lines=(sel,k=0)=>evaluate(`(()=>{const n=document.querySelectorAll(${JSON.stringify(sel)})[${k}].firstChild,rows=[];let i=0;
+    for(const w of n.textContent.split(' ')){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+w.length);i+=w.length+1;
+      const top=Math.round(r.getBoundingClientRect().top),last=rows[rows.length-1];if(last&&Math.abs(last.top-top)<4)last.words.push(w);else rows.push({top,words:[w]});}
+    return rows.map(x=>x.words.join(' '));})()`);
+  assert.equal(await evaluate("Math.round(document.querySelector('.dl-today .n-h1').getBoundingClientRect().width)"),320,'heading column is 320 px');
+  for(const [i,lone] of [[0,'today.'],[1,'you.']]){
+    const now=await lines('.dl-today .n-h1',i);
+    assert.deepEqual(now.at(-1),lone,'130% text today leaves one word: '+JSON.stringify(now));
+  }
+  const now200=await lines('.dl-today .n-h2'),bal=await lines('.dl-card:not(.dl-today) .n-h1'),bal200=await lines('.dl-card:not(.dl-today) .n-h2');
+  assert.equal(now200.at(-1).split(' ').length,1,'200% text today leaves one word: '+JSON.stringify(now200));
+  for(const b of [bal,bal200])assert.ok(b.length>1&&b.at(-1).split(' ').length>1,'balanced lines carry more than one word: '+JSON.stringify(b));
 
   // DL05 and DL13: every decision of both rounds renders today plus its options without page overflow.
-  for(const roundId of ['r2','r1']){
+  for(const roundId of ['r5','r4','r2','r1']){
     const ids=await evaluate(`window.DecisionLab.rounds.find(r=>r.id==='${roundId}').decisions.map(d=>[d.id,d.options.length,d.title])`);
     for(const [id,count,title] of ids){
-      await open(id);
+      await openIn(roundId,id);
       assert.equal(await evaluate('window.DecisionLab.round'),roundId,id);
       assert.equal(await evaluate("document.querySelector('#dl-title').textContent"),title);
       assert.equal(await evaluate("document.querySelectorAll('#dl-main .dl-card').length"),count+1,id);
       assert.equal(await overflow(),false,'page overflow '+id);
-      await shot('decision-'+id);
+      await shot(roundId==='r5'?'decision-r5-'+id:'decision-'+id);
     }
   }
 
@@ -71,13 +110,15 @@ module.exports=async({url,send,evaluate,waitFor,reloadAndWait,click,dims,shot,de
   assert.match(await evaluate("window.DecisionLab.markdown('r2')"),/A: Separate overdue line/,'clearing round 1 leaves round 2 alone');
   await open('UX18');await click('[data-dl-pick="UX18:A"]');
 
-  // DL07 and DL13: phone width keeps the page within the viewport for every round 2 decision.
+  // DL07, DL13, DL17 and DL23: phone width keeps the page within the viewport for every round 2, 4 and 5 decision.
   await dims(390);
-  for(const id of await evaluate("window.DecisionLab.rounds.find(r=>r.id==='r2').decisions.map(d=>d.id)")){
-    await open(id);
+  for(const [roundId,id] of await evaluate("['r5','r4','r2'].flatMap(k=>window.DecisionLab.rounds.find(r=>r.id===k).decisions.map(d=>[k,d.id]))")){
+    await openIn(roundId,id);
     assert.equal(await overflow(),false,'mobile overflow '+id);
   }
   await open('UX19');await shot('decision-mobile-UX19');
+  await open('UX39');await shot('decision-mobile-UX39');
+  await openIn('r5','UX57');await shot('decision-mobile-r5-UX57');
   await open('UX02');
   assert.equal(await overflow(),false,'mobile overflow UX02');
   await shot('decision-mobile-UX02');
@@ -89,5 +130,5 @@ module.exports=async({url,send,evaluate,waitFor,reloadAndWait,click,dims,shot,de
   await evaluate("location.hash='#a/dashboard'");
   await waitFor("!document.querySelector('#explore-view').hidden&&document.querySelector('#decision-view').hidden");
   await delay(100);
-  console.log('PASS: UX decision lab; round 2 (11) opens by default and round 1 (16, decided) is marked; every decision renders today plus every option without overflow at 1440 px (and round 2 at 390 px); choices and notes persist per round across reload; per-round export; compare and explore views still work.');
+  console.log('PASS: UX decision lab; round 5 (top 5, UX36–UX38 shared with round 4) opens by default with tap areas, amount rules, replay and press checks; round 4 (19), round 2 (11) and round 1 (16, decided) follow; round 4 close-ups measure in the app font (hero width, tabular amounts, a short last heading line vs balanced); every decision renders today plus every option without overflow at 1440 px (rounds 4 and 2 also at 390 px); choices and notes persist per round across reload; per-round export; compare and explore views still work.');
 };

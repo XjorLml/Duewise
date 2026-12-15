@@ -149,7 +149,7 @@ public sealed class OptionalAmountTests : IDisposable
         Assert.Equal("Enter an amount for this Subscription, for example 1250.50.", editor.AmountError);
 
         // Malformed text stays an error under every category.
-        editor.AmountText = "1,000";
+        editor.AmountText = "1,00";
         editor.ValidateAmount();
         editor.SelectedCategory = DueCategory.Other;
         Assert.True(editor.HasAmountError);

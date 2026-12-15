@@ -53,9 +53,8 @@ public partial class SettingsPage : ContentPage
         if (!string.IsNullOrEmpty(_data.Message)) SemanticScreenReader.Default.Announce(_data.Message);
     }
 
-    private void OnRemindersClicked(object? sender, EventArgs e) => OnRemindersTapped(sender, null);
-
-    private async void OnRemindersTapped(object? sender, TappedEventArgs? e)
+    // The header bell and the Reminders row (UX37) both open reminder settings.
+    private async void OnRemindersClicked(object? sender, EventArgs e)
     {
         if (_navigating) return;
         _navigating = true;

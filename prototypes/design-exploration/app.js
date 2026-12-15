@@ -116,7 +116,9 @@ function cardPayment(d){
   $('#payment-context').textContent=`${d.title} · minimum ${M.money(d.amount)} · due ${dateText(d.date)}`;
   const input=$('#payment-amount');input.value=M.inputAmount(d.amount??null);input.setAttribute('aria-invalid','false');$('#payment-error').textContent='';
   el.returnValue='';el.showModal();input.focus();input.select();
-  return new Promise(resolve=>{paymentDone=resolve;el.addEventListener('close',()=>{if(paymentDone===resolve){paymentDone=null;resolve(undefined);}},{once:true});});
+  // The close event arrives after close() returns, so a quick Cancel-then-reopen can deliver the old
+  // closing to this listener; ignore it while the dialog is open again (fixed 2026-12-14).
+  return new Promise(resolve=>{paymentDone=resolve;const onClose=()=>{if(el.open)return;el.removeEventListener('close',onClose);if(paymentDone===resolve){paymentDone=null;resolve(undefined);}};el.addEventListener('close',onClose);});
 }
 function savePayment(event){
   event.preventDefault();const raw=$('#payment-amount').value.trim();let value=null;
@@ -184,7 +186,8 @@ function reminders(){
 }
 function content(page,mini=false){return({dashboard:()=>dashboard(mini),dues:()=>dues(mini),calendar,settings:()=>settings(mini),details:detail,add:editor,edit:editor,reminders,catalog:phManagement})[page]();}
 function header(page){return roots.includes(page)?`<div class="app-brand"><span class="app-mark" aria-hidden="true">✓</span>duewise</div><div class="app-header-actions"><button class="icon-button" data-action="reminders" aria-label="Reminders" title="Reminders">${icon('bell')}</button>${state.concept==='a'?'':`<button class="icon-button accent" data-page="add" aria-label="Add due" title="Add due">${icon('add')}</button>`}</div>`:`<button class="header-back" data-action="back">${icon('back')}${['add','edit'].includes(page)?'Cancel':'Back'}</button><span class="subpage-title">${page==='details'?'Due details':page==='reminders'?'Reminders':page==='catalog'?'My Categories':page==='edit'?'Edit due':'Add due'}</span>${page==='details'&&selected()&&state.sampleMode!=='empty'?`<button class="icon-button" data-page="edit" aria-label="Edit due" title="Edit due">${icon('edit')}</button>`:'<span></span>'}`;}
-function nav(page){return roots.map((id,i)=>`${state.concept==='a'&&i===2?`<button class="floating-add" data-page="add" aria-label="Add due" title="Add due"><span class="fab-disc">${icon('add')}</span></button>`:''}<button data-page="${id}" ${id===page?'aria-current="page"':''}>${icon(id)}<span>${rootNames[id]}</span></button>`).join('');}
+// `look` is the selected-tab proposal (nav-tabs.js); null renders today's bar.
+function nav(page,look=NavTabs.look()){return roots.map((id,i)=>`${state.concept==='a'&&i===2?`<button class="floating-add" data-page="add" aria-label="Add due" title="Add due"><span class="fab-disc">${icon('add')}</span><span class="fab-label">Add</span></button>`:''}<button data-page="${id}" ${id===page?'aria-current="page"':''}>${NavTabs.icon(id,id===page,look)}<span>${NavTabs.name(id,look)}</span></button>`).join('');}
 function renderGallery(){
   const old=state.concept;
   $('#concept-gallery').innerHTML=D.concepts.map(c=>{
@@ -231,6 +234,7 @@ function renderPhone(preserveScroll=true){
   $('#screen-selector').value=roots.includes(state.page)||state.page==='reminders'?state.page:'dues';
   $('#sample-state').value=state.sampleMode;$('#sample-state').disabled=['add','edit','settings','reminders','catalog'].includes(state.page);
   Lab.afterRender();
+  NavTabs.afterRender();
   GlassNav.afterRender();
 }
 function render(){
@@ -371,7 +375,7 @@ async function loadHash(){
   state.form=null;
   Lab.enabled=parts[0]==='interaction-lab';
   if(parts[0]==='compare'){state.view='compare';}
-  else if(parts[0]==='ux-decisions'){state.view='decide';window.DecisionLab.render(parts[1]);}
+  else if(parts[0]==='ux-decisions'){state.view='decide';window.DecisionLab.render(parts.slice(1).join('/'));}
   else if(parts[0]==='notifications'){state.view='notify';window.NotificationLab.render(parts[1]);}
   else{state.concept=D.concepts.some(c=>c.id===parts[0])?parts[0]:'a';state.view='explore';state.page=roots.includes(parts[1])?parts[1]:'dashboard';if(state.page==='settings')state.settingsDraft={...state.prefs};}
   render();
@@ -380,4 +384,5 @@ async function loadHash(){
 window.addEventListener('hashchange',loadHash);
 Lab.init();
 GlassNav.init();
+NavTabs.init();
 loadHash();

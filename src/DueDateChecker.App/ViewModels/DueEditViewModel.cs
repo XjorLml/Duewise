@@ -513,7 +513,14 @@ public partial class DueEditViewModel : ObservableObject
 
     public void ValidateTitle() => TitleError = string.IsNullOrWhiteSpace(Title) ? "Enter a title." : "";
 
-    public void ValidateAmount() => ValidateAmount(out _);
+    /// <summary>Checks the amount on blur. A valid amount written with a leading ₱ or "PHP" or thousands commas is
+    /// shown back as the plain number it will save (UX57).</summary>
+    public void ValidateAmount()
+    {
+        if (!ValidateAmount(out _) || IsAmountBlank) return;
+        var plain = NormalizeAmountText(AmountText);
+        if (plain != AmountText) AmountText = plain;
+    }
 
     public void ValidateDate() => DateError = SelectedDate.HasValue ? "" : "Choose a due date.";
 
@@ -546,10 +553,23 @@ public partial class DueEditViewModel : ObservableObject
         return valid;
     }
 
+    /// <summary>UX57 (decided 2026-12-14, option A): accepts amounts written the way bank and e-wallet messages write
+    /// them. A leading "₱" or "PHP " and thousands commas ("1,250.00") are removed; anything else, such as "1 250" or
+    /// "1,25", is returned as typed so validation explains it. Same rule as the prototype's normalizeAmount.</summary>
+    internal static string NormalizeAmountText(string? text)
+    {
+        var raw = (text ?? "").Trim();
+        var candidate = Regex.Replace(raw, @"\A(?:PHP\s+|₱\s*)", "", RegexOptions.IgnoreCase | RegexOptions.NonBacktracking);
+        if (Regex.IsMatch(candidate, @"\A[0-9]+(?:\.[0-9]+)?\z", RegexOptions.NonBacktracking)) return candidate;
+        if (Regex.IsMatch(candidate, @"\A[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?\z", RegexOptions.NonBacktracking))
+            return candidate.Replace(",", "", StringComparison.Ordinal);
+        return raw;
+    }
+
     private bool TryGetAmount(out Money amount)
     {
         amount = default;
-        var text = AmountText?.Trim() ?? "";
+        var text = NormalizeAmountText(AmountText);
         if (!Regex.IsMatch(text, @"\A[0-9]+(?:\.[0-9]+)?\z", RegexOptions.NonBacktracking)
             || !decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value))
             return false;

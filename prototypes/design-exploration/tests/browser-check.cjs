@@ -33,11 +33,13 @@ async function run(){
   const shot=async name=>{await evaluate('document.fonts.ready');const image=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});fs.writeFileSync(path.join(qa,name+'.png'),Buffer.from(image.data,'base64'));};
   const noOverflow=async label=>{const result=await evaluate("({body:document.documentElement.scrollWidth>innerWidth+1,app:!document.querySelector('#explore-view').hidden&&document.querySelector('#app-body').scrollWidth>document.querySelector('#app-body').clientWidth+1})");assert.deepEqual(result,{body:false,app:false},'Overflow '+label+' '+JSON.stringify(result));};
   await send('Runtime.enable');await send('Page.enable');await send('Page.navigate',{url});
-  const decisionsOnly=process.argv.includes('--decisions'),notificationsOnly=process.argv.includes('--notifications'),glassOnly=process.argv.includes('--glass-nav');
+  const decisionsOnly=process.argv.includes('--decisions'),notificationsOnly=process.argv.includes('--notifications'),glassOnly=process.argv.includes('--glass-nav'),navTabsOnly=process.argv.includes('--nav-tabs');
   // The flows below check today's Focus bottom bar; the glass proposal (specs/glass-nav-transitions)
-  // is the live phone's default preview, so pin the stored style to the bar before they run.
+  // and the selected-tab proposal (specs/nav-selected-state) are the live phone's default previews,
+  // so pin the stored style to today's bar, lime marker and icons before they run.
   await waitFor("document.readyState==='complete'");
-  await evaluate("localStorage.setItem('duewise.glass-nav.v1',JSON.stringify({style:'bar'}))");await reloadAndWait("typeof GlassNav==='object'");
+  await evaluate("localStorage.setItem('duewise.glass-nav.v1',JSON.stringify({style:'bar'}));localStorage.setItem('duewise.nav-tabs.v1',JSON.stringify({tab:'lime',icons:'today'}))");await reloadAndWait("typeof GlassNav==='object'&&typeof NavTabs==='object'");
+  if(navTabsOnly){await require('./nav-tabs-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,page,dims,shot,noOverflow,delay});assert.deepEqual(errors,[],'Browser runtime errors');return;}
   if(glassOnly){await require('./glass-nav-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,page,dims,shot,noOverflow,delay});assert.deepEqual(errors,[],'Browser runtime errors');return;}
   if(!decisionsOnly&&!notificationsOnly&&!process.argv.includes('--essential')){
     await require('./ph-browser-flows.cjs')({fs,path,folder,qa,url,send,evaluate,waitFor,reloadAndWait,click,input,page,dims,shot,noOverflow,delay,pathToFileURL});
@@ -50,6 +52,8 @@ async function run(){
   if(!decisionsOnly)await require('./notification-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,dims,shot,delay});
   // Glass bar and transitions proposal (specs/glass-nav-transitions); `--glass-nav` runs only this flow.
   if(!decisionsOnly&&!notificationsOnly)await require('./glass-nav-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,page,dims,shot,noOverflow,delay});
+  // Selected-tab and icon proposal (specs/nav-selected-state); `--nav-tabs` runs only this flow.
+  if(!decisionsOnly&&!notificationsOnly)await require('./nav-tabs-browser-flows.cjs')({url,send,evaluate,waitFor,reloadAndWait,click,page,dims,shot,noOverflow,delay});
   assert.deepEqual(errors,[],'Browser runtime errors');
 
 }

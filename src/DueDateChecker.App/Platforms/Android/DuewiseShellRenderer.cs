@@ -51,12 +51,11 @@ public sealed class DuewiseShellRenderer : ShellRenderer
             var menu = bottomView.Menu;
             if (menu.Size() > AppShell.AddSlot)
             {
-                // The slot keeps its width but never selects a tab; the disc handles taps. Since 2026-12-14
-                // the slot has no caption (the four tab labels stay), and TalkBack skips it: the disc
-                // alone is the Add control, announced as "Add due".
+                // The slot keeps its width and its "Add" caption (the disc's visible label, restored
+                // 2026-12-14 after being dropped earlier that day) but never selects a tab; the disc handles
+                // taps. TalkBack skips the slot: the disc alone is the Add control, announced as "Add due".
                 var slot = menu.GetItem(AppShell.AddSlot)!;
                 slot.SetEnabled(false);
-                slot.SetTitle("");
                 void HideSlot()
                 {
                     if (bottomView.FindViewById(slot.ItemId) is { } view) view.ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants;
@@ -116,7 +115,7 @@ public sealed class DuewiseShellRenderer : ShellRenderer
 
             // Selected icon sits on lime, so it uses OnAccent (in dark theme Primary is lime too and would vanish).
             bar.ItemIconTintList = States(Token("OnAccent"), Token("TextSecondary"), Token("TextSecondary"));
-            // Captions: selected Primary; others TextSecondary (the disabled Add slot has no caption since 2026-12-14).
+            // Captions: selected Primary; the disabled Add slot is the disc's label, so it reads as Text; others TextSecondary.
             bar.ItemTextColor = States(Token("Primary"), Token("Text"), Token("TextSecondary"));
         }
 

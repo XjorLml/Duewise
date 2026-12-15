@@ -64,8 +64,8 @@
                             <Button Text="Refresh / Retry" Command="{Binding LoadCommand}" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start" />
                         </VerticalStackLayout>
                     </Border>
-                    <VerticalStackLayout Spacing="8" IsVisible="{Binding IsBusy}">
-                        <ActivityIndicator IsRunning="{Binding IsBusy}" SemanticProperties.Description="Loading your dues" />
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowLoading}">
+                        <ActivityIndicator IsRunning="{Binding ShowLoading}" SemanticProperties.Description="Loading your dues" />
                         <Label Text="Loading your dues…" Style="{StaticResource SupportingLabel}" HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
                     <Border Style="{StaticResource SurfaceCard}" IsVisible="{Binding IsEmpty}">

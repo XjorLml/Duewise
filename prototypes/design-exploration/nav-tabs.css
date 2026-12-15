@@ -1,0 +1,44 @@
+/* Selected-tab proposal (specs/nav-selected-state, NS01–NS08). Semantic palette tokens only.
+   Each option changes only how the current tab is marked; labels, order and the Add disc stay. */
+.app-nav{--nav-cut:var(--c-surface);--nav-soft:color-mix(in srgb,var(--c-primary) 14%,var(--c-surface))}
+/* Details inside a filled glyph are drawn in the colour behind it, so they read as cut-outs. */
+.app-nav svg .cut{stroke:var(--nav-cut)}
+.app-nav svg .cut-fill{fill:var(--nav-cut);stroke:none}
+
+/* Filled, soft and dot drop today's lime tile; the current tab is Primary (lime only stays on Add). */
+[data-concept=a]:is([data-nav-tab=filled],[data-nav-tab=soft],[data-nav-tab=dot]) .app-nav>button[aria-current=page]>svg{background:none;box-shadow:none;border-radius:0;color:var(--c-primary)}
+/* Soft: a quiet 53 × 29 pill in a Primary tint behind the filled icon (the glass bar tints its sliding pill instead). */
+[data-concept=a][data-nav-tab=soft]:not([data-nav-style=glass]) .app-nav>button[aria-current=page]>svg{box-sizing:content-box;padding:4px 16px;margin:-4px -16px;border-radius:15px;background:var(--nav-soft)}
+[data-nav-tab=soft] .app-nav>button[aria-current=page]{--nav-cut:var(--nav-soft)}
+/* Dot: a 5 dp Primary dot under the current label. */
+[data-concept=a][data-nav-tab=dot] .app-nav>button[aria-current=page]{position:relative}
+[data-concept=a][data-nav-tab=dot] .app-nav>button[aria-current=page]::after{content:'';position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--c-primary)}
+
+/* With the glass bar the sliding pill follows the marker: hidden for filled and dot, tinted for soft. */
+#phone[data-nav-style=glass]:is([data-nav-tab=filled],[data-nav-tab=dot]) .glass-pill{display:none}
+#phone[data-nav-style=glass][data-nav-tab=soft] .glass-pill{background:var(--nav-soft);box-shadow:none}
+#phone[data-nav-style=glass]:not([data-nav-tab=lime]) .app-nav>button[aria-current=page]{color:var(--c-primary)}
+/* Without a pill to slide, the arriving icon gives a small settle instead. */
+#phone[data-nav-style=glass]:is([data-nav-tab=filled],[data-nav-tab=dot]) .app-nav>button.glass-arriving>svg{animation:nav-tab-settle .42s cubic-bezier(.32,.72,0,1)}
+@keyframes nav-tab-settle{40%{transform:scale(1.14)}}
+@media(prefers-reduced-motion:reduce){#phone[data-nav-style=glass] .app-nav>button.glass-arriving>svg{animation:none}}
+
+/* Review panel under the phone: controls, the chosen option's note, and every option in light and dark. */
+.nav-tabs-panel[hidden]{display:none}
+.nav-tabs-panel{width:100%;max-width:720px;margin-top:22px;padding-top:18px;border-top:1px solid #c6cfc1;display:flex;flex-direction:column;align-items:center;gap:10px}
+.nav-tabs-panel h3{margin:0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#29352a}
+.nav-tabs-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.nav-tabs-controls button{white-space:nowrap}
+.nav-tabs-panel .glass-nav-note{margin-top:0}
+.nav-tabs-samples{display:grid;gap:8px;width:100%}
+.nav-tabs-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px;border-radius:16px}
+.nav-tabs-row.chosen{background:#ffffffa6;box-shadow:0 0 0 1px #9caf8c}
+.nav-tabs-row-label{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;padding:2px 4px;border:0;background:none;font:inherit;font-size:12px;color:#29352a;text-align:left;cursor:pointer}
+.nav-tabs-row-label span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#5c685f}
+.nav-tabs-row-label:focus-visible{outline:2px solid #29352a;outline-offset:2px;border-radius:6px}
+/* Each sample is a full-size 330 dp bar drawn at 72% so light and dark sit side by side. */
+.nav-sample{width:330px;max-width:100%;justify-self:center;zoom:.72;padding-top:20px;border-radius:14px;overflow:hidden;background:var(--c-bg);box-shadow:0 0 0 1px #0b120a14}
+.nav-sample .app-nav{pointer-events:none}
+.nav-sample .app-nav button{font-size:.75rem}
+.nav-tabs-foot{margin:0;font-size:10px;color:#5c685f;text-align:center}
+@media(max-width:560px){.nav-tabs-row{grid-template-columns:1fr}}

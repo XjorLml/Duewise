@@ -57,7 +57,16 @@ public partial class DuesListViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     [NotifyPropertyChangedFor(nameof(IsAllFolded))]
     [NotifyPropertyChangedFor(nameof(IsNoMatches))]
+    [NotifyPropertyChangedFor(nameof(ShowLoading))]
     private bool _isBusy;
+
+    /// <summary>True after the first successful read; later reads refresh in place (UX36).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowLoading))]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    [NotifyPropertyChangedFor(nameof(IsAllFolded))]
+    [NotifyPropertyChangedFor(nameof(IsNoMatches))]
+    private bool _hasLoaded;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
@@ -85,14 +94,17 @@ public partial class DuesListViewModel : ObservableObject
     private int _matchCount;
 
     public bool CanAdd => IsReady && !IsBusy;
+    /// <summary>UX36 (decided 2026-12-14, option A): the loading row shows only before the first successful load
+    /// (and on Retry after a failed first load). Returning to the tab refreshes the list in place.</summary>
+    public bool ShowLoading => IsBusy && !HasLoaded;
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
     public bool HasFilters => !string.IsNullOrWhiteSpace(Query) || Filter != "All" || TypeFilter != AllTypes;
     /// <summary>No active dues at all (the first-run empty state).</summary>
-    public bool IsEmpty => IsReady && !IsBusy && !HasError && _all.Count == 0;
+    public bool IsEmpty => IsReady && !ShowLoading && !HasError && _all.Count == 0;
     /// <summary>Active dues exist, no search or filter is active, and all of them are folded earlier paid dues.</summary>
-    public bool IsAllFolded => IsReady && !IsBusy && !HasError && _all.Count > 0 && !HasFilters && _visible.Count == 0;
+    public bool IsAllFolded => IsReady && !ShowLoading && !HasError && _all.Count > 0 && !HasFilters && _visible.Count == 0;
     /// <summary>Active dues exist but none matches the search and filters.</summary>
-    public bool IsNoMatches => IsReady && !IsBusy && !HasError && _all.Count > 0 && HasFilters && MatchCount == 0;
+    public bool IsNoMatches => IsReady && !ShowLoading && !HasError && _all.Count > 0 && HasFilters && MatchCount == 0;
     public string MatchCountText => MatchCount == 1 ? "1 matching due" : $"{MatchCount} matching dues";
     public bool HasEarlierPaid => EarlierPaidCount > 0;
     public string EarlierPaidText => ShowEarlierPaid ? "Hide earlier paid dues"
@@ -147,6 +159,7 @@ public partial class DuesListViewModel : ObservableObject
             _all = dues.Select(due => DueListItem.Create(due, _today))
                 .OrderBy(item => item.Due.DueDate).ThenBy(item => item.Due.CreatedAt).ToArray();
             Apply();
+            HasLoaded = true;
         }
         catch (Exception)
         {

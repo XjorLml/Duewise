@@ -49,6 +49,9 @@ HTML explorations under `prototypes/` are sample-data review artifacts. Browsing
 | 2026-11-07 | Round 2 of the same [UX decision lab](../prototypes/design-exploration/index.html#ux-decisions) | UX17–UX27 drawn against the app as built after Waves 1–5, in light theme except the UX25 theme options; round 1 kept as a decided record | Decision aid; no option chosen | [DL09–DL13](../specs/ux-improvements-2/spec.md#html-decision-lab), [evidence](../specs/ux-improvements-2/tasks.md#html-decision-lab--2026-11-07) |
 | 2026-11-07 | [Notification lab](../prototypes/design-exploration/index.html#notifications), in the same mockup ("Notifications" tab) | Each sample due's reminder the day before and on the day, on the shade and lock screen, in three privacy modes; a Mark as paid action with Undo | Decision aid; nothing chosen. Today's F05 generic text stays in force | [NL01–NL10](../specs/notification-lab/spec.md#acceptance-lab), [tasks](../specs/notification-lab/tasks.md) |
 | 2026-12-14 | [Glass tab bar and transitions](../prototypes/design-exploration/index.html#a/dashboard), in the same mockup ("Navigation style" control) | The same Focus bar as frosted glass floating over the content, a sliding active highlight, and iOS-style tab cross-slides and push/pop page transitions; today's bar kept for comparison | Proposal for review; nothing chosen. The native [bottom bar](#bottom-bar-with-add-action) is unchanged | [GN01–GN10](../specs/glass-nav-transitions/spec.md#acceptance-prototype), [tasks](../specs/glass-nav-transitions/tasks.md) |
+| 2026-12-14 | Round 4 of the same [UX decision lab](../prototypes/design-exploration/index.html#ux-decisions) | UX36–UX54 from the [craft review](delivery/UX-REVIEW-2026-12-14.md) drawn against the app as built, with actual-size close-ups in the app font for digits, icon lines, focus rings, radii and heading breaks | Proposal; none decided | [Spec](../specs/ux-improvements-4/spec.md), [DL14–DL18](../specs/ux-improvements-4/spec.md#html-decision-lab), [tasks](../specs/ux-improvements-4/tasks.md) |
+| 2026-12-14 | Round 5 of the same [UX decision lab](../prototypes/design-exploration/index.html#ux-decisions) (the default round) | The top five fixes from the [Laws of UX audit](delivery/UX-AUDIT-LAWS-2026-12-14.md). UX36–UX38 are shared with round 4. UX56 draws 44 versus 48 dp tap areas. UX57 has a "Try it" amount field for pasted values. The loading jump replays and the fixed row responds to press | All five recommended options (A) chosen 2026-12-14 ("implement all recommended options") and implemented the same day: `borderStrong` and `pressedTint` tokens (§3), `TappableCard` and `OverlayButton` (§13), and the code now meets the 48 dp [touch-target rule](#5-layout-and-spacing), which is unchanged. Not built for Android or checked on a phone yet | [DL19–DL23](../specs/ux-improvements-5/spec.md#html-decision-lab), [tasks](../specs/ux-improvements-5/tasks.md) |
+| 2026-12-14 | [Selected tab marker and icons](../prototypes/design-exploration/index.html#a/dashboard), in the same mockup ("Selected tab · proposal" panel under the phone) | Four ways to mark the current tab (today's lime tile, a filled icon with a bold caption, a soft tinted pill, a dot), in light and dark side by side. Also a Home/receipt/gear icon set with the first tab captioned Home. Captions stay on every option | Proposal; nothing chosen. Today's [bottom bar](#bottom-bar-with-add-action) stays in force. "Home" conflicts with Dues being the start tab (NQ3) | [NS01–NS08](../specs/nav-selected-state/spec.md#observable-acceptance-prototype), [tasks](../specs/nav-selected-state/tasks.md) |
 
 **Deviations from this baseline.** The exploration's [scope definitions](../prototypes/design-exploration/SYSTEM.md#calculation-and-scope-definitions) and [audit](../prototypes/design-exploration/AUDIT.md#scope-conflicts-resolved-for-this-artifact) list what differed from the 1.0.0 baseline and the PRD. At the 2026-11-05 adoption the following remained proposals (the [2026-11-07 prototype alignment](#prototype-alignment-2026-11-07) later adopted the lowercase in-app lockup and the remaining page layouts, but none of the features below): Dashboard-first entry (Dues remains the start tab), the accent serif, amount totals and charts, the weekly Calendar, repeat controls, multiple reminder offsets, quick-paid confirmation and the Philippine catalog. Each later adoption needs its own spec, PRD review for behavior changes and SDD review for navigation or data changes; the exploration itself does not authorize implementation. The explicit 2026-11-08 [Philippine preset adaptation](#philippine-preset-category-adaptation) supersedes the catalog deferral for presets only. Custom categories and billers/providers remain deferred. Other later approvals are owned by the PRD and their linked feature specs.
 
@@ -80,7 +83,7 @@ F01 adaptation, authorized 2026-10-18: [saved due details](../specs/f01-item-det
 
 The existing list/editor map semantic colors to `Resources/Styles/Colors.xaml`, and type/component roles to `Styles.xaml`. Four unmodified, licensed static Plus Jakarta Sans weights are bundled and registered locally. Duewise display/icon/splash branding retains the existing Android package/data identity.
 
-V1 keeps native Android controls/dialogs and a single-column form/card layout at every text scale. Margins follow §5; wide views center bounded content rather than adding the future two-pane navigation. List headings/actions scroll with the CollectionView to remain reachable at large text sizes. Amounts have a dedicated wrapping line. Paid/Unpaid retain literal text with a textual status symbol; future lifecycle statuses and category icons are not introduced. Native pressed feedback uses a brief opacity state, with disabled opacity and focus/error outlines; no custom motion dependency is added. Platform input metrics provide vertical field padding; the minimum outlined field height is 48 logical units. Validation on blur shares Save's rules and does not write or normalize input.
+V1 keeps native Android controls/dialogs and a single-column form/card layout at every text scale. Margins follow §5; wide views center bounded content rather than adding the future two-pane navigation. List headings/actions scroll with the CollectionView to remain reachable at large text sizes. Amounts have a dedicated wrapping line. Paid/Unpaid retain literal text with a textual status symbol; future lifecycle statuses and category icons are not introduced. Native pressed feedback uses a brief opacity state, with disabled opacity and focus/error outlines; no custom motion dependency is added. Platform input metrics provide vertical field padding; the minimum outlined field height is 48 logical units. Validation on blur shares Save's rules and does not write. Since UX57 (2026-12-14) blur also shows a valid amount written with a leading ₱ or "PHP " or thousands commas as the plain number ("₱1,250.00" → "1250.00"); every other input, valid or not, is left as typed.
 
 These are scoped native adaptations, not a claim of full compliance. Test theme changes, 200% text, TalkBack/keyboard focus, wrapping and native picker/action behavior using [DA01–DA10](../specs/design-adoption/spec.md#acceptance-scenarios). Remaining gaps and observed devices belong in delivery evidence. Future screens and the authorized mock milestone are mapped in the [roadmap](../specs/future-pages/plan.md).
 
@@ -200,6 +203,8 @@ The semantic foreground tokens are deliberately darker in light mode and lighter
 | `colors.{mode}.text` | #18201E | #F4F5F3 | Primary copy |
 | `colors.{mode}.textSecondary` | #53605B | #B8C3BE | Supporting copy; live field outlines |
 | `colors.{mode}.border` | #C9D0CC | #64716B | Decorative dividers and card edges only; field outlines use `textSecondary` |
+| `colors.{mode}.borderStrong` | #848E88 | #64716B | Since UX38 (2026-12-14): the edge of a card that opens something (Dashboard counters, the Settings Reminders row, category rows). Passes 3:1 against `surface` and `background` |
+| `colors.{mode}.pressedTint` | `text` at 10 % (#1A18201E) | `text` at 10 % (#1AF4F5F3) | Since UX37 (2026-12-14): laid over a row or card while its overlay button is pressed |
 | `colors.{mode}.primary` | #253C20 | #D9F27E | Primary actions, selected controls, active bar item |
 | `colors.{mode}.onPrimary` | #FFFFFF | #203019 | Text on solid primary fill |
 | `colors.{mode}.accent` | #D9F27E | #D9F27E | Add action disc fill |
@@ -240,6 +245,8 @@ There is no brand gradient in 2.0.0. Neutrals are the semantic surface and borde
 | `light.completed` / `light.paidSurface` | 6.54:1 | 4.5 | Pass |
 | `light.textSecondary` / `light.surface` (field outline, non-text) | 6.58:1 | 3.0 | Pass |
 | `light.border` / `light.surface` (decorative only) | 1.57:1 | none | Not a control boundary |
+| `light.borderStrong` / `light.surface` (tappable card edge, non-text) | 3.38:1 | 3.0 | Pass |
+| `light.borderStrong` / `light.background` (tappable card edge, non-text) | 3.20:1 | 3.0 | Pass |
 | `dark.text` / `dark.background` | 16.64:1 | 4.5 | Pass |
 | `dark.textSecondary` / `dark.background` | 10.04:1 | 4.5 | Pass |
 | `dark.text` / `dark.surface` | 14.45:1 | 4.5 | Pass |
@@ -254,8 +261,9 @@ There is no brand gradient in 2.0.0. Neutrals are the semantic surface and borde
 | `dark.completed` / `dark.paidSurface` | 9.39:1 | 4.5 | Pass |
 | `dark.textSecondary` / `dark.surface` (field outline, non-text) | 8.72:1 | 3.0 | Pass |
 | `dark.border` / `dark.surface` (decorative only) | 3.10:1 | none | Not a control boundary |
+| `dark.borderStrong` / `dark.surface` and `dark.background` (tappable card edge, non-text) | 3.10:1 and 3.57:1 | 3.0 | Pass |
 
-If any combination is marked Fail, it is prohibited for that use. `border` is below 3:1 on light surfaces by design, so it never carries meaning on its own: field edges use `textSecondary`, and focus/error states use 3 dp `focus`/`overdue` outlines. Non-text controls and focus indicators require ≥3:1 against adjacent colors; the Add disc's `onAccent` glyph is tested against `accent`, and its surface-coloured ring separates the lime disc from the bar rather than relying on the disc's own edge.
+If any combination is marked Fail, it is prohibited for that use. `border` is below 3:1 on light surfaces by design, so it never carries meaning on its own: field edges use `textSecondary`, cards you can tap use `borderStrong` (UX38, 2026-12-14), and focus/error states use 3 dp `focus`/`overdue` outlines. Non-text controls and focus indicators require ≥3:1 against adjacent colors; the Add disc's `onAccent` glyph is tested against `accent`, and its surface-coloured ring separates the lime disc from the bar rather than relying on the disc's own edge.
 
 ## 4. Typography
 
@@ -320,7 +328,7 @@ Bar and action glyphs are app-owned 24-unit outline SVGs under `Resources/Images
 
 ## 7. Components
 
-**Universal state contract:** every interactive component supports default, pressed, disabled, focused, error (when applicable), and loading (when asynchronous). Pressed: native pressed state with a brief opacity change over `motion.duration-standard`; disabled: 40% foreground opacity with no action; focused: 3 dp `colors.{mode}.focus` outline (fields thicken their own outline in place; buttons get an outer ring); error: 3 dp `overdue` outline plus semantic overdue foreground and a descriptive message; loading: preserve width and label accessible name, show 20 dp spinner, block duplicate actions. Error/loading are inapplicable to purely decorative status indicators. Touch targets ≥44×44 for bottom-bar actions; buttons and fields ≥48×48.
+**Universal state contract:** every interactive component supports default, pressed, disabled, focused, error (when applicable), and loading (when asynchronous). Pressed: native pressed state with a brief opacity change over `motion.duration-standard`; a drawn row or card covered by an `OverlayButton` takes the `pressedTint` instead ([UX37](../specs/ux-improvements-4/spec.md#decision-log), 2026-12-14); disabled: 40% foreground opacity with no action; focused: 3 dp `colors.{mode}.focus` outline (fields thicken their own outline in place; buttons get an outer ring); error: 3 dp `overdue` outline plus semantic overdue foreground and a descriptive message; loading: preserve width and label accessible name, show 20 dp spinner, block duplicate actions. Error/loading are inapplicable to purely decorative status indicators. Touch targets ≥44×44 for bottom-bar actions; buttons and fields ≥48×48.
 
 ### Buttons
 
@@ -445,9 +453,9 @@ Bar and action glyphs are app-owned 24-unit outline SVGs under `Resources/Images
 
 | Property | Specification |
 |---|---|
-| Anatomy | A floating card holding Dashboard, Calendar, Add, Dues, Settings; icon and caption per slot. The selected slot's icon sits on a lime pill. The third slot is an uncaptioned, disabled placeholder that reserves space beneath the Add action disc and is hidden from assistive technology; the disc alone is the Add control. The four destination captions stay (decided 2026-12-14: "keep the labels, just drop the Add caption") |
+| Anatomy | A floating card holding Dashboard, Calendar, Add, Dues, Settings; icon and caption per slot. The selected slot's icon sits on a lime pill. The third slot is a disabled placeholder captioned "Add" that reserves space beneath the Add action disc and serves as the disc's visible label. It is hidden from assistive technology, so the disc, named "Add due", is the only Add control. The caption was dropped earlier on 2026-12-14 ("keep the labels, just drop the Add caption") and restored the same day ("add label for the add button in the nav") |
 | Dimensions | Card height 64, grows with font scale (up to the 130% caption cap, UX13) to keep icons and captions apart; radius 22; 10 dp margin left, right and below, plus the system navigation inset below it, so the inset never pads the inside of the card; 4 dp inner side padding; elevation 6 with the soft `shadow` colour; icon 24, caption `typography.caption`; five equal slots; slot actions ≥44; selected pill 36 × 32, radius 11 |
-| Colors | Card `surface` with a 1 dp `border` all round, on the page `background`; selected: pill `accent`, icon `onAccent` (in dark theme `primary` is lime too, so the icon must not use it), caption `primary` in Plus Jakarta Sans Bold; unselected: icon and caption `textSecondary`, caption Medium. Only the pill and the bold `primary` caption mark the selected tab |
+| Colors | Card `surface` with a 1 dp `border` all round, on the page `background`; selected: pill `accent`, icon `onAccent` (in dark theme `primary` is lime too, so the icon must not use it), caption `primary` in Plus Jakarta Sans Bold; unselected: icon and caption `textSecondary`, caption Medium; the Add caption `text` in SemiBold. Only the pill and the bold `primary` caption mark the selected tab |
 | States | Universal state contract applies; for non-input components error shows adjacent inline error, and loading only if action awaits completion. |
 | Behavior | Preserve navigation state per root; Dues is the start tab; the bar shows on the four roots and is hidden on pushed Details, editor and Reminders pages; the placeholder slot never navigates; badge counts remain a future concept |
 
@@ -726,7 +734,7 @@ Centered icon/illustration → short heading → one explanatory sentence → pr
 | Interaction | Motion | Haptic | Reduced motion |
 |---|---|---|---|
 | Push / pop screen | Native Shell transition; no custom tween | None | Native reduced-motion behavior |
-| Press | Native pressed state; brief opacity change, 160 ms standard | None | Same static pressed state |
+| Press | Native pressed state; brief opacity change, 160 ms standard. Rows and cards under an `OverlayButton`: `pressedTint` while pressed (UX37) | None | Same static pressed state |
 | Focus / error outline | Outline thickens in place, 160 ms standard | None | Instant |
 | Add disc, bottom bar | Static; no entrance, pulse or ripple beyond the native control | None | Static |
 
@@ -802,6 +810,7 @@ This JSON is canonical. Keys are case-sensitive; consumers should generate platf
       "text": "#18201E",
       "textSecondary": "#53605B",
       "border": "#C9D0CC",
+      "borderStrong": "#848E88",
       "primary": "#253C20",
       "onPrimary": "#FFFFFF",
       "accent": "#D9F27E",
@@ -824,6 +833,7 @@ This JSON is canonical. Keys are case-sensitive; consumers should generate platf
       "text": "#F4F5F3",
       "textSecondary": "#B8C3BE",
       "border": "#64716B",
+      "borderStrong": "#64716B",
       "primary": "#D9F27E",
       "onPrimary": "#203019",
       "accent": "#D9F27E",
@@ -900,10 +910,10 @@ The native .NET MAUI Android app is the only consumer of these tokens; the [SDD]
 
 | Token or role | Resource / file |
 |---|---|
-| `colors.light.*` / `colors.dark.*` | `Resources/Styles/Colors.xaml`, keys `<Name>Light` / `<Name>Dark`: `background` → `BackgroundLight/Dark`, `surface` → `SurfaceLight/Dark`, `surfaceRaised` → `SurfaceRaisedLight/Dark`, `surfaceMuted` → `SurfaceMutedLight/Dark`, `text` → `TextLight/Dark`, `textSecondary` → `TextSecondaryLight/Dark`, `border` → `BorderLight/Dark`, `primary` → `PrimaryLight/Dark`, `onPrimary` → `OnPrimaryLight/Dark`, `accent` → `AccentLight/Dark`, `onAccent` → `OnAccentLight/Dark`, `hero` → `HeroLight/Dark`, `heroText` → `HeroTextLight/Dark`, `overdue` → `DestructiveLight/Dark`, `dueSoon` → `DueSoonLight/Dark`, `completed` → `CompletedLight/Dark`, `info` → `InfoLight/Dark`, `focus` → `FocusLight/Dark`, `disabled` → `DisabledLight/Dark`, `paidSurface` → `PaidSurfaceLight/Dark` |
+| `colors.light.*` / `colors.dark.*` | `Resources/Styles/Colors.xaml`, keys `<Name>Light` / `<Name>Dark`: `background` → `BackgroundLight/Dark`, `surface` → `SurfaceLight/Dark`, `surfaceRaised` → `SurfaceRaisedLight/Dark`, `surfaceMuted` → `SurfaceMutedLight/Dark`, `text` → `TextLight/Dark`, `textSecondary` → `TextSecondaryLight/Dark`, `border` → `BorderLight/Dark`, `borderStrong` → `BorderStrongLight/Dark`, `pressedTint` → `PressedTintLight/Dark`, `primary` → `PrimaryLight/Dark`, `onPrimary` → `OnPrimaryLight/Dark`, `accent` → `AccentLight/Dark`, `onAccent` → `OnAccentLight/Dark`, `hero` → `HeroLight/Dark`, `heroText` → `HeroTextLight/Dark`, `overdue` → `DestructiveLight/Dark`, `dueSoon` → `DueSoonLight/Dark`, `completed` → `CompletedLight/Dark`, `info` → `InfoLight/Dark`, `focus` → `FocusLight/Dark`, `disabled` → `DisabledLight/Dark`, `paidSurface` → `PaidSurfaceLight/Dark` |
 | Brand and platform colors | `Resources/Images/brand_mark.svg` (ink, white, coral). Android `Platforms/Android/Resources/values/colors.xml` and `values-night/colors.xml` mirror `primary` and `background` (plus accent/onAccent/surface for the bar renderer) so the system window and bar ring match the theme |
 | Type roles | `Resources/Styles/Styles.xaml`: `Heading1` (h1), `Heading2` (h2), `Heading3` (h3), `BodyLabel` (bodyM), `SupportingLabel` (bodyS), `CaptionLabel` (caption), `FieldLabel` (semibold field label), `ErrorLabel` (bodyS in `overdue`); fonts registered as `JakartaRegular`, `JakartaMedium`, `JakartaSemibold`, `JakartaBold` |
-| Components | `SurfaceCard` (card), `FieldBorder` (text-input outline, `textSecondary` stroke), `DueCard` (due-item card with Selected state), `BaseButton` (primary; implicit `Button` style), `SecondaryButton`, `DestructiveButton` |
+| Components | `SurfaceCard` (card), `TappableCard` (card with a `borderStrong` edge; `CounterCard` and `SettingsRow` build on it), `OverlayButton` (transparent native button over a drawn row, card or icon: 48 dp minimum, `pressedTint` while pressed), `FieldBorder` (text-input outline, `textSecondary` stroke), `DueCard` (due-item card with Selected state), `BaseButton` (primary; implicit `Button` style), `SecondaryButton`, `DestructiveButton` |
 | Bottom bar and Add disc | `AppShell.xaml` `TabBar` with five `Tab`s (`AppShell.AddSlot = 2`) plus `Platforms/Android/DuewiseShellRenderer.cs`, which disables slot 2, keeps the 64 dp bar growing with text, and floats the 56 dp disc with its ring and 6 dp elevation; `AppShell.OpenAddAsync` pushes the editor on the current root |
 | Sticky form actions | `Pages/DueEditPage.xaml` outer `Grid` rows `*,Auto` (scrolling fields, footer) with footer rows `1,Auto` (divider, Cancel/Save); Delete `ToolbarItem` managed in `DueEditPage.xaml.cs`. Since 2026-11-06 the footer stays above the on-screen keyboard (the interaction lab's reserved-space choice): `Resize` soft-input mode while the editor is visible plus a bottom `SoftInput` safe-area edge; emulator-verified, phone pending |
 | Insets and readable width | `Pages/PageLayout.cs` |

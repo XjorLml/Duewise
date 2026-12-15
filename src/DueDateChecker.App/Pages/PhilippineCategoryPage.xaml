@@ -33,14 +33,14 @@
                 </CollectionView.GroupHeaderTemplate>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="vm:PhilippineCategoryOption">
-                        <Border Style="{StaticResource SurfaceCard}" Padding="0" Margin="0,2">
+                        <Border Style="{StaticResource TappableCard}" Padding="0" Margin="0,2">
                             <Grid ColumnDefinitions="44,*" MinimumHeightRequest="56">
                                 <pages:Glyph Kind="{Binding Icon}" HorizontalOptions="Center" VerticalOptions="Center"
                                              Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
                                 <Label Grid.Column="1" Text="{Binding Label}" Padding="0,12,12,12" VerticalOptions="Center"
                                        Style="{StaticResource SupportingLabel}" AutomationProperties.IsInAccessibleTree="False" />
                                 <Button Grid.ColumnSpan="2" CommandParameter="{Binding Id}" Clicked="OnCategoryClicked"
-                                        Style="{StaticResource OverlayButton}" MinimumHeightRequest="56"
+                                        Style="{StaticResource OverlayButton}" MinimumHeightRequest="56" CornerRadius="14"
                                         SemanticProperties.Description="{Binding AccessibilityText}" />
                             </Grid>
                         </Border>

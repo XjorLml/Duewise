@@ -26,14 +26,15 @@
 [data-concept=a] .app-nav>button:not(.floating-add){min-height:60px;align-self:stretch;border-radius:12px;margin-top:5px;background:transparent}
 [data-concept=a] .app-nav>button[aria-current=page]{background:transparent;color:var(--c-primary)}
 [data-concept=a] .app-nav>button[aria-current=page]>svg{background:var(--c-accent);color:var(--c-on-accent);box-shadow:0 0 0 6px var(--c-accent);border-radius:5px}
-[data-concept=a] .app-nav>.floating-add{align-self:start;min-height:0;gap:4px;padding:0;margin-top:-16px;background:transparent;color:var(--c-text);border-radius:20px;overflow:visible}
+/* The Add caption shares the other captions' baseline (measured 2026-12-14); keep the two margins in step with the caption sizes. */
+[data-concept=a] .app-nav>.floating-add{align-self:start;min-height:0;gap:4px;padding:0;margin-top:-20px;background:transparent;color:var(--c-text);border-radius:20px;overflow:visible}
 [data-concept=a] .fab-disc{display:grid;place-items:center;width:56px;height:56px;min-width:56px;flex-shrink:0;border-radius:50%;background:var(--c-accent);color:var(--c-on-accent);border:4px solid var(--c-surface);box-shadow:0 5px 12px #17271926}
 [data-concept=a] .app-nav .fab-disc>svg{width:25px;height:25px;stroke-width:2}
 [data-concept=a] .fab-label{font-size:.75rem;font-weight:600;line-height:18px;padding-bottom:2px}
 .phone[data-concept=a]:has(.app-nav:not([hidden])) .app-body{padding-bottom:44px}
 .phone[data-concept=a]:has(.app-nav:not([hidden])) .app-toast{bottom:108px}
 .mock-frame[data-concept=a] .app-nav{min-height:67px;padding-bottom:6px}
-.mock-frame[data-concept=a] .app-nav>.floating-add{margin-top:-12px}
+.mock-frame[data-concept=a] .app-nav>.floating-add{margin-top:-15.5px}
 .mock-frame[data-concept=a] .fab-disc{width:46px;height:46px;min-width:46px;border-width:3px}
 .mock-frame[data-concept=a] .app-nav .fab-label{font-size:10px;line-height:16px}
 .mock-frame[data-concept=a] .app-nav>button:not(.floating-add){min-height:52px}

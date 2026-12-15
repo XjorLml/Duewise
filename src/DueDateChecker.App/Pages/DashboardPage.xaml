@@ -13,8 +13,8 @@
                 <Label x:Name="Heading" Text="A clear plan for today." Style="{StaticResource Heading1}" />
                 <Label Text="{Binding DateText}" Style="{StaticResource CaptionLabel}" />
             </VerticalStackLayout>
-            <VerticalStackLayout Spacing="8" IsVisible="{Binding IsBusy}">
-                <ActivityIndicator IsRunning="{Binding IsBusy}" SemanticProperties.Description="Loading saved dashboard dues" />
+            <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowLoading}">
+                <ActivityIndicator IsRunning="{Binding ShowLoading}" SemanticProperties.Description="Loading saved dashboard dues" />
                 <Label Text="Loading your dashboard…" Style="{StaticResource SupportingLabel}" />
             </VerticalStackLayout>
             <Border Style="{StaticResource SurfaceCard}" IsVisible="{Binding HasError}">
@@ -97,11 +97,12 @@
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Attention}" AutomationId="DashboardAttention">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:DashboardItem">
-                            <Grid SemanticProperties.Description="{Binding AccessibilityText}">
-                                <pages:DueRow AutomationProperties.ExcludedWithChildren="True" />
-                                <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnRowTapped" />
-                                </Grid.GestureRecognizers>
+                            <!-- UX37 (decided 2026-12-14, option A): a native button over the drawn row gives the
+                                 "button" role, focus and a pressed tint; the row underneath stays decorative. -->
+                            <Grid>
+                                <pages:DueRow InputTransparent="True" AutomationProperties.ExcludedWithChildren="True" />
+                                <Button Style="{StaticResource OverlayButton}" Clicked="OnRowClicked"
+                                        SemanticProperties.Description="{Binding AccessibilityText}" />
                             </Grid>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
@@ -117,11 +118,12 @@
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Later}" AutomationId="DashboardLater">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:DashboardItem">
-                            <Grid SemanticProperties.Description="{Binding AccessibilityText}">
-                                <pages:DueRow AutomationProperties.ExcludedWithChildren="True" />
-                                <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnRowTapped" />
-                                </Grid.GestureRecognizers>
+                            <!-- UX37 (decided 2026-12-14, option A): a native button over the drawn row gives the
+                                 "button" role, focus and a pressed tint; the row underneath stays decorative. -->
+                            <Grid>
+                                <pages:DueRow InputTransparent="True" AutomationProperties.ExcludedWithChildren="True" />
+                                <Button Style="{StaticResource OverlayButton}" Clicked="OnRowClicked"
+                                        SemanticProperties.Description="{Binding AccessibilityText}" />
                             </Grid>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
