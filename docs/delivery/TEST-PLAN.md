@@ -253,6 +253,27 @@ Use the [scenarios](../../specs/update-check/spec.md#acceptance-scenarios), the 
 
 The 24-hour limit (UC06) is covered by the automated tests; it is not practical to observe on a device without changing the clock.
 
+## F06 onboarding verification (OB01–OB09)
+
+Use the [scenarios](../../specs/f06-onboarding/spec.md#acceptance-scenarios), the [PRD rule](../PRD.md#f06-onboarding-2026-12-15) and the [SDD contract](../SDD.md#f06-onboarding-contract).
+
+**Automated tests:** App [OnboardingTests](../../tests/DueDateChecker.App.Tests/OnboardingTests.cs) cover the flag decisions (fresh, pending, upgrade, seen, unreadable, failed write), step movement, finishing once, and the F05 wording of the reminder step. Run an Android Release build to compile the XAML and the startup wiring.
+
+**On the emulator or phone:**
+1. Uninstall, or clear the app's data, then install and open. The introduction shows "Step 1 of 4" with Skip and Next and no Back (OB01).
+2. Tap Next, then Back, then swipe left and right. On step 2 use system Back. On step 1, system Back leaves the app (OB02). Reopen it: step 1 shows again (OB05).
+3. Go to step 4. Skip is gone, the button reads Get started, and swiping left does nothing. Tap Get started: Dues opens with the bottom bar. Close and reopen, resume, and switch the theme. The introduction does not return (OB03).
+4. Check that no permission dialog appeared at any point, and that Settings → Reminders reads Off (OB04).
+5. Clear data again and tap Skip on step 1: Dues opens, and the introduction stays gone after relaunch (OB03).
+6. With dues saved, install a newer build over the existing install. Dues opens directly, with dues, preferences and the reminder state unchanged (OB06).
+7. Check both themes, 200 % text (the copy scrolls and the buttons stay visible) and TalkBack. The heading is announced on each step, and the dots read "Step n of 4" (OB08).
+
+OB09 (storage failures) is covered by the automated tests only.
+
+**Prototype:** `node prototypes/design-exploration/tests/browser-check.cjs --onboarding` (set `EDGE_PATH` to a Chromium browser) steps through the introduction over the live phone. It runs in light and dark at 390 and 320 px and checks the pictures, focus, dots, Skip, Back, Get started and the `#a/onboarding` link. It is part of the full suite too. A prototype pass is not device evidence.
+
+On the phone, also check that the hero pictures are sharp enough at the device's density and that the light panel looks right in dark theme (OD9).
+
 ## UX Wave 3 verification: export and import (UX05)
 
 Use [EX01–EX08](../../specs/f04-export-import/spec.md#acceptance-scenarios), [PRD UX05](../PRD.md#ux-review-decisions-2026-11-06), the [SDD contract](../SDD.md#ux05-export-and-import-contract) and [ADR 010](../adr/010-export-import-file.md). Automated: Core [ExportImportTests](../../tests/DueDateChecker.Core.Tests/ExportImportTests.cs) cover the format, round trip, every refusal, the empty rule with tombstone replacement and the single transaction. App [ExportImportTests](../../tests/DueDateChecker.App.Tests/ExportImportTests.cs) cover the Settings flow with a fake file service, messages, cancels, races and reminder refresh. The Android file dialogs exist only on a device. Executed 2026-11-06 on the emulator: [evidence](evidence/UX-WAVE3-2026-11-06.md).

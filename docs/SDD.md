@@ -381,6 +381,14 @@ Back/Cancel discards unsaved fields without writing. A deleted or unknown naviga
 - **Timing.** The window's `Created` and `Resumed` handlers call `CheckAutomaticallyAsync` after reconciling reminders and routing reminder taps, and do not await it. It runs only with the switch on, in a release build, and when the last attempt was at least 24 hours ago or is in the future. Failed attempts count too. Check now always runs. Concurrent callers share the running task.
 - **Presentation.** One singleton [`UpdateViewModel`](../src/DueDateChecker.App/ViewModels/UpdateViewModel.cs) serves Settings' "App updates" card and the Dues banner. The banner shows when the switch is on, the latest release is newer than the installed one, and that version was not dismissed. Settings shows an available version even after it is dismissed or with the switch off. Only a failed Check now is reported. Get update passes the checked page to `Launcher.Default.OpenAsync`; a failure to open is reported on Settings. [DESIGN](DESIGN.md#app-updates-2026-12-15) owns the layout and text.
 
+### F06 onboarding contract
+
+**Since 2026-12-15 ([PRD](PRD.md#f06-onboarding-2026-12-15), [OB01–OB09](../specs/f06-onboarding/spec.md#acceptance-scenarios), [plan](../specs/f06-onboarding/plan.md)).**
+
+- **State.** [`OnboardingState`](../src/DueDateChecker.App/Services/OnboardingState.cs) reads one MAUI Preferences key, `duewise.onboarding`, through [`MauiOnboardingStorage`](../src/DueDateChecker.App/Services/MauiOnboardingStorage.cs). The key is separate from the F04 value, and no dues data enters it. `seen` means never show. `pending` means show. A missing or unrecognized value is decided once: `MauiProgram` records `File.Exists(dues.db)` before anything opens SQLite. If the file existed, the install is an upgrade and `seen` is stored. Otherwise `pending` is stored and the introduction shows. A read failure means not shown, and a write failure never blocks.
+- **Window.** `App.CreateWindow` still resolves the Shell first. When `ShouldShow()` is true, the window's page is [`OnboardingPage`](../src/DueDateChecker.App/Pages/OnboardingPage.xaml), and its `Finished` event replaces `window.Page` with the Shell. The Shell keeps Dues as its current tab. `Created`/`Resumed` still reconcile reminders and start the update check. Reminder-tap routing and `RefreshCurrentPageAsync` run only while the Shell is the window's page, and `Shell.Loaded` retries tap routing as before.
+- **Flow.** [`OnboardingViewModel`](../src/DueDateChecker.App/ViewModels/OnboardingViewModel.cs) owns four fixed steps and an index. Next and Back move by one. Skip, or Next on the last step, calls `MarkSeen()` and raises `Finished` exactly once. The page maps system Back and right swipes to Back, and left swipes to Next except on the last step. It moves semantic focus to the heading on each step. Nothing in the flow touches SQLite, reminder settings or permissions.
+
 ## 7. Dependency lifetimes and startup
 
 | Registration | Lifetime | Reason |
@@ -394,12 +402,14 @@ Back/Cancel discards unsaved fields without writing. A deleted or unknown naviga
 | AppPreferencesService / IAppPreferencesStorage | Singleton | UI-thread current preferences and one MAUI Preferences value; independent of the SQLite dispatcher. |
 | UpdateCheckService (with its HttpClient), IUpdateStateStorage, UpdateViewModel | Singleton | One running check at a time, one HttpClient for the process, and one state shared by Settings and the Dues banner ([update-check contract](#update-check-contract)). |
 | SettingsPage/ViewModel | Transient | New draft per Settings visit; successful saves publish theme/week-start together. |
+| IOnboardingStorage, OnboardingState | Singleton | One first-run flag, decided from the install state captured before SQLite opens ([F06 contract](#f06-onboarding-contract)). |
+| OnboardingPage/ViewModel | Transient | Resolved only when the introduction shows; released once the Shell replaces it. |
 | AppShell | Transient registration; resolved after app resources load and retained by the single Window | Root navigation container. |
 | CRUD pages and view models | Transient DI registrations | Separate form state per navigation. |
 | CalendarPage/ViewModel | Transient DI registrations resolved lazily by CalendarContent, retained by Shell | One session's viewed month/date and last successful local snapshot; injected database/clock dependencies. |
 | DashboardPage/ViewModel | Transient DI registrations resolved lazily by DashboardContent, retained by Shell | One session's query/filter and last successful local snapshot; database/clock dependencies are injected. Process restart resets ephemeral state. |
 
-The bootstrap sequence is: build DI registrations, display the list's startup/loading state, initialize SQLite in the dispatcher, then enable Add. The load task is awaited; startup errors remain visible and retry must complete initialization before Add becomes available. There is one Android window. F05 background jobs write only reminder settings/journal state through the same singleton dispatcher; due edits remain foreground operations.
+The bootstrap sequence is: build DI registrations, display the list's startup/loading state, initialize SQLite in the dispatcher, then enable Add. Since [F06](#f06-onboarding-contract), a fresh install shows the introduction before the list. The list's startup begins when the Shell replaces it. The load task is awaited; startup errors remain visible and retry must complete initialization before Add becomes available. There is one Android window. F05 background jobs write only reminder settings/journal state through the same singleton dispatcher; due edits remain foreground operations.
 
 V1.1 implements this through an awaited list-load command: the list page initially displays loading state and disables Add until initialization completes. The page shares its load task across appearance/resume events. Lifecycle event handlers await the task; the view model catches initialization/read failures, displays a retry message, and keeps CRUD unavailable on startup failure.
 

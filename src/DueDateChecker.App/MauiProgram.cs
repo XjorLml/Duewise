@@ -38,6 +38,13 @@ public static class MauiProgram
 #endif
 
 		var databasePath = Path.Combine(FileSystem.AppDataDirectory, "dues.db");
+		// specs/f06-onboarding OB06: read before anything opens SQLite. An existing database means an upgrade,
+		// which never sees the first-run introduction.
+		var existingInstall = File.Exists(databasePath);
+		builder.Services.AddSingleton<IOnboardingStorage, MauiOnboardingStorage>();
+		builder.Services.AddSingleton(services => new OnboardingState(services.GetRequiredService<IOnboardingStorage>(), existingInstall));
+		builder.Services.AddTransient<OnboardingViewModel>();
+		builder.Services.AddTransient<OnboardingPage>();
 		builder.Services.AddSingleton<IAppPreferencesStorage, MauiAppPreferencesStorage>();
 		builder.Services.AddSingleton<AppPreferencesService>();
 		builder.Services.AddTransient<SettingsViewModel>();

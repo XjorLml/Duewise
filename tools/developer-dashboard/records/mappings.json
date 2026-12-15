@@ -46,6 +46,7 @@
     "f04-preferences": { "phase": "Approved extensions", "scope": "approved", "prototype": { "screen": "settings" } },
     "f04-export-import": { "phase": "Approved extensions", "scope": "approved", "prototype": { "screen": "settings" }, "note": "Export and import live in the Settings \"Your data\" section." },
     "f05-reminders": { "phase": "Approved extensions", "scope": "approved", "prototype": { "screen": "reminders" }, "note": "The browser simulates reminders; nothing is scheduled." },
+    "f06-onboarding": { "phase": "Approved extensions", "scope": "approved", "unavailable": { "kind": "unmapped", "note": "The live prototype shows it from Screen → Onboarding (new install) or #a/onboarding; the dashboard bridge does not list that screen." } },
     "f07-categories": { "phase": "Approved extensions", "scope": "approved", "prototype": { "screen": "add" } },
     "f07-optional-amounts": { "phase": "Approved extensions", "scope": "approved", "prototype": { "screen": "add" } },
     "f07-recurrence": { "phase": "Approved extensions", "scope": "approved", "prototype": { "screen": "add" } },

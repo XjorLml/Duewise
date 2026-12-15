@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="notification-lab.css">
   <link rel="stylesheet" href="glass-nav.css">
   <link rel="stylesheet" href="nav-tabs.css">
+  <link rel="stylesheet" href="onboarding.css">
   <script src="../mobile-review/model.js" defer></script>
   <script src="design-system.js" defer></script>
   <script src="exploration-model.js" defer></script>
@@ -24,6 +25,7 @@
   <script src="notification-lab.js" defer></script>
   <script src="glass-nav.js" defer></script>
   <script src="nav-tabs.js" defer></script>
+  <script src="onboarding.js" defer></script>
   <script src="app.js" defer></script>
   <script src="dashboard-bridge.js" defer></script>
 </head>
@@ -59,7 +61,7 @@
         <p class="small-note">Use the live phone below. Keyboard space is a simulation; real mobile keyboards still need device review. Dues are temporary sample data.</p>
         <p id="lab-storage" class="small-note" role="status"></p>
       </section>
-      <div class="workbench-toolbar"><div id="concept-switcher" class="concept-switcher" aria-label="Preview a concept"></div><div id="lab-live-controls" hidden><label>Actions <select data-lab-switch="action" aria-label="Live action layout"><option value="a">A / Sticky</option><option value="b">B / Primary</option><option value="c">C / Header</option></select></label><label>Navigation <select data-lab-switch="navigation" aria-label="Live navigation behavior"><option value="a">A / Persistent</option><option value="b">B / Context</option><option value="c">C / Layered</option></select></label></div><div class="workbench-controls"><label>Screen <select id="screen-selector"><option value="dashboard">Dashboard</option><option value="calendar">Calendar</option><option value="dues">Dues</option><option value="settings">Settings</option><option value="reminders">Reminders</option></select></label><div id="nav-style-toggle" class="appearance-toggle nav-style-toggle" role="group" aria-label="Navigation style" hidden><button data-nav-style="glass" aria-pressed="true">Glass &amp; motion</button><button data-nav-style="bar" aria-pressed="false">Today&rsquo;s bar</button></div><div class="appearance-toggle" aria-label="Preview appearance"><button data-mode="light" aria-pressed="true">Light</button><button data-mode="dark" aria-pressed="false">Dark</button></div></div></div>
+      <div class="workbench-toolbar"><div id="concept-switcher" class="concept-switcher" aria-label="Preview a concept"></div><div id="lab-live-controls" hidden><label>Actions <select data-lab-switch="action" aria-label="Live action layout"><option value="a">A / Sticky</option><option value="b">B / Primary</option><option value="c">C / Header</option></select></label><label>Navigation <select data-lab-switch="navigation" aria-label="Live navigation behavior"><option value="a">A / Persistent</option><option value="b">B / Context</option><option value="c">C / Layered</option></select></label></div><div class="workbench-controls"><label>Screen <select id="screen-selector"><option value="dashboard">Dashboard</option><option value="calendar">Calendar</option><option value="dues">Dues</option><option value="settings">Settings</option><option value="reminders">Reminders</option><option value="onboarding">Onboarding (new install)</option></select></label><div id="nav-style-toggle" class="appearance-toggle nav-style-toggle" role="group" aria-label="Navigation style" hidden><button data-nav-style="glass" aria-pressed="true">Glass &amp; motion</button><button data-nav-style="bar" aria-pressed="false">Today&rsquo;s bar</button></div><div class="appearance-toggle" aria-label="Preview appearance"><button data-mode="light" aria-pressed="true">Light</button><button data-mode="dark" aria-pressed="false">Dark</button></div></div></div>
       <section id="minimal-refinements" class="minimal-refinements" hidden aria-labelledby="refinement-heading">
         <div class="refinement-heading"><div><h2 id="refinement-heading">Focus spacing options</h2></div><p>Keep your centered Add button. Compare the rhythm around it.</p></div>
         <p class="refinement-scroll-hint">Swipe across to compare all three →</p>

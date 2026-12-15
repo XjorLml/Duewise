@@ -1,6 +1,6 @@
 # Duewise — Product Design System
 
-**Version:** 2.5.0 · **Status:** Normative · **Platforms:** Android (v1) · **Baseline:** 2026-11-05 (Focus adoption; supersedes 1.0.0 indigo baseline of 2026-10-16)
+**Version:** 2.6.0 · **Status:** Normative · **Platforms:** Android (v1) · **Baseline:** 2026-11-05 (Focus adoption; supersedes 1.0.0 indigo baseline of 2026-10-16)
 
 All dimensions are logical **dp** (Android) unless marked `px` (asset pixels), `sp` (scalable type), or `ms`. At 1× density, 1 dp corresponds to one reference pixel. Never hardcode physical pixels for layouts. Token paths in prose use `colors.light.text`; generated implementation constants may use camelCase.
 
@@ -8,6 +8,7 @@ All dimensions are logical **dp** (Android) unless marked `px` (asset pixels), `
 
 | Version | Date | Change |
 |---|---|---|
+| 2.6.0 | 2026-12-15 | [Onboarding (as built, 2026-12-15)](#onboarding-as-built-2026-12-15): the F06 introduction is built natively. It has four steps on one page, 3D hero pictures on a light `hero` panel cut from the user's Gemini mockups ([OD9](../specs/f06-onboarding/spec.md#decisions)), a fixed brand and Skip bar, step dots in which the current dot is wider, and equal-width Back/Next. The copy is rewritten to describe shipped behavior. |
 | 2.5.0 | 2026-12-15 | [Distinctive design decisions (2026-12-15)](#distinctive-design-decisions-2026-12-15): plain root titles with live facts (DG1 A), coral as the due-date marker and smaller tabular centavos (DG3 A), the logo's dot as the due date (DG4 A1), and a plain prototype review page (DG2 A). |
 | 2.4.0 | 2026-11-16 | [UX review decisions (2026-11-16)](#ux-review-decisions-2026-11-16): Reminders gains a Sound & alert style card, an "Also when overdue" switch and corrected privacy text; Settings gains Paydays; the Dashboard headline becomes "Before payday"; the editor gains "Amount changes each month"; "Amount needed" joins "No amount". Behavior is owned by the [PRD](PRD.md#ux-review-decisions-2026-11-16). |
 | 2.3.0 | 2026-11-16 | [Twice-a-month repeat](#twice-a-month-repeat-2026-11-16): the editor's Repeat row adds "Twice a month" with First day / Second day pickers; rows, Details and spoken text name it. Behavior is owned by [PRD TM](PRD.md#twice-a-month-repeat-2026-11-16). |
@@ -21,7 +22,7 @@ All dimensions are logical **dp** (Android) unless marked `px` (asset pixels), `
 
 This document owns UI/UX standards, brand, tokens, components, interaction, accessibility, and theme behavior. The [PRD](PRD.md) owns approved product scope and business behavior; the [SDD](SDD.md) owns the .NET MAUI implementation. Design specifications are not evidence that the current app implements or passes them. See [STATUS](delivery/STATUS.md) for delivery evidence.
 
-The baseline below is the **Focus** system, the Minimal Fintech refinement from the HTML exploration, adopted on 2026-11-05 as the production visual and navigation system for the native Android app. The adoption changes look and navigation only; it adds no product features and replaces the 1.0.0 indigo baseline. The document still retains broader future concepts, and the previously listed ones remain outside approved scope: onboarding, categories, calendar/dashboard, timed/recurring items, reminders, notifications, widgets, export, sync, iOS, and settings concepts are authorized only where a scoped adaptation below (F01–F05, F07) says so. Their appearance here does not authorize implementation.
+The baseline below is the **Focus** system, the Minimal Fintech refinement from the HTML exploration, adopted on 2026-11-05 as the production visual and navigation system for the native Android app. The adoption changes look and navigation only; it adds no product features and replaces the 1.0.0 indigo baseline. The document still retains broader future concepts, and the previously listed ones remain outside approved scope: onboarding, categories, calendar/dashboard, timed/recurring items, reminders, notifications, widgets, export, sync, iOS, and settings concepts are authorized only where a scoped adaptation below (F01–F05, F07, and since 2026-12-15 the [F06 onboarding](#onboarding-as-built-2026-12-15) introduction) says so. Their appearance here does not authorize implementation.
 
 The subsequent 2026-10-17 request authorizes [dashboard/calendar mock previews](../specs/future-pages/spec.md#mock-acceptance-scenarios) only. They adapt §8 summary/filter and calendar/agenda layouts to native MAUI using read-only sample cards, a fixed sample date and Monday week start. Explicit preview labels and working navigation distinguish them from saved dues. Omit settings/FAB/mutation controls until those real actions ship; the mock does not approve future product rules or establish full accessibility acceptance.
 
@@ -632,6 +633,30 @@ Skip → 3D bell/clock → “Get nudged at the right time.” → “Choose rem
 ```
 
 **Behavior:** Get Started marks onboarding seen and opens Home; permission request only after user enables reminders.
+
+### Onboarding (as built, 2026-12-15)
+
+Authorized as [F06](../specs/f06-onboarding/spec.md); behavior is owned by the [PRD](PRD.md#f06-onboarding-2026-12-15). It adapts Onboarding 1–4 above. Where they differ, this section applies.
+
+```text
+Brand mark 32 + "duewise" 22 … Skip (link, steps 1–3)
+→ hero panel: full width × 240, light `hero` fill (#EAF1D8) in both themes, radius 14, the step's 4:3 picture fitted inside
+→ H1 centred → bodyM centred in `textSecondary`
+→ fixed footer: 4 dots (8 dp, 8 gap; current 24×8 in `primary`, others `borderStrong`) → [Back secondary | Next / Get started primary], equal halves; Next alone spans the row on step 1
+```
+
+| Step | Picture | Heading | Body |
+|---|---|---|---|
+| 1 | `onboarding_step_1.png`: calendar with rings, a check and a coral due-date dot | Every due date in one place | Bills, subscriptions and tasks, each with its date and amount. Saved on this phone, with no account to create. |
+| 2 | `onboarding_step_2.png`: receipt, task card and subscription card | Add a due in a few taps | Tap + in the bar, then enter a title, amount and date. Pick a category, and let bills that come back repeat on their own. |
+| 3 | `onboarding_step_3.png`: bell with a clock | Reminders when you want them | Reminders start off. Turn them on in Settings for a nudge the day before and on the due date. Android may deliver them a little late. |
+| 4 | `onboarding_step_4.png`: progress ring with a check | See what's due and what's paid | Today shows what you owe before your next payday, and Calendar shows each day's dues. Mark a due paid once you've paid it. |
+
+**Layout and rules:**
+- **Layout:** the page has no bottom bar and uses `background`. The side margins and readable width follow §5, through `PageLayout` with a header row. The content scrolls, and the top bar and footer stay fixed, so at 200 % text the heading and body scroll while the actions stay reachable.
+- **Accessibility:** the hero is decorative and excluded from the accessibility tree. The dots row is announced as "Step n of 4". The current dot differs in width as well as colour, so colour is never the only cue.
+- **Gestures:** a left swipe advances, but never past step 4, and a right swipe or system Back goes back.
+- **Hero art:** 3D clay pictures, as §6 permits for onboarding. They were cut from the user's Gemini mockups and colour-matched to `hero` ([OD9](../specs/f06-onboarding/spec.md#decisions)): 768×576 PNG at a 384×288 dp base. They are static, with no animation. Gemini drew a calendar whose coral dot marks one date, which is consistent with [DG3 A](#distinctive-design-decisions-2026-12-15); nothing else uses coral. The panel stays light in dark theme because only light-panel art exists. Dark versions and sharper renders are open (Prompt B of the [Gemini prompt](../specs/f06-onboarding/gemini-prompt.md)).
 
 ### Home / dashboard
 

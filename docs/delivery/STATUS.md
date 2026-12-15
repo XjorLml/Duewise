@@ -6,6 +6,25 @@ Last documentation/source inspection: **2026-11-08**. See the native notificatio
 
 ## Current focus
 
+**F06 onboarding implemented, 2026-12-15 (latest source, uncommitted, not built for Android).** The user asked to "create onboarding screen and provide a prompt for gemini of what should the looks like". That authorizes the deferred F06 slice ([spec](../../specs/f06-onboarding/spec.md), [PRD](../PRD.md#f06-onboarding-2026-12-15), [SDD](../SDD.md#f06-onboarding-contract), [DESIGN 2.6.0](../DESIGN.md#onboarding-as-built-2026-12-15)).
+
+- **What it does:** a fresh install opens on a four-step introduction, and Skip or Get started opens Dues. An upgrade never sees it, and nothing in it requests a permission. Claude chose OD1–OD8, including the rewritten copy; the user has not reviewed them.
+- **Gemini prompt:** [gemini-prompt.md](../../specs/f06-onboarding/gemini-prompt.md) covers a four-screen mockup board and the four hero illustrations. The flat glyph heroes stay until an illustration is chosen.
+- **Evidence (agent-observed, Linux/WSL2, .NET SDK 11.0.100):** `OnboardingTests` passed 14/14. A scratch compile of the page and its code against Microsoft.Maui.Controls 10.0.110 on `net10.0` (SourceGen XAML) gave 0 warnings and 0 errors, with typed bindings.
+- **Gemini mockups added, same day.** The user supplied four mockups generated from the prompt and asked to add them to the prototype and the app.
+  - **Hero art:** their 3D illustrations were cut, colour-matched to `hero` and added as `onboarding_step_1…4.png`. They replace the glyph heroes. Back and Next became equal halves, and the header mark is 32 dp.
+  - **Prototype:** it shows the introduction from Screen → "Onboarding (new install)" or `#a/onboarding`, using the same files ([OD9, OD10](../../specs/f06-onboarding/spec.md#decisions)).
+  - **Evidence (agent-observed, Linux/WSL2):** `OnboardingTests` passed 15/15. The scratch SourceGen compile gave 0 warnings and 0 errors. `browser-check.cjs --onboarding` with `chrome-headless-shell` 1255 printed PASS in light and dark at 390 and 320 px. Its first two attempts timed out starting the browser, for an unknown reason, before an existing flow passed and it ran.
+- **Not done:** the full App test suite, the full browser suite, an Android Release build (which also checks the image `BaseSize`), and the emulator and phone checks of OB01–OB09 ([TEST-PLAN](TEST-PLAN.md#f06-onboarding-verification-ob01ob09)). The pictures are about 1 px per dp in the source, so they may look soft on the phone, and no dark-theme versions exist yet.
+
+**Update check implemented, 2026-12-15 (committed; Android build and phone checks pending).** The user asked whether the app could announce new versions while it is distributed only on GitHub Releases, asked for the spec first, then answered "go with the recommendations" ([spec](../../specs/update-check/spec.md), [PRD](../PRD.md#update-check-2026-12-15), [SDD](../SDD.md#update-check-contract), [ADR 014](../adr/014-update-check.md)).
+- The app asks GitHub's public latest-release API at most once a day while it is open, with a Settings switch that is on by default.
+- Settings gets an "App updates" card and Dues a dismissible banner. Get update opens the release page.
+- This is the app's first network use; every due operation stays offline.
+- The live reply showed the repository is now `XjorLml/Duewise`; the app uses that name.
+- Evidence, agent-observed on Linux/WSL2 on a snapshot of the tree that includes another session's uncommitted onboarding work: Core 265/265, App 403/403, and an Android Release build with 0 warnings and 0 errors ([tasks](../../specs/update-check/tasks.md#evidence-2026-12-15)).
+- **Not done:** emulator and phone checks (UC01–UC10), including a release-signed install and airplane mode.
+
 **Planning, 2026-12-15: distinctive design.** The user asked for a rating of how modern the design is and how much it reads as AI slop. From agent-observed prototype screenshots, the agent rated the app UI 7.5/10 modern with low slop (3/10), the prototype page around the phone high (7/10), and the logo medium (5/10). The user then asked for a plan to avoid genericness. The [distinctive-design spec](../../specs/distinctive-design/spec.md) records findings DG1–DG5, options with recommendations, scenarios DG01–DG06 and open questions (Filipino copy, warmth, coral's role). Its [plan](../../specs/distinctive-design/plan.md) starts with prototype hygiene, then a round 6 decision lab, then native waves after choices. Nothing is decided or implemented.
 
 **Distinctive design decided and implemented, 2026-12-15 (latest source, uncommitted, not built for Android).** After the round 6 lab, the user wrote "go with the recommended options": DG1 A, DG3 A, DG4 A1 and DG2 A ([decision log](../../specs/distinctive-design/spec.md#decision-log), [DESIGN rules](../DESIGN.md#distinctive-design-decisions-2026-12-15)).
