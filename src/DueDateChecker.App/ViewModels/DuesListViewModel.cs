@@ -80,6 +80,7 @@ public partial class DuesListViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(EarlierPaidText))]
     [NotifyPropertyChangedFor(nameof(EarlierPaidDescription))]
     [NotifyPropertyChangedFor(nameof(EarlierPaidLabel))]
+    [NotifyPropertyChangedFor(nameof(EarlierPaidGlyph))]
     private bool _showEarlierPaid;
 
     [ObservableProperty]
@@ -87,6 +88,7 @@ public partial class DuesListViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(EarlierPaidText))]
     [NotifyPropertyChangedFor(nameof(EarlierPaidDescription))]
     [NotifyPropertyChangedFor(nameof(EarlierPaidLabel))]
+    [NotifyPropertyChangedFor(nameof(EarlierPaidGlyph))]
     private int _earlierPaidCount;
 
     [ObservableProperty]
@@ -109,8 +111,10 @@ public partial class DuesListViewModel : ObservableObject
     public bool HasEarlierPaid => EarlierPaidCount > 0;
     public string EarlierPaidText => ShowEarlierPaid ? "Hide earlier paid dues"
         : EarlierPaidCount == 1 ? "Show 1 earlier paid due" : $"Show {EarlierPaidCount} earlier paid dues";
-    /// <summary>Button text: a chevron invites expanding; the expanded state reads as plain text.</summary>
-    public string EarlierPaidLabel => ShowEarlierPaid ? EarlierPaidText : $"{EarlierPaidText}  ›";
+    /// <summary>Button text. A drawn chevron (<see cref="EarlierPaidGlyph"/>) invites expanding.</summary>
+    public string EarlierPaidLabel => EarlierPaidText;
+    /// <summary>The <c>Glyph</c> drawn after the label (UX42): a chevron while folded, none once expanded.</summary>
+    public string EarlierPaidGlyph => ShowEarlierPaid ? "" : "next";
     private string PaidDuesPhrase => EarlierPaidCount == 1 ? "1 paid due" : $"{EarlierPaidCount} paid dues";
     public string EarlierPaidDescription => ShowEarlierPaid
         ? $"Hide {PaidDuesPhrase} dated before today"

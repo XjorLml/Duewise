@@ -66,9 +66,9 @@
                     </Grid>
                     <BoxView Style="{StaticResource Divider}" />
                     <!-- UX01 (decided 2026-11-06): one tap saves the payment status. -->
-                    <Button Text="{Binding PaidActionText, StringFormat='✓  {0}'}" Clicked="OnTogglePaidClicked" IsEnabled="{Binding CanTogglePaid}"
-                            HorizontalOptions="Start" Padding="20,0" Margin="0,8,0,0" AutomationId="DetailsTogglePaid"
-                            SemanticProperties.Description="{Binding PaidActionText}" SemanticProperties.Hint="{Binding PaidActionHint}" />
+                    <pages:GlyphButton Text="{Binding PaidActionText}" Glyph="check" Clicked="OnTogglePaidClicked" IsEnabled="{Binding CanTogglePaid}"
+                                       HorizontalOptions="Start" ButtonPadding="20,0" Margin="0,8,0,0" AutomationId="DetailsTogglePaid"
+                                       Description="{Binding PaidActionText}" Hint="{Binding PaidActionHint}" />
                     <Label Text="{Binding PaymentError}" IsVisible="{Binding HasPaymentError}" Style="{StaticResource ErrorLabel}" />
                     <Label Text="{Binding NextOccurrenceText}" IsVisible="{Binding HasNextOccurrenceText}" Style="{StaticResource SupportingLabel}"
                            AutomationId="DetailsNextAdded" />

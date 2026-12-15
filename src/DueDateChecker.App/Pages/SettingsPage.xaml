@@ -99,8 +99,8 @@
             </VerticalStackLayout>
         </ScrollView>
         <Grid Grid.Row="1" x:Name="SaveBar">
-            <Button Text="✓  Save" Command="{Binding SaveCommand}" HorizontalOptions="End" Padding="24,0"
-                    AutomationId="SettingsSave" SemanticProperties.Description="Save preferences" />
+            <pages:GlyphButton Text="Save" Glyph="check" Command="{Binding SaveCommand}" HorizontalOptions="End" ButtonPadding="24,0"
+                               AutomationId="SettingsSave" Description="Save preferences" />
         </Grid>
     </Grid>
 </ContentPage>

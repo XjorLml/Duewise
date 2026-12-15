@@ -17,6 +17,7 @@ On 2026-12-14, after round 5 showed UX36–UX38 next to UX56 and UX57, the user 
 | UX36 | A. Loading row on first load only (Dashboard and Dues) | Yes | None; [SDD](../../docs/SDD.md) page table records `ShowLoading` |
 | UX37 | A. Native button over each row (Dashboard rows, Settings → Reminders) with a pressed tint; Dues selection tint restored | Yes | [DESIGN](../../docs/DESIGN.md) §7 state contract and §9 press: `pressedTint` under an `OverlayButton` |
 | UX38 | A. `borderStrong` (#848E88 light, #64716B dark) on tappable cards only | Yes | DESIGN §3 colour tokens and contrast table |
+| UX42 | A. 2 dp lines at every size and drawn check and status marks. Decided 2026-12-14 in the [asset refresh](../asset-refresh/spec.md#decision-log), where the user wrote "go with A for both" to the plan's two questions (this option and the button option) | Yes | [DESIGN](../../docs/DESIGN.md) §6 iconography and §7 buttons and status badges |
 
 
 ## Options

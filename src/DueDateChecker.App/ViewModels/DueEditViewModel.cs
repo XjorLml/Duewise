@@ -191,6 +191,7 @@ public partial class DueEditViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsAddMode))]
     [NotifyPropertyChangedFor(nameof(SaveButtonText))]
     [NotifyPropertyChangedFor(nameof(SaveLabel))]
+    [NotifyPropertyChangedFor(nameof(SaveGlyph))]
     [NotifyPropertyChangedFor(nameof(ShowLoadRetry))]
     [NotifyPropertyChangedFor(nameof(ShowDelete))]
     [NotifyPropertyChangedFor(nameof(CanDelete))]
@@ -238,6 +239,7 @@ public partial class DueEditViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanSubmit))]
     [NotifyPropertyChangedFor(nameof(SaveButtonText))]
     [NotifyPropertyChangedFor(nameof(SaveLabel))]
+    [NotifyPropertyChangedFor(nameof(SaveGlyph))]
     [NotifyPropertyChangedFor(nameof(HasSaved))]
     [NotifyPropertyChangedFor(nameof(HasCompleted))]
     [NotifyPropertyChangedFor(nameof(CancelButtonText))]
@@ -253,6 +255,7 @@ public partial class DueEditViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanSubmit))]
     [NotifyPropertyChangedFor(nameof(SaveButtonText))]
     [NotifyPropertyChangedFor(nameof(SaveLabel))]
+    [NotifyPropertyChangedFor(nameof(SaveGlyph))]
     [NotifyPropertyChangedFor(nameof(CancelButtonText))]
     [NotifyPropertyChangedFor(nameof(ShowDelete))]
     [NotifyPropertyChangedFor(nameof(CanDelete))]
@@ -295,8 +298,10 @@ public partial class DueEditViewModel : ObservableObject
     public bool HasAmountError => !string.IsNullOrEmpty(AmountError);
     public bool HasDateError => !string.IsNullOrEmpty(DateError);
     public string SaveButtonText => HasCompleted ? "Go back" : IsEditMode ? "Save changes" : "Save due";
-    /// <summary>The footer button text in the prototype style ("✓  Save"); SaveButtonText stays its spoken name.</summary>
-    public string SaveLabel => HasCompleted ? "Go back" : "✓  Save";
+    /// <summary>The footer button text in the prototype style ("Save" after a drawn check); SaveButtonText stays its spoken name.</summary>
+    public string SaveLabel => HasCompleted ? "Go back" : "Save";
+    /// <summary>The <c>Glyph</c> drawn before <see cref="SaveLabel"/> (UX42): a check, or none for "Go back".</summary>
+    public string SaveGlyph => HasCompleted ? "" : "check";
     /// <summary>The "required" / "optional" tag after the Amount label.</summary>
     public string AmountFieldTag => IsAmountRequired ? "required" : "optional";
     // F07 optional amounts: Bill/Subscription need an amount, Task/Other may leave it blank.

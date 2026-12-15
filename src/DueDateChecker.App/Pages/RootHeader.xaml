@@ -7,7 +7,7 @@
          and a bell that opens Reminders. Shown on Dashboard, Calendar, Dues and Settings. -->
     <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
         <HorizontalStackLayout Spacing="8" VerticalOptions="Center" SemanticProperties.Description="duewise">
-            <Image Source="brand_mark.png" WidthRequest="32" HeightRequest="32" VerticalOptions="Center"
+            <Image Source="{AppThemeBinding Light=brand_mark.png, Dark=brand_mark_dark.png}" WidthRequest="32" HeightRequest="32" VerticalOptions="Center"
                    AutomationProperties.IsInAccessibleTree="False" />
             <Label Text="duewise" FontFamily="JakartaBold" FontSize="22" CharacterSpacing="-0.6" VerticalOptions="Center"
                    AutomationProperties.IsInAccessibleTree="False" />

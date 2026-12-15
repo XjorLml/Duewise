@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark-theme splash icon: the brand glyph without its tile (asset refresh, specs/asset-refresh).
+     Same geometry as Resources/Images/brand_mark_dark.svg, sized to fit the Android 12+ splash circle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="128dp" android:height="128dp"
+        android:viewportWidth="456" android:viewportHeight="456">
+  <group android:pivotX="512" android:pivotY="511" android:scaleX="0.54" android:scaleY="0.54"
+         android:translateX="-284" android:translateY="-283">
+    <path android:pathData="M 359,356 H 394 M 426,356 H 589 M 621,356 H 665 A 36,36 0 0 1 701,392 V 675 A 36,36 0 0 1 665,711 H 359 A 36,36 0 0 1 323,675 V 392 A 36,36 0 0 1 359,356 Z M 323,452 H 701" android:strokeColor="#FFFFFFFF" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    <path android:pathData="M 394,327 A 16,16 0 0 1 426,327 V 383 A 16,16 0 0 1 394,383 Z" android:strokeColor="#FFFFFFFF" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    <path android:pathData="M 589,327 A 16,16 0 0 1 621,327 V 383 A 16,16 0 0 1 589,383 Z" android:strokeColor="#FFFFFFFF" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    <path android:pathData="M 418,580 L 476,636 L 606,506" android:strokeColor="#FFFFFFFF" android:strokeWidth="30" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    <path android:pathData="M 600,632 A 23,23 0 1 0 646,632 A 23,23 0 1 0 600,632 Z" android:fillColor="#FFE85D5D" />
+  </group>
+</vector>

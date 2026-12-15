@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pages="clr-namespace:DueDateChecker.App.Pages"
              x:Class="DueDateChecker.App.Pages.StatusBadge"
              x:Name="Root" HorizontalOptions="Start">
     <!-- DESIGN §7 status badge: one pill for Paid / Overdue / Due today / Upcoming on every surface.
@@ -20,24 +21,24 @@
             </DataTrigger>
         </Border.Triggers>
         <HorizontalStackLayout Spacing="6">
-            <Label x:Name="Glyph" Text="○" FontFamily="JakartaSemibold" VerticalOptions="Center"
-                   AutomationProperties.IsInAccessibleTree="False"
-                   TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}">
-                <Label.Triggers>
-                    <DataTrigger TargetType="Label" Binding="{Binding Source={x:Reference Root}, Path=Status}" Value="Paid">
-                        <Setter Property="Text" Value="✓" />
-                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CompletedLight}, Dark={StaticResource CompletedDark}}" />
+            <!-- UX42 (2026-12-14): a drawn mark instead of the typed ✓ ! ● ○. -->
+            <pages:Glyph x:Name="Mark" Kind="ring" Size="14" VerticalOptions="Center"
+                         Color="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}">
+                <pages:Glyph.Triggers>
+                    <DataTrigger TargetType="pages:Glyph" Binding="{Binding Source={x:Reference Root}, Path=Status}" Value="Paid">
+                        <Setter Property="Kind" Value="check" />
+                        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource CompletedLight}, Dark={StaticResource CompletedDark}}" />
                     </DataTrigger>
-                    <DataTrigger TargetType="Label" Binding="{Binding Source={x:Reference Root}, Path=Status}" Value="Overdue">
-                        <Setter Property="Text" Value="!" />
-                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DestructiveLight}, Dark={StaticResource DestructiveDark}}" />
+                    <DataTrigger TargetType="pages:Glyph" Binding="{Binding Source={x:Reference Root}, Path=Status}" Value="Overdue">
+                        <Setter Property="Kind" Value="alert" />
+                        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource DestructiveLight}, Dark={StaticResource DestructiveDark}}" />
                     </DataTrigger>
-                    <DataTrigger TargetType="Label" Binding="{Binding Source={x:Reference Root}, Path=Status}" Value="Due today">
-                        <Setter Property="Text" Value="●" />
-                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DueSoonLight}, Dark={StaticResource DueSoonDark}}" />
+                    <DataTrigger TargetType="pages:Glyph" Binding="{Binding Source={x:Reference Root}, Path=Status}" Value="Due today">
+                        <Setter Property="Kind" Value="dot" />
+                        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource DueSoonLight}, Dark={StaticResource DueSoonDark}}" />
                     </DataTrigger>
-                </Label.Triggers>
-            </Label>
+                </pages:Glyph.Triggers>
+            </pages:Glyph>
             <Label x:Name="Word" Text="{Binding Source={x:Reference Root}, Path=Status}" FontFamily="JakartaMedium" VerticalOptions="Center"
                    AutomationProperties.IsInAccessibleTree="False"
                    TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}">

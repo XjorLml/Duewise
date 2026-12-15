@@ -150,8 +150,8 @@
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="{Binding Enabled}">
                 <Button Text="Disable" Command="{Binding DisableCommand}" IsEnabled="{Binding CanEdit}" Style="{StaticResource SecondaryButton}"
                         AutomationId="ReminderDisable" SemanticProperties.Description="Disable reminders" />
-                <Button Grid.Column="1" Text="✓  Save schedule" Command="{Binding SaveCommand}" IsEnabled="{Binding CanEdit}"
-                        AutomationId="ReminderSave" SemanticProperties.Description="Save schedule" />
+                <pages:GlyphButton Grid.Column="1" Text="Save schedule" Glyph="check" Command="{Binding SaveCommand}" IsEnabled="{Binding CanEdit}"
+                                   AutomationId="ReminderSave" Description="Save schedule" />
             </Grid>
             </Grid>
         </Grid>

@@ -10,7 +10,8 @@ public sealed class StatusLine : HorizontalStackLayout
     public static readonly BindableProperty StatusProperty = BindableProperty.Create(
         nameof(Status), typeof(string), typeof(StatusLine), "", propertyChanged: (view, _, _) => ((StatusLine)view).Update());
 
-    private readonly Label _glyph = new() { FontFamily = "JakartaSemibold", FontSize = 13, VerticalOptions = LayoutOptions.Center };
+    // A drawn mark (UX42): the typed ✓ was missing from the app font and fell back to another.
+    private readonly Glyph _glyph = new() { Size = 14, VerticalOptions = LayoutOptions.Center };
     private readonly Label _word = new() { FontFamily = "JakartaMedium", FontSize = 13, VerticalOptions = LayoutOptions.Center };
 
     public StatusLine()
@@ -29,15 +30,15 @@ public sealed class StatusLine : HorizontalStackLayout
     {
         var (glyph, token) = Status switch
         {
-            "Paid" => ("✓", "Completed"),
-            "Overdue" => ("!", "Destructive"),
-            "Due today" => ("●", "DueSoon"),
-            _ => ("○", "TextSecondary")
+            "Paid" => ("check", "Completed"),
+            "Overdue" => ("alert", "Destructive"),
+            "Due today" => ("dot", "DueSoon"),
+            _ => ("ring", "TextSecondary")
         };
-        _glyph.Text = glyph;
+        _glyph.Kind = glyph;
         _word.Text = Status;
-        foreach (var label in new[] { _glyph, _word })
-            label.SetAppThemeColor(Label.TextColorProperty, Theme.Color(token + "Light"), Theme.Color(token + "Dark"));
+        _glyph.SetAppThemeColor(Glyph.ColorProperty, Theme.Color(token + "Light"), Theme.Color(token + "Dark"));
+        _word.SetAppThemeColor(Label.TextColorProperty, Theme.Color(token + "Light"), Theme.Color(token + "Dark"));
         SemanticProperties.SetDescription(this, $"Status: {Status}");
     }
 }

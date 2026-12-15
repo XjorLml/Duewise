@@ -90,8 +90,9 @@
             <VerticalStackLayout Spacing="0" IsVisible="{Binding HasSummary}">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                     <Label Text="Needs attention" Style="{StaticResource Heading3}" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level2" />
-                    <Button Grid.Column="1" Text="All dues  ›" Style="{StaticResource LinkButton}" Clicked="OnAllDuesClicked"
-                            AutomationId="DashboardAllDues" SemanticProperties.Description="All dues. Opens the Dues list" />
+                    <pages:GlyphButton Grid.Column="1" Text="All dues" Glyph="next" GlyphAtEnd="True" GlyphSize="16"
+                                       ButtonStyle="{StaticResource LinkButton}" Clicked="OnAllDuesClicked"
+                                       AutomationId="DashboardAllDues" Description="All dues. Opens the Dues list" />
                 </Grid>
                 <BoxView Style="{StaticResource Divider}" Margin="0,6,0,0" />
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Attention}" AutomationId="DashboardAttention">

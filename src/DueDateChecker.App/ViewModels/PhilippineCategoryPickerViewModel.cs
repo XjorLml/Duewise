@@ -8,7 +8,8 @@ public sealed record PhilippineCategoryOption(PhilippineCategory Category, bool 
 {
     public string Id => Category.Id;
     public string Icon => Category.Icon;
-    public string Label => Category.Name + (IsSelected ? "  ✓" : "");
+    /// <summary>The name alone; the row draws a check glyph when <see cref="IsSelected"/> (UX42).</summary>
+    public string Label => Category.Name;
     public string AccessibilityText => $"{Category.Name}, {Category.GroupName}{(IsSelected ? ", selected" : "")}";
 }
 

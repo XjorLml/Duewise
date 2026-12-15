@@ -6,6 +6,19 @@ Last documentation/source inspection: **2026-11-08**. See the native notificatio
 
 ## Current focus
 
+**Drawn marks placed, 2026-12-14 (latest source, not built for Android):** after the user's "go with A for both" (UX42 option A and the button option A in the [asset-refresh plan](../../specs/asset-refresh/plan.md#placing-the-remaining-assets-proposed-2026-12-14)):
+- **Status marks:** rows, the Details badge and the category picker draw check, alert, dot and ring glyphs instead of typed ✓ ! ● ○.
+- **Chevrons:** "All dues" and the Dues fold draw a chevron instead of a typed ›.
+- **Buttons:** four Save and "Mark as paid" buttons use the new `GlyphButton`. A styled native button keeps its focus, pressed and disabled states, and the check and label are drawn over it.
+- **Glyph lines:** every in-page glyph keeps a 2 dp line at every size. This also thickens the existing small icons.
+- **Notification icon:** now the outline calendar-check.
+
+Verification, agent-observed 2026-12-14 on Linux/WSL2: no typed mark remains outside comments; the changed XAML parses; app tests 366/366 (2026-12-15); `Glyph`, `GlyphButton` and `StatusLine` compiled against MAUI Controls 10.0.110 in a scratch project, with 18 behaviour checks passing. Details in [tasks](../../specs/asset-refresh/tasks.md#placing-the-remaining-assets--proposed-2026-12-14). **Not done:** Android Release build (it compiles `GlyphButton`), and phone checks AR08–AR13, including 200% text wrapping in the narrow Save columns and TalkBack.
+
+**Asset refresh, 2026-12-14 (latest source, not built for Android):** after the user generated concept images in Gemini and asked to "make the check heavier first" and then to "put them in the repo", the brand mark and launcher foreground were redrawn as SVG with looped rings, a round coral dot and a heavier check. Dark theme shows the glyph without its ink tile (1.51:1 on the dark background). The agent recommended this option; the user generated it ([decision log](../../specs/asset-refresh/spec.md#decision-log)). The splash now follows the system theme: the ink tile on #F8F9F5 in light, the glyph on #111710 in dark (UX65). [DESIGN §2/§6](../DESIGN.md#2-brand-identity) updated.
+
+Verification, agent-observed 2026-12-14 on Linux/WSL2: the 11 changed files parse; renders at 16–192 px in both themes were reviewed; the night splash vector matches its SVG source when rendered back; both splash icons fit the Android 12 crop circle ([tasks](../../specs/asset-refresh/tasks.md#native-implementation--2026-12-14)). **Not done:** Android Release build and APK inspection (no `maui-android` workload here), and every phone check AR01–AR06, including cold launches recorded in both themes and themed icons. The splash cannot follow the app's own Light/Dark override ([open questions](../../specs/asset-refresh/spec.md#open-questions)).
+
 **Round 5 recommendations implemented, 2026-12-14 (latest source, not built for Android):** the user wrote "implement all recommended options". This was taken as option A for the five round 5 decisions, recorded in the [round 5](../../specs/ux-improvements-5/spec.md#decision-log) and [round 4](../../specs/ux-improvements-4/spec.md#decision-log) logs. Round 4's other recommendations (UX39–UX54) are not decided.
 - **UX36:** Dashboard and Dues show the loading row on the first load only (`ShowLoading`). A refresh keeps the shown rows or empty state.
 - **UX37:** Dashboard rows and Settings → Reminders are native buttons over the drawn row, tinted while pressed. The Dues row's selection tint now applies.

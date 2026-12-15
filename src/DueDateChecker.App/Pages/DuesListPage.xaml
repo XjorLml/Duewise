@@ -70,7 +70,7 @@
                     </VerticalStackLayout>
                     <Border Style="{StaticResource SurfaceCard}" IsVisible="{Binding IsEmpty}">
                         <VerticalStackLayout Spacing="16" Padding="8,16">
-                            <Image Source="brand_mark.png" WidthRequest="56" HeightRequest="56" HorizontalOptions="Start"
+                            <Image Source="{AppThemeBinding Light=brand_mark.png, Dark=brand_mark_dark.png}" WidthRequest="56" HeightRequest="56" HorizontalOptions="Start"
                                    AutomationProperties.IsInAccessibleTree="False" />
                             <Label Text="Room for your first due." Style="{StaticResource Heading2}" />
                             <Label Text="No dues yet. Tap Add in the bottom bar to add a bill, subscription or task."
@@ -86,13 +86,10 @@
                     </Border>
                     <BoxView Style="{StaticResource Divider}" />
                     <!-- UX02 (decided 2026-11-06): paid dues dated before today fold into this row while no filter is active. -->
-                    <Button Text="{Binding EarlierPaidLabel}" Command="{Binding ToggleEarlierPaidCommand}"
-                            IsVisible="{Binding HasEarlierPaid}" AutomationId="DuesEarlierPaid"
-                            SemanticProperties.Description="{Binding EarlierPaidDescription}"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceMutedLight}, Dark={StaticResource SurfaceMutedDark}}"
-                            TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
-                            FontFamily="JakartaSemibold" FontSize="14" CornerRadius="12" MinimumHeightRequest="48"
-                            BorderWidth="0" Padding="16,0" HorizontalOptions="Fill" />
+                    <pages:GlyphButton Text="{Binding EarlierPaidLabel}" Glyph="{Binding EarlierPaidGlyph}" GlyphAtEnd="True" GlyphSize="16"
+                                       Command="{Binding ToggleEarlierPaidCommand}" ButtonStyle="{StaticResource FoldButton}"
+                                       IsVisible="{Binding HasEarlierPaid}" AutomationId="DuesEarlierPaid"
+                                       Description="{Binding EarlierPaidDescription}" HorizontalOptions="Fill" />
                     <!-- Every active due is an earlier paid one, folded above: not the first-run state. -->
                     <Label Text="Nothing unpaid right now. Your earlier paid dues are folded above."
                            IsVisible="{Binding IsAllFolded}" Style="{StaticResource SupportingLabel}" />

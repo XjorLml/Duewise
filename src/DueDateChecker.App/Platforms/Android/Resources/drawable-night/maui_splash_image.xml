@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark-theme override of MAUI's generated splash image (Android 8-11 window background): the tile-less
+     glyph on the night maui_splash_color, so a dark launch does not show the light splash (UX65). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:width="128dp" android:height="128dp" android:gravity="center" android:drawable="@drawable/splash_night" />
+</layer-list>
