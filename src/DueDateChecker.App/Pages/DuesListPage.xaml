@@ -119,7 +119,7 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
             <CollectionView.Footer>
-                <BoxView HeightRequest="24" Color="Transparent" />
+                <BoxView x:Name="ListEnd" HeightRequest="24" Color="Transparent" />
             </CollectionView.Footer>
         </CollectionView>
     </Grid>

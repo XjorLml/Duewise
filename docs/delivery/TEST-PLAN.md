@@ -253,6 +253,24 @@ Use the [scenarios](../../specs/update-check/spec.md#acceptance-scenarios), the 
 
 The 24-hour limit (UC06) is covered by the automated tests; it is not practical to observe on a device without changing the clock.
 
+## Glass navigation and tab marker verification (GN14–GN21, NS09–NS14)
+
+Use the scenarios in the [glass spec](../../specs/glass-nav-transitions/spec.md#native-adoption-2026-12-15) and the [marker spec](../../specs/nav-selected-state/spec.md#native-adoption-2026-12-15), the [PRD rule](../PRD.md#glass-navigation-and-tab-marker-2026-12-15), [DESIGN 2.7.0](../DESIGN.md#bottom-bar-with-add-action) and the [SDD contract](../SDD.md#dashboardcalendar-preview-boundary).
+
+**Automated tests:** App [MotionRulesTests](../../tests/DueDateChecker.App.Tests/MotionRulesTests.cs) cover the iOS curve, the tab entry side, the pill geometry and stretch, and keep the Android animation durations equal to `MotionRules`. Build `net10.0-android` in Debug and Release to compile the renderer, the animation resources and the icon rasterisation. The automated tests prove neither feel nor frame rate.
+
+**On the phone (Release build), light and dark:**
+1. Fresh start: the bar reads Home, Calendar, Add, Dues, Settings and the app opens on Dues. The current tab's icon is solid Primary with a bold caption, others are outline grey, there is no pill behind any icon, and the Add disc is lime (NS09, NS10). Zoom a screenshot: the filled icons' details show the bar surface (NS11).
+2. Switch Home → Calendar → Dues → Home. Pages cross-slide from the chosen tab's side with no black flash, and the new icon settles (GN14, NS12).
+3. Open a due and go Back; Add then Cancel; Settings → Reminders then Back. Pages slide over from the right and back (GN15). Choose a day, a filter and type in search: nothing moves (GN16).
+4. Scroll Dues under the bar. On Android 12+ the rows blur through the card (GN18). The ends of Dues, Calendar and Home, Settings' Save bar and an Undo message all sit above the bar (GN19).
+5. Settings: change Appearance, then Start of week. Only the touched pill slides; return to Settings and nothing moves; TalkBack reads "…, selected" and skips the pill (GN20).
+6. TalkBack on each tab announces it as selected, named Home for the first tab (NS14). At 130% text and on a 320 dp-wide screen every caption fits on one line (NS13).
+7. Developer options → Remove animations: repeat steps 2, 3 and 5. Everything changes at once (GN17).
+8. Frame timing (GN21): `adb shell dumpsys gfxinfo com.lem.duedatechecker reset`, switch to Calendar and back ten times, then `adb shell dumpsys gfxinfo com.lem.duedatechecker`. Record the janky-frame share with the [calendar-performance](../../specs/calendar-performance/spec.md) CP01 run.
+
+If an Android 8–11 device or emulator is available, check that the card is nearly opaque there with no blur (GN18).
+
 ## F06 onboarding verification (OB01–OB09)
 
 Use the [scenarios](../../specs/f06-onboarding/spec.md#acceptance-scenarios), the [PRD rule](../PRD.md#f06-onboarding-2026-12-15) and the [SDD contract](../SDD.md#f06-onboarding-contract).

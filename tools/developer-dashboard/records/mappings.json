@@ -58,6 +58,8 @@
     "focus-pages": { "phase": "Design and UX", "scope": "approved", "prototype": { "screen": "dashboard" } },
     "ui-consistency": { "phase": "Design and UX", "scope": "approved", "prototype": { "screen": "dues" } },
     "prototype-alignment": { "phase": "Design and UX", "scope": "approved", "prototype": { "screen": "dues" } },
+    "glass-nav-transitions": { "phase": "Design and UX", "scope": "approved", "prototype": { "screen": "dashboard" }, "note": "Decided 2026-12-15; the prototype's Navigation style control compares the glass bar with the earlier bar." },
+    "nav-selected-state": { "phase": "Design and UX", "scope": "approved", "prototype": { "screen": "dashboard" }, "note": "Decided 2026-12-15; the Selected tab panel under the phone still compares the four markers." },
     "ux-improvements": { "phase": "Design and UX", "scope": "approved", "prototype": { "view": "decide" }, "note": "Opens the UX decision lab, which compares the options for each item." },
     "ux-improvements-2": { "phase": "Design and UX", "scope": "proposed", "prototype": { "view": "decide" }, "note": "Four items were decided through prototype alignment; seven remain open." },
 

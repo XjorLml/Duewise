@@ -1,6 +1,6 @@
 # Selected tab marker and navigation icons (HTML proposal)
 
-Status: **HTML proposal added 2026-12-14 for review; nothing decided.** On 2026-12-14 the user asked whether more specific navigation icons would let them remove the labels, "becuase the highlight on selected nav bothers me". The recommendation was to keep the labels and change the highlight instead. The user replied: "yes add to prototype first and change the dashboard to home?". This proposal is a non-normative review artifact in the [design exploration](../../prototypes/design-exploration/index.html#a/dashboard) (`nav-tabs.js`, `nav-tabs.css`, small hooks in `index.html` and `app.js`). Progress: [tasks](tasks.md); approach: [plan](plan.md).
+Status: **Decided 2026-12-15 and implemented natively; phone checks pending.** The user chose the prototype default for NQ1–NQ4 ([decisions](#decisions-2026-12-15)); the [native adoption](#native-adoption-2026-12-15) section owns the app scenarios NS09–NS14. History: the HTML proposal was added 2026-12-14 for review. On 2026-12-14 the user asked whether more specific navigation icons would let them remove the labels, "becuase the highlight on selected nav bothers me". The recommendation was to keep the labels and change the highlight instead. The user replied: "yes add to prototype first and change the dashboard to home?". This proposal is a non-normative review artifact in the [design exploration](../../prototypes/design-exploration/index.html#a/dashboard) (`nav-tabs.js`, `nav-tabs.css`, small hooks in `index.html` and `app.js`). Progress: [tasks](tasks.md); approach: [plan](plan.md).
 
 ## What stays and what changes
 
@@ -63,7 +63,31 @@ Primary and Secondary are too close in lightness, especially in dark, for colour
 | NS07 | The interaction lab and the compare cards keep today's bar and captions, and the panel is hidden there. |
 | NS08 | Filled, soft and dot fit 320 and 390 px phones in light and dark without overflow, and every caption stays on one line. |
 
-## Native considerations (for a later approval)
+## Decisions (2026-12-15)
+
+| ID | Decision | Source |
+|---|---|---|
+| NQ1 | Filled icon: the selected tab's glyph is solid and Primary with a bold Primary caption; no pill; lime stays on the Add disc only | User, 2026-12-15 |
+| NQ2 | Home & receipt icons, with the cleaner gear | User, 2026-12-15 |
+| NQ3 | Caption **Home**; Dues stays the start tab. The page and its routes keep the internal name Dashboard | User, 2026-12-15 |
+| NQ4 | Filled marker with the glass bar: no sliding pill; the chosen icon settles | User, 2026-12-15 |
+
+## Native adoption (2026-12-15)
+
+Approach: [plan](plan.md#native-approach-2026-12-15). Contracts: [PRD](../../docs/PRD.md#glass-navigation-and-tab-marker-2026-12-15), [DESIGN bottom bar](../../docs/DESIGN.md#bottom-bar-with-add-action) and [iconography](../../docs/DESIGN.md#6-iconography-and-illustration).
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| NS09 | Fresh start and relaunch. | The bar reads Home, Calendar, Add, Dues, Settings, and the app opens on Dues. Home shows a house and Dues a receipt with a torn edge. |
+| NS10 | Visit each tab in light and dark. | The current tab's icon is solid in Primary and its caption is Primary and bold. Other tabs are outline in Secondary grey with Medium captions. No pill or tile sits behind any icon; the Add disc stays lime. |
+| NS11 | Look closely at the filled Calendar, Dues and Settings icons. | Their details (header line and day marks, receipt lines, gear centre) are openings that show the bar surface, not grey or lime marks. |
+| NS12 | Choose another tab. | Its filled icon settles from 86% to full size in 420 ms. Nothing moves on first display, and nothing with "Remove animations" on. |
+| NS13 | 100% and 130% font scale, on a 320 dp-wide screen. | Every caption stays on one line in its slot. |
+| NS14 | TalkBack on each tab. | The current tab is announced as selected, with its caption as its name ("Home", not "Dashboard"). |
+
+NS09–NS11 were reviewed in a browser rendering of the SVGs (agent-observed 2026-12-15); that is not the Android rasterisation or tint.
+
+## Native considerations (from the proposal, 2026-12-14)
 
 - **Marker.** `DuewiseShellRenderer` draws today's lime pill. The filled option removes it and swaps in a selected-state icon per tab: a `StateListDrawable` with `nav_*_filled` drawables for the checked state. The item tint list becomes Primary/Secondary and the active caption text appearance becomes bold.
 - **Icons.** New `nav_home.svg`, `nav_dues` receipt and filled variants under `Resources/Images`, on the 2 dp stroke grid in [DESIGN](../../docs/DESIGN.md) (the outline gear already exists).
@@ -72,4 +96,4 @@ Primary and Secondary are too close in lightness, especially in dark, for colour
 
 ## Out of scope
 
-Removing captions; changing destinations, order or the Add action; the glass look and motion (see the [glass spec](../glass-nav-transitions/spec.md)); any native change before a decision.
+Removing captions; changing destinations, order or the Add action; the glass look and motion (see the [glass spec](../glass-nav-transitions/spec.md)). The soft pill, dot and lime-tile options stay prototype-only.

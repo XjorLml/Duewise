@@ -14,7 +14,7 @@ public partial class DuesListPage : ContentPage
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
         UpdateBanner.BindingContext = _updates = updates;
-        PageLayout.Connect(this, PageContent, heading: Heading, scrollsInside: true);
+        PageLayout.Connect(this, PageContent, heading: Heading, scrollsInside: true, underBar: true, listEnd: ListEnd);
         Appearing += async (_, _) => await RefreshAsync();
         _viewModel.PropertyChanged += (_, args) =>
         {
